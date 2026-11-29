@@ -1,0 +1,744 @@
+% NAACL 2027 / ACL Rolling Review (October 2026) -- long paper, review version.
+% Built on the official ACL template (acl_latex.tex, acl.sty, acl_natbib.bst; unmodified).
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[review]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+
+% Additional packages used by this paper
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+\newcommand{\recall}{\operatorname{Recall}}
+\newcommand{\retrate}{\operatorname{Ret}}
+
+\title{What Should an Agent Remember? Disentangling Retention from\\ Retrieval in Bounded-Memory Evaluation}
+
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An agent with bounded memory makes two decisions at different times: what to \emph{retain} as
+observations arrive, before any query is known, and what to \emph{retrieve} once a query appears.
+Single-score evaluations conflate them and may compare systems with unequal access to history. We cross five retention rules with five selection rules on 300 seeded streaming-recall episodes. At a matched bounded budget, query-aware selection
+improves required-fact recall by $+15.5$ percentage points (pp; 95\% CI $[+12.8, +18.2]$), whereas
+a mixed comparison from an earlier version of this benchmark reports $+68.7$ pp. The two factors
+interact: full-history access adds $+53.2$ pp to a query-aware selector and nothing to a recency
+selector. Under bounded retention, lexical, dense, and oracle selection all reach exactly the retention rate
+with informative queries, and every failure of a recency-retention agent with query-aware selection is an eviction. The ceiling holds on SQuAD and on multi-session LoCoMo dialogues, where the mixed comparison again overstates the matched-budget gain. Whether LoCoMo's extracted facts retain needed information depends on the measure: 82\% by citation, 74\% by an LLM judge, 53\% (95\% CI 36--66\%) by a second-model audit.
+Bounded-memory evaluations should hold access fixed and report retention alongside recall.
+\end{abstract}
+
+% ------------------------------------------------------------------------------------------------
+\section{Introduction}
+% ------------------------------------------------------------------------------------------------
+
+Language agents that run for many turns accumulate more observations than they can keep in context,
+so some observations must be dropped or moved out of reach. Agent memory systems therefore decide
+what to keep and what to surface: they score stored items by recency, importance, and relevance
+\citep{park2023generative}, page between a bounded context and external storage
+\citep{packer2023memgpt}, apply forgetting schedules \citep{zhong2024memorybank}, or extract and
+consolidate salient facts \citep{chhikara2025mem0,xu2025amem}. Benchmarks for such systems mostly
+report end-to-end question-answering accuracy over long interactions
+\citep{maharana-etal-2024-evaluating,wu2025longmemeval,hu2025memoryagentbench}.
+
+Under a memory budget, these systems make two separate decisions. \textbf{Retention} decides, as
+each observation arrives, which items stay in a store of fixed size. It cannot see the future query.
+\textbf{Selection} decides, once a query arrives, which stored items to pass to the reader. It can
+use the query. One system can beat another because it retains better, because it selects better, or
+because it was allowed to read history that its competitor had to discard. A single end-to-end score
+does not say which.
+
+We found this confound in practice. An earlier open-source version of the present benchmark
+compared five memory heuristics. Its strongest methods re-ranked the complete history at query time,
+while its weakest saw only a bounded buffer. A template defect also removed the token that
+identified the requested fact, and every distractor carried a literal marker that a lexical scorer
+could exploit. The resulting ranking was large and stable, and it measured the evaluation rather
+than the methods.
+
+We ask: \emph{when one memory method appears to beat another under a budget, how much of the gap
+comes from retention, from selection, and from unequal access?} We model bounded memory as a pair of
+rules, state the elementary bound that recall cannot exceed the retention rate, and build a factorial
+benchmark that crosses retention with selection on identical seeded episodes
+(Figure~\ref{fig:schematic}). The benchmark stores discrete facts on purpose. With discrete items,
+whether a fact survived retention is observable exactly, so every retention failure can be
+separated from every selection failure. Summarizing and extracting memories fit the same formalism,
+as retention rules whose stored items are functions of the stream (Section~\ref{sec:discussion}), and
+we test one such memory on LoCoMo (Section~\ref{sec:locomo}). We then test the conclusions on natural
+text (SQuAD) and check whether recall predicts the answer accuracy of language-model readers. The
+general lesson is simple: a reported memory advantage is interpretable only together with the access
+condition under which it was measured and the retention rate that bounds it.
+
+Our core contributions are:
+\begin{itemize}\itemsep1pt \parskip0pt \parsep0pt
+\item A \textbf{retention $\times$ selection benchmark} that crosses five retention rules with five
+selection rules on identical episodes, and a reporting protocol: state the access condition of every
+comparison and report recall beside the retention rate that bounds it (Section~\ref{sec:method}).
+\item Evidence that \textbf{mixed comparisons mislead}: a $+68.7$ pp apparent advantage falls to
+$+15.5$ pp at matched bounded access. Access and selection interact (full-history access helps a
+query-aware selector by $+53.2$ pp and a recency selector by $0$), so any split between them depends
+on the order of attribution. Under bounded retention, no selection rule
+(including a 768-d dense retriever) exceeds the retention rate, and recall falls to $0\%$ as the
+target recedes (Section~\ref{sec:results}).
+\item Replications on \textbf{SQuAD} and on multi-session \textbf{LoCoMo} dialogue: the retention
+ceiling holds in every cell, but the synthetic dense-equals-lexical result does not transfer, and on
+LoCoMo any access/selection split depends on the budget and on the attribution order. We also identify two \textbf{benchmark artifacts}
+that create spurious query-aware gains, and show with two LLM readers that recall predicts answer
+accuracy (Sections~\ref{sec:artifacts}--\ref{sec:squad}).
+\end{itemize}
+
+% ------------------------------------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+% ------------------------------------------------------------------------------------------------
+
+\paragraph{Replacement policies under a budget.} Deciding which items to keep in a fixed-size store
+is the classical cache-replacement problem. \citet{belady1966study} characterized the optimal
+offline policy, which requires knowledge of future requests, and online policies such as LRU and
+LRU-K \citep{oneil1993lruk} approximate it with recency and access-frequency statistics. The
+same choice reappears inside language models as key--value-cache eviction: StreamingLLM keeps
+initial ``sink'' tokens plus a recent window \citep{xiao2024efficient}, and H$_2$O keeps tokens
+with high accumulated attention \citep{zhang2023h2o}. Our \textsc{recency} and \textsc{frequency}
+retention rules are textbook instances of these two families. The analogy also explains our main
+bound: a cache cannot serve a request for an evicted item, however good its lookup is.
+
+\paragraph{Memory systems for language agents.} Generative Agents \citep{park2023generative}
+retrieve from an unbounded memory stream by a weighted score of recency, importance, and relevance;
+MemGPT \citep{packer2023memgpt} pages between a bounded context and external storage; MemoryBank
+\citep{zhong2024memorybank} adds an Ebbinghaus-style forgetting schedule; recursive summarization
+\citep{wang2023recursively} compresses history into running summaries; Mem0 and A-MEM extract,
+link, and update memory entries \citep{chhikara2025mem0,xu2025amem}. Each system couples several
+decisions (what to write, how to compress, what to evict, what to retrieve), and each is evaluated
+end to end. End-to-end evaluation makes a mixed-access comparison possible; we do not claim that
+these papers made one, only that the earlier version of our own benchmark did. We do not propose
+another system. Our formalism treats each of these mechanisms as a
+retention rule followed by a selection rule (Section~\ref{sec:discussion}).
+
+\paragraph{Evaluating long-term memory.} LoCoMo \citep{maharana-etal-2024-evaluating} evaluates
+question answering, summarization, and generation over very long dialogues; MemoryAgentBench
+\citep{hu2025memoryagentbench} tests accurate retrieval, test-time learning, long-range
+understanding, and selective forgetting in incremental multi-turn settings. Closest to our concern,
+LongMemEval \citep{wu2025longmemeval} decomposes memory design into indexing, retrieval, and reading
+stages and reports memory recall alongside downstream accuracy. We share that stage-wise view, but
+target a regime those benchmarks do not isolate: a hard capacity budget with
+\emph{query-blind} retention, under which some methods in a comparison may silently retain the
+full history. Synthetic diagnostics with controlled generators, such as bAbI
+\citep{weston2016babi} and RULER \citep{hsieh2024ruler}, motivate our design choice to make
+selection exactly solvable so that retention effects are measurable without noise from the retriever.
+Retrieval-augmented generation \citep{lewis2020retrieval}, with lexical
+\citep{robertson2009probabilistic} or dense \citep{karpukhin-etal-2020-dense} retrievers, assumes a
+fixed corpus from which nothing is discarded. Bounded memory removes that assumption.
+
+\paragraph{Benchmark artifacts.} Annotation artifacts let hypothesis-only models solve much of NLI
+\citep{gururangan-etal-2018-annotation}, and models can be right for the wrong reasons by exploiting
+lexical-overlap heuristics \citep{mccoy-etal-2019-right}. Where evidence sits in a context also
+changes whether a model uses it \citep{liu2024lost}. Our Section~\ref{sec:artifacts} documents
+analogous artifacts in memory evaluation: a literal distractor marker and latent type structure
+each produce apparent query-aware gains without any query signal.
+
+% ------------------------------------------------------------------------------------------------
+\section{Problem Formulation and Benchmark}
+\label{sec:method}
+% ------------------------------------------------------------------------------------------------
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, minimum height=0.62cm, align=center, inner sep=2pt},
+  arr/.style={-{Latex[length=1.6mm]}, thick},
+  node distance=0.3cm]
+\node[box] (s) {stream\\$x_1,\dots,x_T$};
+\node[box, right=of s, fill=black!6] (r) {retention $R_K$\\(query-blind)};
+\node[box, right=of r] (m) {memory $M_T$\\$|M_T|\le K$};
+\node[box, below=0.5cm of m, fill=black!6] (sel) {selection $S_k$\\(may use $q$)};
+\node[box, left=0.45cm of sel] (q) {query $q$};
+\node[box, below=0.45cm of sel] (e) {exposed set $E$\\$|E|\le k$};
+\draw[arr] (s) -- (r);
+\draw[arr] (r) -- (m);
+\draw[arr] (m) -- node[right, font=\scriptsize]{$\retrate$: target $\in M_T$} (sel);
+\draw[arr] (q) -- (sel);
+\draw[arr] (sel) -- node[right, font=\scriptsize]{$\recall$: target $\in E$} (e);
+\draw[arr, dashed] (s.south) |- node[pos=0.75, below, font=\scriptsize, align=center]
+  {full-history access\\(mixed comparisons)} (e.west);
+\end{tikzpicture}
+\caption{Bounded memory as two decisions. Retention runs online without the query; selection runs
+at query time over what retention kept. Because $E \subseteq M_T$, recall cannot exceed the
+retention rate (Eq.~\ref{eq:ceiling}). A comparison in which some methods read the full history
+(dashed path) mixes an access difference with a selection difference.}
+\label{fig:schematic}
+\end{figure}
+
+\paragraph{Formulation.} An episode is a stream of observations $x_1,\dots,x_T$ followed by queries.
+A \emph{retention rule} $R_K$ maintains a memory $M_t \subseteq \{x_1,\dots,x_t\}$ with
+$|M_t|\le K$, where $M_t$ depends only on $x_{1:t}$ and the rule's internal randomness, never on a
+query. A \emph{selection rule} $S_k$ maps the final memory and a query $q$ to an exposed set
+$E = S_k(M_T, q) \subseteq M_T$ with $|E| \le k$, which is what a downstream reader sees. Each query
+$q$ has one required observation $x_{\tau(q)}$. We define the \emph{retention rate} and
+\emph{required-fact recall} over a query set $Q$ as
+\begin{align}
+\retrate &= \tfrac{1}{|Q|}\textstyle\sum_{q} \mathbb{1}[x_{\tau(q)} \in M_T], \nonumber\\
+\recall  &= \tfrac{1}{|Q|}\textstyle\sum_{q} \mathbb{1}[x_{\tau(q)} \in E]
+\;\le\; \retrate. \label{eq:ceiling}
+\end{align}
+The inequality holds query by query because $E \subseteq M_T$; it is elementary, but it implies
+that no selection rule, however strong, can recover an evicted fact. It assumes that memory stores
+observations as discrete items and that recall credits only a retained item. A memory that
+summarizes, infers, or reconstructs information has a different bound: whether the required
+information survives into the store. Section~\ref{sec:locomo} measures that bound through provenance. Equality holds exactly when
+selection never displaces a retained target. The \emph{unbounded} rule $R_\infty$ sets
+$M_T = \{x_1,\dots,x_T\}$.
+
+\paragraph{Decomposing a mixed comparison.} Let $\recall(R, S)$ denote recall under retention $R$
+and selection $S$. Comparing a query-aware system with full access, $(R_\infty, S_{\mathrm{q}})$,
+against a bounded recency system, $(R_K^{\mathrm{rec}}, S_{\mathrm{rec}})$, conflates two factors.
+The identity
+\begin{align}
+\Delta_{\mathrm{mixed}}
+&= \underbrace{\recall(R_\infty, S_{\mathrm{q}}) - \recall(R^{\mathrm{rec}}_K, S_{\mathrm{q}})}_{\text{access}} \nonumber\\
+&+ \underbrace{\recall(R^{\mathrm{rec}}_K, S_{\mathrm{q}}) - \recall(R^{\mathrm{rec}}_K, S_{\mathrm{rec}})}_{\text{query awareness at matched access}}
+\label{eq:decomp}
+\end{align}
+is one way to split the gap, and only its second term holds access fixed. The split is not
+unique. If the factors interact, measuring query awareness under full access and access under
+recency selection gives different terms. We therefore report both orders and their average, the
+two-factor Shapley allocation.
+
+\paragraph{Environment.} An episode streams $T{=}10$ facts and then asks 2 queries. Every fact has
+the surface form \texttt{"The }\textit{slot}\texttt{ is }\textit{value}\texttt{."} Slots are sampled without
+replacement within an episode, so a query naming a slot identifies exactly one fact. A fraction $d$
+(default $0.3$) of the facts are distractors drawn from a disjoint slot vocabulary but written in the
+same form, so distractors are \emph{not} lexically marked. Each query targets a uniformly sampled
+non-distractor fact. These choices are deliberate. Because a query names exactly one slot, a
+query-aware selector can always find a retained target, so under informative queries any recall
+shortfall is a retention failure. The default budget $K{=}5$ keeps half of a $T{=}10$ stream, the
+midpoint of the budget sweep in Section~\ref{sec:results}. Appendix~\ref{app:generator} gives the vocabularies, an example episode, and
+pseudocode.
+
+\paragraph{Retention rules} ($K{=}5$ unless varied). \textsc{recency} keeps the last $K$ facts (FIFO);
+\textsc{random} admits each fact with $p{=}0.5$ and evicts FIFO; \textsc{frequency} evicts the fact
+whose tokens have been rarest in the stream so far, with FIFO tie-breaking; \textsc{type-oracle}
+admits only non-distractors. It reads the generator's ground-truth label and is therefore
+\emph{privileged}, i.e., not implementable by an agent. \textsc{unbounded} keeps everything.
+
+\paragraph{Selection rules} ($k{=}3$). \textsc{recency} exposes the $k$ newest retained facts;
+\textsc{random} exposes a random $k$; \textsc{query} ranks by Jaccard overlap between query and fact
+tokens with a recency tie-break; \textsc{dense} ranks by cosine similarity
+$\langle \mathbf{e}(q), \mathbf{e}(x)\rangle$ of L2-normalized 768-d sentence embeddings
+$\mathbf{e}(\cdot)$ from \texttt{all-mpnet-base-v2} \citep{song2020mpnet,reimers-gurevych-2019-sentence};
+\textsc{oracle} exposes the target whenever it was retained. We call the Jaccard rule
+\emph{query-similarity}; \textsc{dense} is the only rule that uses learned representations. Because
+the vocabularies are closed, all 353 realizable strings were embedded once, making \textsc{dense}
+exactly deterministic.
+
+\paragraph{Query informativeness.} An \emph{informative} query, \texttt{"What is the }\textit{slot}\texttt{?"},
+names the target slot; an \emph{uninformative} query, \texttt{"What is the value?"}, names a slot
+that occurs in no fact. The two differ by exactly one token, which isolates whether the query carries
+usable signal.
+
+\paragraph{Metric and statistics.} We report required-fact recall and the retention rate
+(Eq.~\ref{eq:ceiling}). Recall isolates the memory pipeline from the reader; Section~\ref{sec:llm}
+tests whether it predicts reader accuracy. Every cell is scored on the same 300 seeded episodes
+(600 queries). Confidence intervals are 95\% percentile bootstrap intervals over 2{,}000 resamples
+\emph{of episodes}, because the two queries of an episode share a stream and are not independent.
+Paired contrasts resample episodes jointly across the two cells. Seeds, configurations, and per-query
+records were saved with the results.
+
+% ------------------------------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+% ------------------------------------------------------------------------------------------------
+
+\subsection{RQ1: How much of the apparent query-aware advantage remains when access is held fixed?}
+\label{sec:decomp}
+
+If the advantage of query-aware memory in a mixed comparison came mainly from query awareness, the
+matched-access term of Eq.~\ref{eq:decomp} would account for most of it. Table~\ref{tab:matrix}
+gives the full grid under informative queries: reading down a column varies retention, and reading
+across a row varies selection.
+
+\input{tables/tab_matrix}
+
+The mixed contrast, \textsc{unbounded}+\textsc{query} against \textsc{recency}+\textsc{recency},
+which is structurally the comparison the earlier benchmark made, gives $+68.7$ pp $[+65.2, +72.0]$. Fixing access at a
+bounded buffer and varying only selection gives $+15.5$ pp $[+12.8, +18.2]$; fixing query-aware selection and
+varying only access gives $+53.2$ pp $[+49.7, +56.8]$. The factors interact completely. Our fixed-$k$ recency selector returns the latest $k$ items
+whatever the buffer holds, so full-history access adds nothing to it (31.3\% either way). In the
+reverse order, query awareness accounts for all $+68.7$ pp; the Shapley average assigns $+26.6$ pp
+to access and $+42.1$ pp to query awareness. These shares are descriptive and depend on the chosen
+endpoints. The stable finding is a conditional: query awareness is worth $+15.5$ pp under this
+budget and $+68.7$ pp only with the full history (Figure~\ref{fig:main}c). This order analysis was
+added after review and uses the stored grid.
+
+The grid also shows the ceiling of Eq.~\ref{eq:ceiling} binding exactly. In every bounded row, the
+\textsc{query}, \textsc{dense}, and \textsc{oracle} columns equal the retention rate ($46.8$,
+$46.8$, $45.8$, $70.3$), so every remaining failure is a retention failure. A 768-d dense
+retriever changes recall by $+0.00$ pp $[+0.00, +0.00]$ relative to both the lexical rule and the
+oracle selector, under bounded and unbounded retention alike. Across all 50 cells (both query
+types), no selection rule exceeded its row's retention rate. The \emph{saturation} of selection is a
+property of this generator, in which an informative query token-matches its target. The
+\emph{ceiling} is not: Section~\ref{sec:squad} shows that on natural text a dense retriever does
+improve selection yet still never passes the retention rate.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_main.pdf}
+\caption{Required-fact recall under query-aware selection; the lexical and dense scorers coincide
+throughout under informative queries, so one set of curves serves for both. \textbf{(a)} Recall
+versus memory budget $K$; selection is inert at $K \le k{=}3$. \textbf{(b)} Recall versus delay, the
+number of facts observed after the target ($n{=}188/159/253$ queries per bucket): under recency
+retention recall falls to zero, so query-aware retrieval offers no protection against eviction.
+\textbf{(c)} The apparent advantage at $K{=}5$: adding query-aware selection at matched access gives
+$+15.5$ pp; adding full-history access gives a further $+53.2$ pp to the query-aware selector (and nothing to a
+recency selector).}
+\label{fig:main}
+\end{figure*}
+
+\subsection{RQ2: Can a better retriever compensate for memory pressure?}
+\label{sec:pressure}
+
+If selection could compensate for retention, query-aware recall would degrade more slowly than the
+retention rate as pressure rises. We varied budget, delay, and distractor density
+(Tables~\ref{tab:budget}--\ref{tab:density} in Appendix~\ref{app:tables}).
+
+\paragraph{Budget.} Under recency retention with query-aware selection, recall rose
+$22.7 \to 31.3 \to 46.8 \to 100 \to 100$ across $K \in \{2,3,5,10,20\}$ (Figure~\ref{fig:main}a).
+For $K \le k$, every retained fact is exposed, so the selection rule is inert and all selection rules
+tie. \emph{A query-aware retriever can matter only when the buffer is larger than the retrieval
+budget.} All bounded rules reach the unbounded ceiling once $K$ reaches the stream length, the trivial
+regime in which nothing is forgotten.
+
+\paragraph{Delay.} Bucketing queries by the number of facts observed after the target
+(Figure~\ref{fig:main}b), recency retention yielded $100\% \to 58.5\% \to 0.0\%$ for delays of
+$0$--$2$, $3$--$5$, and $6$--$9$ facts. Type-oracle retention yielded $100\% \to 97.5\% \to 31.2\%$;
+unbounded retention stayed at $100\%$. Selection is oracle-equivalent in every one of these rows, so
+the decline is not a retrieval failure. By the time the query arrives, the fact is gone, and no scorer
+can rank an item that is no longer stored. Filtering distractors with the privileged type-oracle
+delays the drop but does not remove it.
+
+\paragraph{Distractor density.} Raising $d$ from $0.1$ to $0.7$ left recency retention roughly flat
+($47.3 \to 50.5$) but lifted type-oracle retention from $54.0$ to $100.0$, because discarding a larger
+share of the stream leaves more room for targets. The rule that benefits from higher density is the
+one that needs the answer key to do so.
+
+\subsection{RQ3: Can benchmark properties produce query-aware gains without query signal?}
+\label{sec:artifacts}
+
+If a query-aware rule gains under queries that carry no information about the target, the gain must
+come from the benchmark rather than from query matching. Under \emph{uninformative} queries
+(Table~\ref{tab:uninformative}) the \textsc{query} column collapses exactly onto the \textsc{recency}
+column ($31.3$, $31.3$, $30.8$, $30.2$, $41.2$ down the rows): with no discriminative token all facts
+tie and the rule reduces to its tie-break. This is the regime the earlier benchmark was in without
+knowing it.
+
+\paragraph{Lexical marker.} Re-introducing the original generator's literal distractor prefix
+raised uninformative-query recall for the query-aware rule by $+9.8$ pp $[+7.7, +12.2]$ with unbounded
+retention and $+9.0$ pp $[+7.0, +11.3]$ with bounded retention, and left every other rule unchanged
+(Table~\ref{tab:marking}). The scorer detects the marker, not the query.
+
+\paragraph{Latent type structure.} The dense retriever produces a similar gain with no marker at all.
+Under uninformative queries it does not collapse onto \textsc{recency}; it reached $42.0\%$ against a
+$31.5\%$ random-selection level, which could be read as embeddings extracting signal that lexical
+overlap misses. They do not: $0.0\%$ of the items it exposed were distractors, against a $30\%$ base
+rate. It filters distractors using the benchmark's latent type structure and then chooses among the
+7 relevant facts, for which chance predicts $3/7 = 42.9\%$, against $42.0\%$ observed. The stronger
+retriever amplifies the artifact rather than resisting it.
+
+\subsection{RQ4: Does required-fact recall predict LLM answer accuracy?}
+\label{sec:llm}
+
+Recall is a retrieval-side proxy. If it is a valid primary metric, answer accuracy should be
+approximately recall times a reader-specific factor, so that accuracy conditioned on the fact being
+present stays roughly constant across memory conditions. We placed two readers at the end of the
+pipeline: FLAN-T5-large \citep{chung2024scaling} and Qwen3.5-9B \citep{qwen2026qwen35}, a recent open instruction-tuned decoder model released
+in 2026. Both used greedy decoding (temperature $0$) on the same 300 queries, and answers
+were scored by normalized exact match (Appendix~\ref{app:llm}). FLAN-T5-large is an open 780M-parameter model instruction-tuned for short-answer question
+answering; it is deterministic and runs locally, and its contrast with the larger, recent Qwen3.5-9B
+tests whether the recall--accuracy relation holds for a weak and a strong reader. The readers are objects of study,
+not components we propose. We use open-weight models so that the check is exactly reproducible.
+
+\input{tables/tab_llm}
+
+With no memory both readers scored $0.0\%$, so the task requires memory. Across the bounded and
+full-context conditions, accuracy given that the required fact reached the reader was nearly constant
+within each reader: $70.7$--$73.7\%$ for FLAN-T5 and $98.6$--$100.0\%$ for Qwen3.5-9B
+(Table~\ref{tab:llm}). Answer accuracy is therefore approximately recall scaled by a reader-specific
+factor, which is what licenses recall as the primary metric: the stronger reader raises the factor,
+not the recall it multiplies. With query selection, the bounded agent recalled the target for
+$47.3\%$ of queries; FLAN-T5 answered $36.3\%$ and Qwen3.5-9B $49.7\%$ correctly. Accuracy can
+slightly exceed recall: in every case where a reader was correct without the required fact (9 for
+Qwen3.5-9B, 5 for FLAN-T5), the same value also appeared in another retained fact, since values are
+sampled with replacement.
+
+One cell departs from this pattern. Given the required fact alone, Qwen3.5-9B scored $84.0\%$,
+against $100.0\%$ with the full context. All 48 errors were on event facts, and all were formatting
+failures, not wrong values. The model restated the whole fact (34 cases, e.g., ``The query is
+queued.'') or returned only its subject (14 cases, e.g., ``The upload''); no reply named a wrong value. In a post-hoc check that counts a reply as correct when it contains the
+gold value, this cell rises to $95.3\%$ while the two bounded Qwen cells change by at most $0.7$ pp.
+We report exact match as pre-specified.
+
+\subsection{RQ5: Which failure modes account for the remaining errors?}
+\label{sec:errors}
+
+We classified every failure of the bounded agent (recency retention, query selection) into
+\emph{eviction} (the target never survived retention), \emph{displacement} (retained, but pushed
+out of the top-$k$), and \emph{similarity confusion} (a distractor outscored the target under the
+query scorer). All 319 failures were evictions; displacement and similarity confusion accounted for
+none. Replacing the query-aware selector with a query-independent one on the same streams added 93
+displacement failures. Query awareness therefore removed the selection-stage failure mode entirely
+and left the dominant one untouched. With a reader attached, the bounded agent's failures were overwhelmingly memory failures: the
+required fact never reached the reader in 153 of 191 failed queries for FLAN-T5 and 149 of 151 for
+Qwen3.5-9B, while present-but-wrong answers numbered 38 and 2. The stronger reader nearly removed
+answering errors and left memory failures unchanged.
+
+% ------------------------------------------------------------------------------------------------
+\section{Do the Findings Hold on Natural Text and Dialogue?}
+\label{sec:squad}
+% ------------------------------------------------------------------------------------------------
+
+The obvious objection to Section~\ref{sec:results} is that it runs on a generator we wrote. We
+therefore reran the identical grid on SQuAD v1.1 development questions
+\citep{rajpurkar-etal-2016-squad}, changing only the source of episodes. For each of 300 questions,
+the target paragraph was split into sentences; the sentence containing the answer span is the
+required fact, and the stream is padded to ten sentences with sentences drawn from unrelated
+paragraphs (Appendix~\ref{app:squad}). The distractors are ordinary English on other topics, so
+nothing marks them, and the query is the real SQuAD question rather than a template. The retention
+rules, selection rules, metric, and bootstrap were imported and called unmodified.
+
+\input{tables/tab_squad}
+
+The central claim survives; one secondary claim does not. The retention ceiling holds in all 25
+cells (Table~\ref{tab:squad}). Under a bounded recency buffer the dense retriever again landed exactly
+on the ceiling, $+0.00$ pp $[+0.00, +0.00]$ relative to an oracle selector, and unbounded access was worth
+$+44.3$ pp $[+38.3, +50.3]$ to it. Query awareness at matched access was worth $+20.3$ pp
+$[+15.7, +25.0]$, more than the $+15.5$ pp measured synthetically, as expected once queries are no
+longer templates.
+
+What does \emph{not} transfer is the dense-versus-lexical null. On natural text the dense retriever
+outperformed Jaccard by $+6.0$ pp $[+3.0, +9.3]$ with unbounded retention and by $+1.7$ pp
+$[+0.3, +3.3]$ under a bounded buffer. The synthetic equivalence of the two was therefore a property
+of a generator in which an informative query token-matches its target, not a general fact. A better
+retriever does help at the selection stage on natural text; it still cannot exceed what retention
+kept.
+
+% ------------------------------------------------------------------------------------------------
+\subsection{Multi-session dialogue: LoCoMo}
+\label{sec:locomo}
+
+SQuAD streams are short and single-episode. We therefore also ran the grid on LoCoMo
+\citep{maharana-etal-2024-evaluating}: ten multi-session conversations of 369--689 turns, each
+followed by questions annotated with the dialogue turn that contains the evidence. We used the 1{,}122
+questions of categories 1--4 with exactly one evidence turn (category 5 is unanswerable; five
+questions with malformed evidence identifiers were dropped). The stream is the full conversation,
+one turn per item (``speaker: text''), and every question is asked after it, so a query-blind
+retention rule yields one buffer per conversation. Retention and selection rules are again imported
+unmodified (type-oracle is undefined, since LoCoMo has no distractor labels), with $k{=}5$ and buffer
+sizes $K \in \{25, 50, 100, 200\}$ turns; we fixed $K{=}50$ in advance as the headline budget. The
+conversation is the independent unit, so intervals bootstrap over the ten conversations.
+
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Raw turns} & \multicolumn{2}{c}{Observations} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+$K$ & Ret. & \textsc{dns} & Access & Query & Ret. & \textsc{dns} \\
+\midrule
+25  & 4.0  & 2.9  & $+48.3$ & $+2.7$  & 13.2 & 12.0 \\
+50  & 9.0  & 7.1  & $+44.0$ & $+7.0$  & 26.1 & 22.5 \\
+100 & 18.4 & 12.8 & $+38.3$ & $+12.7$ & 50.8 & 40.3 \\
+200 & 35.7 & 23.4 & $+27.8$ & $+23.2$ & 80.7 & 60.6 \\
+$\infty$ & 100.0 & 51.2 & -- & -- & 81.7 & 61.1 \\
+\bottomrule
+\end{tabular}
+\caption{LoCoMo (10 conversations, 1{,}122 questions, $k{=}5$). Raw turns: retention rate and dense
+recall (\%) under a recency buffer of $K$ turns, and the two terms of Eq.~\ref{eq:decomp} in the paper's order (pp; in the reverse order access is 0 at every $K$; the
+mixed contrast is $+51.0$ at every $K$). Observations: LoCoMo's extracted facts, under a recency
+buffer holding the same number of whitespace tokens as the raw buffer; an observation counts if it
+cites the evidence turn. Row $\infty$ keeps everything. Intervals in the text bootstrap over the ten
+conversations.}
+\label{tab:locomo}
+\end{table}
+
+\paragraph{The ceiling holds and the mixed comparison overstates the matched-budget gain.} Recall never exceeded the
+retention rate in any of the 80 cells. At $K{=}50$ the mixed contrast of Eq.~\ref{eq:decomp},
+$+51.0$ pp $[+46.3, +56.3]$, splits into $+44.0$ pp $[+39.4, +49.3]$ of access and $+7.0$ pp
+$[+5.5, +8.4]$ of query awareness at matched access (Table~\ref{tab:locomo}). In the reverse order access
+contributes nothing at any $K$, because a recency selector reads the most recent turns either way;
+the Shapley average at $K{=}50$ is $+22.0$ pp access and $+29.0$ pp query awareness. With only ten
+conversations, we also checked each one: in the paper's order, access exceeds query awareness in all ten, and dropping
+any one conversation leaves the terms between $+42.3$ and $+45.2$ pp and between $+6.5$ and
+$+7.4$ pp (Appendix~\ref{app:locomo-conv}). The split depends on
+capacity: as the buffer grows, the access term shrinks and the query-awareness term grows, reaching
+$+27.8$ and $+23.2$ pp at $K{=}200$. Any split is therefore specific to a budget and an attribution order, and is informative only
+when both are reported with it.
+
+\paragraph{Retrieval is not saturated on dialogue.} Unlike in the synthetic grid and on SQuAD, the
+dense retriever falls short of the ceiling here. With unbounded access it recalls the evidence turn
+for 51.2\% of questions $[46.4, 56.4]$, $+26.6$ pp over lexical overlap, and under the $K{=}50$
+buffer it falls $1.9$ pp $[1.2, 2.6]$ below the oracle. On conversational queries, then, both stages
+fail measurably, and the decomposition separates them.
+
+\paragraph{Extracted memory trades coverage for density.} LoCoMo also releases per-session
+\emph{observations}: facts extracted from the dialogue, each citing its source turns. For a store
+whose items are not observations, whether the required information survives must be measured with a
+matching rule, and the rule matters. Crediting an observation by the turn it cites, 81.7\%
+$[79.3, 84.4]$ of evidence turns are covered. We also asked a blinded LLM judge (Gemini 2.5 Flash Lite,
+temperature 0) which observations of the evidence session state enough to reach the gold answer. By
+that rule, 74.3\% $[69.9, 77.7]$ of 1{,}121 questions are covered. The judge's response for one
+further question was malformed; counting it either way gives 74.2\% or 74.3\%. The two rules disagree on
+individual questions. Because neither had been validated, a second model (Claude Opus 5.5), blinded
+to the citations and the judge's choice, labelled 80 questions under the judge's rubric, 20 from
+each cell of citation $\times$ judge. Weighted to the population, it agrees with the judge on
+76.9\% $[63.3, 89.9]$ of questions and with citation on 58.1\% $[44.3, 71.1]$. The judge rarely
+misses an answer the audit finds (recall 0.98) but credits observations the audit does not
+(precision 0.70); citation precision is 0.57. The audited coverage is 52.9\% $[39.4, 65.6]$; resampling whole
+conversations instead of questions widens this to $[36.0, 65.5]$ (64.0\% if partly stated answers
+count). We had predicted that it would fall within 8~pp of the judge's figure. It falls 21~pp below,
+so under the second model's rubric the first judge systematically over-credits, and its 74.3\% should not be read as a retention estimate. Missing absolute dates explain part of the gap but not all of it (61\% versus
+85\% on non-temporal questions; post hoc). The audit is itself one model's labels, not human adjudication, and its
+intervals are wide, but both automatic rules over-credit relative to it. An unbounded extracted store
+thus loses at least a fifth, and by the audit closer to half, of the needed information before any
+query arrives. At a matched token budget, it still holds more evidence by both automatic rules:
+26.1\% (citation) or 23.9\% $[20.1, 27.9]$ (judge) versus 9.0\% for raw turns at $K{=}50$; 78
+observations fit in the space of 50 turns. Under the citation rule, the advantage holds in all ten conversations. The ordering
+would reverse only if fewer than 35\% of credited observations conveyed the answer. The audit
+estimates 57\% for citation. It sampled the unbounded store, however, not the matched-budget buffer,
+and the raw-turn rule is lenient in the same way for relative dates. The efficiency advantage therefore holds under the automatic rules and is untested under the audited criterion. Dense recall
+rises by $+15.3$ pp $[+12.3, +18.4]$ under the citation rule. LoCoMo results measure whether evidence is available to a reader, not whether a
+reader answers correctly; we ran no language-model reader on LoCoMo.
+
+\section{Discussion and Conclusion}
+\label{sec:discussion}
+% ------------------------------------------------------------------------------------------------
+
+\paragraph{Beyond fact buffers.} Deployed systems summarize, extract, or rewrite observations
+\citep{wang2023recursively,chhikara2025mem0,xu2025amem}. As retention rules with derived items, they
+are bounded by whether the required information survives into the store. On LoCoMo it is
+82\%, 74\%, or 53\% depending on the matching rule (Section~\ref{sec:locomo}), so survival must be
+reported with its rule, and automatic rules must be audited.
+
+\paragraph{Recommendations for bounded-memory evaluation.} (i) Hold access fixed: every method in a
+comparison should read from a store produced under the same budget, or the access term of
+Eq.~\ref{eq:decomp} should be reported separately. (ii) Report the retention rate beside recall or
+accuracy, to show whether a gap arises at retention or at selection. (iii) Stratify
+recall by delay, where retention failures concentrate. (iv) Test for query-free shortcuts by scoring
+methods under uninformative queries.
+
+\paragraph{Conclusion.} Retention and selection are different decisions, and one accuracy number
+cannot tell them apart. In our benchmark, an apparent query-aware advantage measured against a
+bounded baseline was mostly unavailable to an agent held to the same budget. Once access was matched, recall was capped by what retention kept: on synthetic streams, SQuAD, and multi-session dialogue. When required information has been evicted, a better retriever cannot recover it.
+
+% ------------------------------------------------------------------------------------------------
+\section*{Limitations}
+% ------------------------------------------------------------------------------------------------
+
+\textbf{Benchmark realism.} The main environment is synthetic and small (10 facts, 2 queries per
+episode) and is built so that selection is exactly solvable under informative queries; the 100\%
+entries are construction ceilings. Section~\ref{sec:squad} answers the strongest form of this
+objection. LoCoMo (Section~\ref{sec:locomo}) adds multi-session dialogue, but with only ten
+conversations, so its intervals rest on ten independent units, and all its questions are asked at
+the end of the conversation. Our numbers therefore \emph{bound} what selection contributes rather than estimating it on a
+realistic corpus; with paraphrase, partial overlap, or multi-hop queries the matched-access effect of
+query awareness would likely exceed the $+15.5$ pp we measure.
+\textbf{Scope of ``delay''.} Delay is positional distance within a stream, not elapsed time or
+cross-session persistence; this is bounded streaming memory, not long-term memory.
+\textbf{Memory forms.} Besides item-level stores, we test one extracting memory: LoCoMo's released
+observations, which we did not generate and whose construction we did not control. Whether they
+retain an answer is measured by citation, by an LLM judge, and by a model audit of 80 questions. No
+human labels were collected; the audit rests on one model annotator that knew our hypotheses, and
+its intervals are wide. The rules agree only partly, so the exact item-level bound of Eq.~\ref{eq:ceiling} does
+not carry over to such memories. Summarizing memories, and memories without provenance, are covered by the
+formalism but not by our experiments. LongMemEval \citep{wu2025longmemeval} was not tested, and no
+language-model reader was run on LoCoMo. A
+cross-encoder reranker could behave differently from our two scorers, although the ceiling applies
+to any selector.
+\textbf{Readers.} The answer-accuracy check uses two open models with a single prompt and greedy
+decoding (Qwen3.5-9B in a 4-bit quantized build). It shows that recall tracks answer correctness in
+this setting; it does not characterize how a particular agent would behave.
+\textbf{Language.} All data are English.
+\textbf{Excluded component.} An untrained linear write gate in the earlier code base was excluded
+rather than reported: it has no held-out split and its reward reads the answer key.
+
+\section*{Ethics Statement}
+This work uses public datasets (SQuAD v1.1, CC BY-SA 4.0; LoCoMo, CC BY-NC 4.0, used
+non-commercially and unmodified) and synthetic text containing no personal information, and open models released under Apache-2.0 licenses, all within their intended
+research use. Better memory evaluation could inform agents that retain user information; our
+recommendations concern measurement and do not increase what an agent stores.
+
+\bibliography{custom}
+
+\appendix
+
+% ------------------------------------------------------------------------------------------------
+\section{Synthetic Benchmark Specification}
+\label{app:generator}
+% ------------------------------------------------------------------------------------------------
+
+\paragraph{Vocabularies.} Facts belong to four types, each with 8 slots and 8 values.
+\emph{Identifier} slots: token, code, key, secret, password, badge, handle, serial; values: orchid,
+amber, silver, golden, crimson, azure, cobalt, ivory. \emph{Attribute} slots: color, size, status,
+level, count, category, shape, weight; values: red, large, active, high, five, primary, narrow,
+heavy. \emph{Event} slots: task, operation, procedure, transaction, query, request, job, upload;
+values: started, completed, initiated, triggered, executed, processed, queued, retried.
+\emph{Distractor} slots: sky, grass, ocean, mountain, desert, forest, river, cloud; values: blue,
+green, vast, steep, dry, dense, wide, grey. The uninformative query uses the slot \texttt{value},
+which appears in no vocabulary.
+
+\paragraph{Episode generation.} With $T{=}10$ and density $d$, $\mathrm{round}(dT)$ facts are
+distractors and the rest cycle through the three relevant types; the type sequence is shuffled.
+Slots are drawn without replacement per type, values with replacement, and fact $i$ has timestamp
+$i$. Two relevant facts are sampled without replacement as query targets; the gold answer is the
+target's value. All episodes are generated from one seeded generator (seed $20260829$).
+
+\paragraph{Example episode} ($d{=}0.3$; distractors in italics). \textit{The forest is dense.}
+\textit{The grass is wide.} The token is golden. The status is high. \textit{The mountain is blue.}
+The procedure is queued. The count is large. The request is retried. The serial is crimson. The
+handle is amber. Informative query: \texttt{What is the handle?} (gold: amber). Uninformative
+query: \texttt{What is the value?}
+
+\paragraph{Rule details.} Tokenization is lowercase alphanumeric and is shared by all rules and
+metrics. \textsc{frequency} scores each buffered fact by the mean count of its tokens in the stream
+so far and evicts the minimum, breaking ties by evicting the oldest. \textsc{random} retention draws
+admission decisions from the cell's seeded generator. In the \emph{marked} control, every distractor
+is prefixed with the literal string \texttt{Distraction fact:}, as in the original generator.
+Pseudocode for one cell:
+
+{\footnotesize
+\begin{verbatim}
+for episode in episodes:      # same 300 per cell
+  M = []
+  for x in episode.facts:     # online, query-blind
+    if admit(R, x): M.append(x)
+    if len(M) > K: M.remove(evict(R, M))
+  for q in episode.queries:
+    E = top_k(S, M, q, k)     # E subset of M
+    retained = target(q) in M
+    recalled = target(q) in E # <= retained
+\end{verbatim}
+}
+
+% ------------------------------------------------------------------------------------------------
+\section{SQuAD Stream Construction}
+\label{app:squad}
+% ------------------------------------------------------------------------------------------------
+
+We used the SQuAD v1.1 development set. Paragraphs were split into sentences at sentence-final
+punctuation followed by whitespace and a capital letter, and sentences of at most 15 characters were
+dropped; paragraphs with fewer than two remaining sentences were not used. A question was eligible if the sentence containing its first answer span (located by
+character offset) also contained the answer string. From a seeded shuffle of eligible questions we
+took 300. The stream contains the target paragraph's sentences (if more than 8, the target sentence
+plus 7 others sampled at random), padded to 10 with sentences sampled from other paragraphs, then
+shuffled and timestamped. Sentences from the target paragraph are the ``relevant'' type (used only
+by the privileged \textsc{type-oracle}). Questions and sentences were embedded with the same
+\texttt{all-mpnet-base-v2} model. The independent unit is the question (one per stream).
+
+% ------------------------------------------------------------------------------------------------
+\section{Language-Model Reader Details}
+\label{app:llm}
+% ------------------------------------------------------------------------------------------------
+
+Both readers received the prompt \texttt{Answer the question using only the context.
+Context: \{facts, one per line\} Question: \{query\} Answer:}; with no memory the context is
+\texttt{(no information available)}. Five conditions were scored on the same 300 queries (150
+episodes): no memory; bounded memory ($K{=}5$, recency retention) with recency or query selection
+($k{=}3$); full context (all 10 facts); and the required fact alone. Scoring is exact match after
+lowercasing and removing punctuation and articles.
+\textbf{FLAN-T5-large}: Hugging Face \texttt{google/flan-t5-large}, greedy decoding
+(\texttt{num\_beams}$=1$), at most 8 new tokens.
+\textbf{Qwen3.5-9B}: \texttt{qwen3.5:9b} served by Ollama (9.7B parameters, Q4\_K\_M quantization),
+chat endpoint, temperature $0$, fixed seed, reasoning mode disabled, at most 32 new tokens, with the
+system message ``Reply with only the answer: a single word or short phrase, no explanation.'' The
+first non-empty line of the reply is scored. The system message and line rule were fixed before
+any result was inspected, because a chat model otherwise answers in full sentences that exact match
+would score as wrong regardless of content.
+No model was trained. All runs used one Apple-silicon laptop: FLAN-T5 on the MPS backend and
+Qwen3.5-9B through Ollama (about 10 minutes for all 1{,}500 queries).
+
+% ------------------------------------------------------------------------------------------------
+\section{Additional Tables}
+\label{app:tables}
+Tables~\ref{tab:budget}--\ref{tab:marking} give the full grids behind the budget, delay, density,
+uninformative-query, and marker analyses of Section~\ref{sec:results}.
+% ------------------------------------------------------------------------------------------------
+
+\input{tables/tab_budget}
+\input{tables/tab_delay}
+\input{tables/tab_density}
+\input{tables/tab_uninformative}
+\input{tables/tab_marking}
+
+\section{LoCoMo: Per-Conversation Results and Retention Audit}
+\label{app:locomo-conv}
+
+\paragraph{Per conversation.} Table~\ref{tab:locomo-conv} gives the $K{=}50$ quantities of
+Section~\ref{sec:locomo} for each conversation, recomputed with the unchanged study code (the pooled
+values reproduce Table~\ref{tab:locomo} exactly). Before running, we predicted that access would exceed
+query awareness (in the order of Eq.~\ref{eq:decomp}) in all ten leave-one-conversation-out estimates and that observations would beat raw
+turns at the matched budget in at least nine of ten conversations; both held. Leaving out one
+conversation at a time, the access term ranges over $[+42.3, +45.2]$ pp, query awareness over
+$[+6.5, +7.4]$, the observation advantage over $[+14.6, +16.5]$, citation coverage over
+$[80.9, 82.4]\%$, and judge coverage over $[73.7, 76.0]\%$. Judge coverage varies more across
+conversations ($53.8$--$84.2\%$) than citation coverage.
+
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Conv. & $n$ & Access & Query & Obs.$-$raw & Cite & Judge \\
+\midrule
+1 & 112 & $+38.4$ & $+10.7$ & $+14.3$ & 75.9 & 68.8 \\
+2 & 65 & $+41.5$ & $+4.6$ & $+24.6$ & 76.9 & 53.8 \\
+3 & 114 & $+56.1$ & $+5.3$ & $+19.3$ & 83.3 & 84.2 \\
+4 & 150 & $+40.7$ & $+9.3$ & $+14.7$ & 78.7 & 78.5 \\
+5 & 127 & $+57.5$ & $+7.9$ & $+6.3$ & 78.7 & 78.0 \\
+6 & 82 & $+46.3$ & $+7.3$ & $+24.4$ & 85.4 & 73.2 \\
+7 & 116 & $+47.4$ & $+5.2$ & $+10.3$ & 79.3 & 75.0 \\
+8 & 140 & $+38.6$ & $+3.6$ & $+13.6$ & 87.9 & 75.7 \\
+9 & 102 & $+32.4$ & $+7.8$ & $+14.7$ & 87.3 & 69.6 \\
+10 & 114 & $+40.4$ & $+7.0$ & $+19.3$ & 83.3 & 78.9 \\
+\bottomrule
+\end{tabular}
+\caption{LoCoMo at $K{=}50$, per conversation. Access and Query: the two terms, in the paper's attribution order, of
+Eq.~\ref{eq:decomp} (pp). Obs.$-$raw: dense recall of observations minus raw turns at a matched
+token budget (pp). Cite and Judge: coverage of the unbounded observation store (\%). Conversation~4
+has 149 judged questions (one malformed judge response).}
+\label{tab:locomo-conv}
+\end{table}
+
+\paragraph{Retention audit.} The 1{,}121 judged questions fall into four cells: cited and judged
+answerable (729), cited but not judged answerable (187), uncited but judged answerable (104), and
+neither (101). We sampled 20 questions per cell (seed 20261012) and presented them in shuffled order,
+each with its question, gold answer, and the numbered observations of the evidence session, exactly
+as the judge saw them. The annotator, Claude Opus 5.5, applied the judge's rubric and did not see the
+cell, the judge's selection, or which observation cites the evidence turn. Partly stated answers
+(for example, two of four listed habits) were labelled separately and counted as not answerable in
+the primary estimate. The annotator ran in the session that wrote the analysis code and knew our
+hypotheses, so these are model labels from a different family than the judge, not human labels.
+Before scoring we predicted judge agreement of at least 80\% in the two cells where the rules agree,
+at least 50\% agreement with the judge in the two where they disagree, and audited coverage within
+8~pp of 74.3\%; a weighted judge agreement below 70\% would mean the judge figure is unsupported.
+Per cell, the annotator agreed with the judge on 70\%, 95\%, 70\%, and 100\% of items (same order).
+The first prediction failed in the cited-and-judged-answerable cell (70\%) and held in the
+other, the second held, the third failed, and weighted judge agreement was 76.9\%
+$[63.3, 89.9]$. Estimates are population-weighted, with intervals from 5{,}000 bootstrap draws
+within cells. A blank sheet with the same 80 items is released for human annotation.
+
+\end{document}

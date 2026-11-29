@@ -1,0 +1,293 @@
+{
+  "config": {
+    "environment": "SQuAD v1.1 dev, streaming bounded-memory recall",
+    "source": "https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json",
+    "seed": 20260829,
+    "n_questions": 300,
+    "num_facts": 10,
+    "k_memory": 5,
+    "k_retrieval": 3,
+    "dense_model": "sentence-transformers/all-mpnet-base-v2",
+    "metric": "recall of the answer-bearing sentence within the selected top-k",
+    "independent_unit": "question",
+    "note": "distractors are real sentences from unrelated paragraphs; nothing marks them"
+  },
+  "matrix": {
+    "keep_all": {
+      "random": {
+        "recall": 0.31666666666666665,
+        "ci95": [
+          0.2633333333333333,
+          0.36666666666666664
+        ],
+        "retention_rate": 1.0,
+        "n": 300
+      },
+      "recency": {
+        "recall": 0.31333333333333335,
+        "ci95": [
+          0.2633333333333333,
+          0.37
+        ],
+        "retention_rate": 1.0,
+        "n": 300
+      },
+      "jaccard": {
+        "recall": 0.9166666666666666,
+        "ci95": [
+          0.8866666666666667,
+          0.9466666666666667
+        ],
+        "retention_rate": 1.0,
+        "n": 300
+      },
+      "dense": {
+        "recall": 0.9766666666666667,
+        "ci95": [
+          0.96,
+          0.99
+        ],
+        "retention_rate": 1.0,
+        "n": 300
+      },
+      "oracle": {
+        "recall": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "retention_rate": 1.0,
+        "n": 300
+      }
+    },
+    "recency": {
+      "random": {
+        "recall": 0.29333333333333333,
+        "ci95": [
+          0.24333333333333335,
+          0.3466666666666667
+        ],
+        "retention_rate": 0.5333333333333333,
+        "n": 300
+      },
+      "recency": {
+        "recall": 0.31333333333333335,
+        "ci95": [
+          0.2633333333333333,
+          0.37
+        ],
+        "retention_rate": 0.5333333333333333,
+        "n": 300
+      },
+      "jaccard": {
+        "recall": 0.5166666666666667,
+        "ci95": [
+          0.46,
+          0.5733333333333334
+        ],
+        "retention_rate": 0.5333333333333333,
+        "n": 300
+      },
+      "dense": {
+        "recall": 0.5333333333333333,
+        "ci95": [
+          0.4766666666666667,
+          0.59
+        ],
+        "retention_rate": 0.5333333333333333,
+        "n": 300
+      },
+      "oracle": {
+        "recall": 0.5333333333333333,
+        "ci95": [
+          0.4766666666666667,
+          0.59
+        ],
+        "retention_rate": 0.5333333333333333,
+        "n": 300
+      }
+    },
+    "random": {
+      "random": {
+        "recall": 0.25333333333333335,
+        "ci95": [
+          0.20666666666666667,
+          0.30333333333333334
+        ],
+        "retention_rate": 0.43333333333333335,
+        "n": 300
+      },
+      "recency": {
+        "recall": 0.29333333333333333,
+        "ci95": [
+          0.24333333333333335,
+          0.3466666666666667
+        ],
+        "retention_rate": 0.4,
+        "n": 300
+      },
+      "jaccard": {
+        "recall": 0.3933333333333333,
+        "ci95": [
+          0.33666666666666667,
+          0.45
+        ],
+        "retention_rate": 0.4,
+        "n": 300
+      },
+      "dense": {
+        "recall": 0.39666666666666667,
+        "ci95": [
+          0.34,
+          0.4533333333333333
+        ],
+        "retention_rate": 0.4,
+        "n": 300
+      },
+      "oracle": {
+        "recall": 0.4,
+        "ci95": [
+          0.3433333333333333,
+          0.45666666666666667
+        ],
+        "retention_rate": 0.4,
+        "n": 300
+      }
+    },
+    "frequency": {
+      "random": {
+        "recall": 0.4066666666666667,
+        "ci95": [
+          0.35333333333333333,
+          0.4633333333333333
+        ],
+        "retention_rate": 0.6533333333333333,
+        "n": 300
+      },
+      "recency": {
+        "recall": 0.42333333333333334,
+        "ci95": [
+          0.37,
+          0.48
+        ],
+        "retention_rate": 0.6533333333333333,
+        "n": 300
+      },
+      "jaccard": {
+        "recall": 0.6333333333333333,
+        "ci95": [
+          0.58,
+          0.6866666666666666
+        ],
+        "retention_rate": 0.6533333333333333,
+        "n": 300
+      },
+      "dense": {
+        "recall": 0.6433333333333333,
+        "ci95": [
+          0.59,
+          0.6966666666666667
+        ],
+        "retention_rate": 0.6533333333333333,
+        "n": 300
+      },
+      "oracle": {
+        "recall": 0.6533333333333333,
+        "ci95": [
+          0.6,
+          0.7033333333333334
+        ],
+        "retention_rate": 0.6533333333333333,
+        "n": 300
+      }
+    },
+    "type_oracle": {
+      "random": {
+        "recall": 0.64,
+        "ci95": [
+          0.5866666666666667,
+          0.6966666666666667
+        ],
+        "retention_rate": 0.8933333333333333,
+        "n": 300
+      },
+      "recency": {
+        "recall": 0.6933333333333334,
+        "ci95": [
+          0.6366666666666667,
+          0.7466666666666667
+        ],
+        "retention_rate": 0.8933333333333333,
+        "n": 300
+      },
+      "jaccard": {
+        "recall": 0.8633333333333333,
+        "ci95": [
+          0.8233333333333334,
+          0.9
+        ],
+        "retention_rate": 0.8933333333333333,
+        "n": 300
+      },
+      "dense": {
+        "recall": 0.8766666666666667,
+        "ci95": [
+          0.84,
+          0.9133333333333333
+        ],
+        "retention_rate": 0.8933333333333333,
+        "n": 300
+      },
+      "oracle": {
+        "recall": 0.8933333333333333,
+        "ci95": [
+          0.8566666666666667,
+          0.9266666666666666
+        ],
+        "retention_rate": 0.8933333333333333,
+        "n": 300
+      }
+    }
+  },
+  "ceiling_check": {
+    "n_cells": 25,
+    "violations": []
+  },
+  "contrasts": {
+    "dense_vs_jaccard_given_keep_all": {
+      "diff": 0.06000000000000005,
+      "ci95": [
+        0.030000000000000027,
+        0.09333333333333327
+      ]
+    },
+    "dense_vs_jaccard_given_recency_buffer": {
+      "diff": 0.016666666666666607,
+      "ci95": [
+        0.0033333333333332993,
+        0.033333333333333326
+      ]
+    },
+    "dense_vs_oracle_given_recency_buffer": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "jaccard_vs_recency_given_recency_buffer": {
+      "diff": 0.20333333333333337,
+      "ci95": [
+        0.15666666666666668,
+        0.25
+      ]
+    },
+    "access_effect_on_dense": {
+      "diff": 0.44333333333333336,
+      "ci95": [
+        0.3833333333333333,
+        0.5033333333333333
+      ]
+    }
+  }
+}

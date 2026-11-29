@@ -45,3 +45,12 @@ results/*.png
 # Cache
 .cache/
 .mypy_cache/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz

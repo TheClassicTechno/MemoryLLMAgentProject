@@ -1,0 +1,752 @@
+{
+ "seed": 20261012,
+ "per_stratum": 20,
+ "population": {
+  "cited_judge_yes": 729,
+  "cited_judge_no": 187,
+  "uncited_judge_yes": 104,
+  "uncited_judge_no": 101
+ },
+ "items": {
+  "M001": {
+   "cid": 7,
+   "qi": 30,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M002": {
+   "cid": 2,
+   "qi": 61,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    4
+   ],
+   "citing_ids": [
+    4
+   ]
+  },
+  "M003": {
+   "cid": 3,
+   "qi": 0,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    1
+   ],
+   "citing_ids": []
+  },
+  "M004": {
+   "cid": 6,
+   "qi": 64,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    6,
+    7,
+    8
+   ],
+   "citing_ids": [
+    6,
+    7
+   ]
+  },
+  "M005": {
+   "cid": 0,
+   "qi": 71,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M006": {
+   "cid": 0,
+   "qi": 28,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    1,
+    2
+   ]
+  },
+  "M007": {
+   "cid": 3,
+   "qi": 124,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    7,
+    8
+   ],
+   "citing_ids": []
+  },
+  "M008": {
+   "cid": 5,
+   "qi": 66,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    7
+   ],
+   "citing_ids": [
+    7
+   ]
+  },
+  "M009": {
+   "cid": 6,
+   "qi": 40,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M010": {
+   "cid": 4,
+   "qi": 118,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    15
+   ],
+   "citing_ids": [
+    15
+   ]
+  },
+  "M011": {
+   "cid": 3,
+   "qi": 135,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M012": {
+   "cid": 2,
+   "qi": 19,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    5
+   ],
+   "citing_ids": [
+    5
+   ]
+  },
+  "M013": {
+   "cid": 9,
+   "qi": 32,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    1,
+    7
+   ],
+   "citing_ids": [
+    1
+   ]
+  },
+  "M014": {
+   "cid": 6,
+   "qi": 2,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M015": {
+   "cid": 0,
+   "qi": 42,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    7
+   ]
+  },
+  "M016": {
+   "cid": 7,
+   "qi": 83,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    8
+   ]
+  },
+  "M017": {
+   "cid": 4,
+   "qi": 90,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M018": {
+   "cid": 0,
+   "qi": 94,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M019": {
+   "cid": 7,
+   "qi": 68,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    14,
+    15
+   ]
+  },
+  "M020": {
+   "cid": 7,
+   "qi": 104,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    2
+   ],
+   "citing_ids": [
+    7
+   ]
+  },
+  "M021": {
+   "cid": 0,
+   "qi": 82,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    1
+   ],
+   "citing_ids": []
+  },
+  "M022": {
+   "cid": 4,
+   "qi": 15,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    6
+   ],
+   "citing_ids": []
+  },
+  "M023": {
+   "cid": 7,
+   "qi": 27,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    1,
+    2
+   ]
+  },
+  "M024": {
+   "cid": 8,
+   "qi": 56,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    10
+   ],
+   "citing_ids": []
+  },
+  "M025": {
+   "cid": 6,
+   "qi": 94,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    4
+   ],
+   "citing_ids": [
+    3,
+    4
+   ]
+  },
+  "M026": {
+   "cid": 2,
+   "qi": 86,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    4
+   ],
+   "citing_ids": []
+  },
+  "M027": {
+   "cid": 7,
+   "qi": 40,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    6
+   ]
+  },
+  "M028": {
+   "cid": 0,
+   "qi": 25,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    6
+   ]
+  },
+  "M029": {
+   "cid": 4,
+   "qi": 48,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    6
+   ],
+   "citing_ids": [
+    6
+   ]
+  },
+  "M030": {
+   "cid": 8,
+   "qi": 10,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    4,
+    8,
+    9
+   ],
+   "citing_ids": [
+    3
+   ]
+  },
+  "M031": {
+   "cid": 1,
+   "qi": 53,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M032": {
+   "cid": 8,
+   "qi": 15,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    8
+   ]
+  },
+  "M033": {
+   "cid": 8,
+   "qi": 86,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M034": {
+   "cid": 9,
+   "qi": 74,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    4,
+    8
+   ],
+   "citing_ids": []
+  },
+  "M035": {
+   "cid": 6,
+   "qi": 81,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M036": {
+   "cid": 4,
+   "qi": 47,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    3
+   ],
+   "citing_ids": []
+  },
+  "M037": {
+   "cid": 4,
+   "qi": 19,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    3
+   ]
+  },
+  "M038": {
+   "cid": 9,
+   "qi": 101,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    5
+   ],
+   "citing_ids": [
+    5,
+    6
+   ]
+  },
+  "M039": {
+   "cid": 3,
+   "qi": 38,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M040": {
+   "cid": 6,
+   "qi": 0,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M041": {
+   "cid": 6,
+   "qi": 86,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    3
+   ],
+   "citing_ids": [
+    3
+   ]
+  },
+  "M042": {
+   "cid": 0,
+   "qi": 72,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    8
+   ],
+   "citing_ids": []
+  },
+  "M043": {
+   "cid": 4,
+   "qi": 25,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    1
+   ],
+   "citing_ids": [
+    1
+   ]
+  },
+  "M044": {
+   "cid": 3,
+   "qi": 16,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    3
+   ]
+  },
+  "M045": {
+   "cid": 0,
+   "qi": 37,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    2
+   ]
+  },
+  "M046": {
+   "cid": 5,
+   "qi": 22,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M047": {
+   "cid": 3,
+   "qi": 99,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    10
+   ],
+   "citing_ids": []
+  },
+  "M048": {
+   "cid": 5,
+   "qi": 71,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    2,
+    3
+   ],
+   "citing_ids": []
+  },
+  "M049": {
+   "cid": 8,
+   "qi": 91,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    1
+   ]
+  },
+  "M050": {
+   "cid": 0,
+   "qi": 29,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M051": {
+   "cid": 1,
+   "qi": 31,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M052": {
+   "cid": 3,
+   "qi": 89,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    3
+   ],
+   "citing_ids": []
+  },
+  "M053": {
+   "cid": 5,
+   "qi": 80,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    8
+   ]
+  },
+  "M054": {
+   "cid": 1,
+   "qi": 64,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    5
+   ],
+   "citing_ids": [
+    5
+   ]
+  },
+  "M055": {
+   "cid": 0,
+   "qi": 110,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    8
+   ],
+   "citing_ids": []
+  },
+  "M056": {
+   "cid": 0,
+   "qi": 100,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    4
+   ],
+   "citing_ids": []
+  },
+  "M057": {
+   "cid": 8,
+   "qi": 42,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    4
+   ],
+   "citing_ids": [
+    4
+   ]
+  },
+  "M058": {
+   "cid": 6,
+   "qi": 6,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M059": {
+   "cid": 3,
+   "qi": 17,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    4,
+    5
+   ]
+  },
+  "M060": {
+   "cid": 3,
+   "qi": 12,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    2
+   ]
+  },
+  "M061": {
+   "cid": 9,
+   "qi": 24,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M062": {
+   "cid": 2,
+   "qi": 52,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    1,
+    7
+   ],
+   "citing_ids": []
+  },
+  "M063": {
+   "cid": 0,
+   "qi": 7,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    7
+   ]
+  },
+  "M064": {
+   "cid": 8,
+   "qi": 79,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    8
+   ],
+   "citing_ids": [
+    8
+   ]
+  },
+  "M065": {
+   "cid": 0,
+   "qi": 75,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M066": {
+   "cid": 3,
+   "qi": 57,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    7,
+    8
+   ],
+   "citing_ids": []
+  },
+  "M067": {
+   "cid": 1,
+   "qi": 6,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    3
+   ],
+   "citing_ids": [
+    3
+   ]
+  },
+  "M068": {
+   "cid": 8,
+   "qi": 67,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    9,
+    10
+   ]
+  },
+  "M069": {
+   "cid": 9,
+   "qi": 107,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    9
+   ],
+   "citing_ids": [
+    1
+   ]
+  },
+  "M070": {
+   "cid": 2,
+   "qi": 45,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    4,
+    9,
+    10
+   ],
+   "citing_ids": [
+    9
+   ]
+  },
+  "M071": {
+   "cid": 3,
+   "qi": 146,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M072": {
+   "cid": 0,
+   "qi": 0,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    1
+   ]
+  },
+  "M073": {
+   "cid": 4,
+   "qi": 123,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    6
+   ],
+   "citing_ids": []
+  },
+  "M074": {
+   "cid": 2,
+   "qi": 88,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    1
+   ],
+   "citing_ids": []
+  },
+  "M075": {
+   "cid": 1,
+   "qi": 56,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    3
+   ]
+  },
+  "M076": {
+   "cid": 4,
+   "qi": 84,
+   "stratum": "uncited_judge_no",
+   "judge_ids": [],
+   "citing_ids": []
+  },
+  "M077": {
+   "cid": 5,
+   "qi": 23,
+   "stratum": "cited_judge_no",
+   "judge_ids": [],
+   "citing_ids": [
+    10
+   ]
+  },
+  "M078": {
+   "cid": 1,
+   "qi": 54,
+   "stratum": "cited_judge_yes",
+   "judge_ids": [
+    1
+   ],
+   "citing_ids": [
+    1
+   ]
+  },
+  "M079": {
+   "cid": 8,
+   "qi": 94,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    10
+   ],
+   "citing_ids": []
+  },
+  "M080": {
+   "cid": 7,
+   "qi": 137,
+   "stratum": "uncited_judge_yes",
+   "judge_ids": [
+    12
+   ],
+   "citing_ids": []
+  }
+ }
+}

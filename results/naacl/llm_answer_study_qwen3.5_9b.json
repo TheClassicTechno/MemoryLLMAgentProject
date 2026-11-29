@@ -1,0 +1,58 @@
+{
+  "config": {
+    "model": "qwen3.5:9b",
+    "backend": "ollama /api/chat",
+    "decoding": "temperature 0, think=false, num_predict=32, first non-empty line scored",
+    "system_prompt": "Reply with only the answer: a single word or short phrase, no explanation.",
+    "seed": 20260829,
+    "n_episodes": 150,
+    "n_queries_per_condition": 300,
+    "k_memory": 5,
+    "k_retrieval": 3,
+    "distractor_density": 0.3,
+    "scoring": "normalized exact match (lowercase, strip punctuation/articles)",
+    "prompt_template": "Answer the question using only the context.\n\nContext:\n{context}\n\nQuestion: {question}\nAnswer:"
+  },
+  "conditions": {
+    "no_memory": {
+      "answer_accuracy": 0.0,
+      "n": 300,
+      "recall": 0.0,
+      "acc_given_fact_present": null,
+      "acc_given_fact_absent": 0.0,
+      "seconds": 123.2
+    },
+    "bounded_recency": {
+      "answer_accuracy": 0.3333333333333333,
+      "n": 300,
+      "recall": 0.30666666666666664,
+      "acc_given_fact_present": 0.9891304347826086,
+      "acc_given_fact_absent": 0.04326923076923077,
+      "seconds": 116.0
+    },
+    "bounded_query": {
+      "answer_accuracy": 0.49666666666666665,
+      "n": 300,
+      "recall": 0.47333333333333333,
+      "acc_given_fact_present": 0.9859154929577465,
+      "acc_given_fact_absent": 0.056962025316455694,
+      "seconds": 122.4
+    },
+    "full_context": {
+      "answer_accuracy": 1.0,
+      "n": 300,
+      "recall": 1.0,
+      "acc_given_fact_present": 1.0,
+      "acc_given_fact_absent": null,
+      "seconds": 129.3
+    },
+    "oracle_fact": {
+      "answer_accuracy": 0.84,
+      "n": 300,
+      "recall": 1.0,
+      "acc_given_fact_present": 0.84,
+      "acc_given_fact_absent": null,
+      "seconds": 107.7
+    }
+  }
+}

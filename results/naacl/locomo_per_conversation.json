@@ -1,0 +1,287 @@
+{
+  "config": {
+    "K": 50,
+    "seed": 20261012,
+    "k_retrieval": 5,
+    "dense_model": "sentence-transformers/all-mpnet-base-v2",
+    "source_script": "locomo_stream_study.py (unchanged)",
+    "judge_labels": "locomo_provenance_raw.jsonl (1 malformed response excluded: cid 3, qi 54)"
+  },
+  "regression_check": {
+    "access": {
+      "recomputed": 0.44028520499108736,
+      "stored": 0.44028520499108736,
+      "ok": true
+    },
+    "query": {
+      "recomputed": 0.06951871657754011,
+      "stored": 0.06951871657754011,
+      "ok": true
+    },
+    "obs_minus_raw": {
+      "recomputed": 0.15329768270944744,
+      "stored": 0.15329768270944744,
+      "ok": true
+    },
+    "obs_coverage": {
+      "recomputed": 0.8172905525846702,
+      "stored": 0.8172905525846702,
+      "ok": true
+    }
+  },
+  "per_conversation": [
+    {
+      "cid": 0,
+      "n_questions": 112,
+      "access": 0.3839285714285714,
+      "query": 0.10714285714285714,
+      "obs_minus_raw_dense": 0.14285714285714285,
+      "obs_recall_dense": 0.25,
+      "raw_recall_dense": 0.10714285714285714,
+      "provenance_coverage": 0.7589285714285714,
+      "judge_coverage": 0.6875,
+      "n_judged": 112
+    },
+    {
+      "cid": 1,
+      "n_questions": 65,
+      "access": 0.4153846153846154,
+      "query": 0.046153846153846156,
+      "obs_minus_raw_dense": 0.24615384615384617,
+      "obs_recall_dense": 0.2923076923076923,
+      "raw_recall_dense": 0.046153846153846156,
+      "provenance_coverage": 0.7692307692307693,
+      "judge_coverage": 0.5384615384615384,
+      "n_judged": 65
+    },
+    {
+      "cid": 2,
+      "n_questions": 114,
+      "access": 0.5614035087719298,
+      "query": 0.05263157894736842,
+      "obs_minus_raw_dense": 0.19298245614035087,
+      "obs_recall_dense": 0.24561403508771928,
+      "raw_recall_dense": 0.05263157894736842,
+      "provenance_coverage": 0.8333333333333334,
+      "judge_coverage": 0.8421052631578947,
+      "n_judged": 114
+    },
+    {
+      "cid": 3,
+      "n_questions": 150,
+      "access": 0.4066666666666667,
+      "query": 0.09333333333333334,
+      "obs_minus_raw_dense": 0.14666666666666667,
+      "obs_recall_dense": 0.24,
+      "raw_recall_dense": 0.09333333333333334,
+      "provenance_coverage": 0.7866666666666666,
+      "judge_coverage": 0.785234899328859,
+      "n_judged": 149
+    },
+    {
+      "cid": 4,
+      "n_questions": 127,
+      "access": 0.5748031496062993,
+      "query": 0.07874015748031496,
+      "obs_minus_raw_dense": 0.06299212598425198,
+      "obs_recall_dense": 0.14960629921259844,
+      "raw_recall_dense": 0.08661417322834646,
+      "provenance_coverage": 0.7874015748031497,
+      "judge_coverage": 0.7795275590551181,
+      "n_judged": 127
+    },
+    {
+      "cid": 5,
+      "n_questions": 82,
+      "access": 0.4634146341463415,
+      "query": 0.07317073170731707,
+      "obs_minus_raw_dense": 0.24390243902439024,
+      "obs_recall_dense": 0.3170731707317073,
+      "raw_recall_dense": 0.07317073170731707,
+      "provenance_coverage": 0.8536585365853658,
+      "judge_coverage": 0.7317073170731707,
+      "n_judged": 82
+    },
+    {
+      "cid": 6,
+      "n_questions": 116,
+      "access": 0.4741379310344827,
+      "query": 0.05172413793103449,
+      "obs_minus_raw_dense": 0.10344827586206895,
+      "obs_recall_dense": 0.16379310344827586,
+      "raw_recall_dense": 0.0603448275862069,
+      "provenance_coverage": 0.7931034482758621,
+      "judge_coverage": 0.75,
+      "n_judged": 116
+    },
+    {
+      "cid": 7,
+      "n_questions": 140,
+      "access": 0.38571428571428573,
+      "query": 0.03571428571428571,
+      "obs_minus_raw_dense": 0.13571428571428573,
+      "obs_recall_dense": 0.17142857142857143,
+      "raw_recall_dense": 0.03571428571428571,
+      "provenance_coverage": 0.8785714285714286,
+      "judge_coverage": 0.7571428571428571,
+      "n_judged": 140
+    },
+    {
+      "cid": 8,
+      "n_questions": 102,
+      "access": 0.3235294117647059,
+      "query": 0.0784313725490196,
+      "obs_minus_raw_dense": 0.14705882352941177,
+      "obs_recall_dense": 0.22549019607843138,
+      "raw_recall_dense": 0.0784313725490196,
+      "provenance_coverage": 0.8725490196078431,
+      "judge_coverage": 0.696078431372549,
+      "n_judged": 102
+    },
+    {
+      "cid": 9,
+      "n_questions": 114,
+      "access": 0.40350877192982454,
+      "query": 0.07017543859649122,
+      "obs_minus_raw_dense": 0.19298245614035087,
+      "obs_recall_dense": 0.2631578947368421,
+      "raw_recall_dense": 0.07017543859649122,
+      "provenance_coverage": 0.8333333333333334,
+      "judge_coverage": 0.7894736842105263,
+      "n_judged": 114
+    }
+  ],
+  "loco": [
+    {
+      "dropped_cid": 0,
+      "access": 0.44653465346534654,
+      "query": 0.06534653465346535,
+      "obs_minus_raw_dense": 0.15445544554455445,
+      "provenance_coverage": 0.8237623762376237,
+      "judge_coverage": 0.7542120911793855
+    },
+    {
+      "dropped_cid": 1,
+      "access": 0.4418164616840114,
+      "query": 0.07095553453169347,
+      "obs_minus_raw_dense": 0.14758751182592245,
+      "provenance_coverage": 0.8202459791863765,
+      "judge_coverage": 0.7604166666666666
+    },
+    {
+      "dropped_cid": 2,
+      "access": 0.42658730158730157,
+      "query": 0.07142857142857142,
+      "obs_minus_raw_dense": 0.14880952380952378,
+      "provenance_coverage": 0.8154761904761905,
+      "judge_coverage": 0.7368421052631579
+    },
+    {
+      "dropped_cid": 3,
+      "access": 0.44547325102880664,
+      "query": 0.06584362139917695,
+      "obs_minus_raw_dense": 0.15432098765432098,
+      "provenance_coverage": 0.8220164609053497,
+      "judge_coverage": 0.7417695473251029
+    },
+    {
+      "dropped_cid": 4,
+      "access": 0.42311557788944726,
+      "query": 0.06834170854271357,
+      "obs_minus_raw_dense": 0.16482412060301507,
+      "provenance_coverage": 0.821105527638191,
+      "judge_coverage": 0.7434607645875252
+    },
+    {
+      "dropped_cid": 5,
+      "access": 0.43846153846153846,
+      "query": 0.06923076923076923,
+      "obs_minus_raw_dense": 0.14615384615384616,
+      "provenance_coverage": 0.8144230769230769,
+      "judge_coverage": 0.7487969201154957
+    },
+    {
+      "dropped_cid": 6,
+      "access": 0.43638170974155066,
+      "query": 0.07157057654075547,
+      "obs_minus_raw_dense": 0.15904572564612324,
+      "provenance_coverage": 0.820079522862823,
+      "judge_coverage": 0.7472636815920398
+    },
+    {
+      "dropped_cid": 7,
+      "access": 0.4480651731160897,
+      "query": 0.07433808553971487,
+      "obs_minus_raw_dense": 0.15580448065173114,
+      "provenance_coverage": 0.8085539714867617,
+      "judge_coverage": 0.746177370030581
+    },
+    {
+      "dropped_cid": 8,
+      "access": 0.45196078431372555,
+      "query": 0.06862745098039216,
+      "obs_minus_raw_dense": 0.153921568627451,
+      "provenance_coverage": 0.8117647058823529,
+      "judge_coverage": 0.7526987242394504
+    },
+    {
+      "dropped_cid": 9,
+      "access": 0.44444444444444453,
+      "query": 0.06944444444444445,
+      "obs_minus_raw_dense": 0.1488095238095238,
+      "provenance_coverage": 0.8154761904761905,
+      "judge_coverage": 0.7428003972194638
+    }
+  ],
+  "summary": {
+    "per_conversation_ranges": {
+      "access": {
+        "min": 0.3235294117647059,
+        "max": 0.5748031496062993
+      },
+      "query": {
+        "min": 0.03571428571428571,
+        "max": 0.10714285714285714
+      },
+      "obs_minus_raw_dense": {
+        "min": 0.06299212598425198,
+        "max": 0.24615384615384617
+      },
+      "provenance_coverage": {
+        "min": 0.7589285714285714,
+        "max": 0.8785714285714286
+      },
+      "judge_coverage": {
+        "min": 0.5384615384615384,
+        "max": 0.8421052631578947
+      }
+    },
+    "n_conversations_access_gt_query": 10,
+    "n_conversations_obs_gt_raw": 10,
+    "loco_ranges": {
+      "access": {
+        "min": 0.42311557788944726,
+        "max": 0.45196078431372555
+      },
+      "query": {
+        "min": 0.06534653465346535,
+        "max": 0.07433808553971487
+      },
+      "obs_minus_raw_dense": {
+        "min": 0.14615384615384616,
+        "max": 0.16482412060301507
+      },
+      "provenance_coverage": {
+        "min": 0.8085539714867617,
+        "max": 0.8237623762376237
+      },
+      "judge_coverage": {
+        "min": 0.7368421052631579,
+        "max": 0.7604166666666666
+      }
+    },
+    "n_loco_folds_access_gt_query": 10,
+    "n_loco_folds_obs_gt_raw": 10,
+    "prediction": "access > query in 10/10 LOCO folds; obs > raw in >= 9/10 conversations"
+  }
+}

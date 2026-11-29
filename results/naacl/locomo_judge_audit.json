@@ -1,0 +1,751 @@
+{
+  "post_hoc_by_temporal": {
+    "temporal": {
+      "n_audited": 20,
+      "population": 280,
+      "coverage_annotator": 0.24523809523809526,
+      "coverage_judge": 0.43214285714285716,
+      "judge_agreement": 0.7333333333333333
+    },
+    "non_temporal": {
+      "n_audited": 60,
+      "population": 841,
+      "coverage_annotator": 0.6131450306304803,
+      "coverage_judge": 0.8466111771700356,
+      "judge_agreement": 0.7665338534604447
+    }
+  },
+  "annotator": "Claude Opus 5.5 (model audit; not human; blinded to stratum, judge ids, citations)",
+  "rubric": "identical to the judge prompt in locomo_provenance_validation.py",
+  "strata": {
+    "cited_judge_no": {
+      "n_audited": 20,
+      "population": 187,
+      "annotator_answerable_rate": 0.05,
+      "judge_agreement": 0.95,
+      "citation_agreement": 0.05
+    },
+    "cited_judge_yes": {
+      "n_audited": 20,
+      "population": 729,
+      "annotator_answerable_rate": 0.7,
+      "judge_agreement": 0.7,
+      "citation_agreement": 0.7
+    },
+    "uncited_judge_no": {
+      "n_audited": 20,
+      "population": 101,
+      "annotator_answerable_rate": 0.0,
+      "judge_agreement": 1.0,
+      "citation_agreement": 1.0
+    },
+    "uncited_judge_yes": {
+      "n_audited": 20,
+      "population": 104,
+      "annotator_answerable_rate": 0.7,
+      "judge_agreement": 0.7,
+      "citation_agreement": 0.3
+    }
+  },
+  "weighted": {
+    "coverage_annotator": 0.5285013380909902,
+    "coverage_ci95": [
+      0.393800178412132,
+      0.6557091882247992
+    ],
+    "judge_agreement": 0.7687332738626226,
+    "judge_agreement_ci95": [
+      0.6330954504906333,
+      0.8987957181088314
+    ],
+    "citation_agreement": 0.5814897413024085,
+    "citation_agreement_ci95": [
+      0.44308652988403213,
+      0.7105709188224799
+    ],
+    "judge_precision": 0.7,
+    "judge_recall": 0.9842180774748924,
+    "citation_precision": 0.5673034934497816,
+    "citation_recall": 0.877120432103975
+  },
+  "sensitivity": {
+    "partial_counted_answerable": {
+      "coverage_annotator": 0.639964317573595,
+      "judge_agreement": 0.8801962533452273,
+      "citation_agreement": 0.6651204281891168,
+      "per_stratum_judge_agreement": {
+        "uncited_judge_no": 1.0,
+        "cited_judge_yes": 0.85,
+        "uncited_judge_yes": 0.85,
+        "cited_judge_no": 0.95
+      }
+    }
+  },
+  "judge_coverage_reported": 0.7430865298840321,
+  "excluded_question": {
+    "failed": [
+      {
+        "cid": 3,
+        "qi": 54,
+        "error": "JSONDecodeError",
+        "cited": true,
+        "string_citing": true
+      }
+    ],
+    "n_judged": 1121,
+    "coverage_if_counted_no": 0.7424242424242424,
+    "coverage_if_counted_yes": 0.7433155080213903
+  },
+  "prediction": "agreement strata >= 80%; disagreement strata >= 50% side with judge; weighted coverage within +-8 pp of 74.3%",
+  "kill": "weighted judge agreement < 70%",
+  "per_item": {
+    "uncited_judge_no": [
+      {
+        "pid": "M001",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M005",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M009",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M011",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M014",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M017",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M018",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M031",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M033",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M035",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M039",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M040",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M046",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M050",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M051",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M058",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M061",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M065",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M071",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M076",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      }
+    ],
+    "cited_judge_yes": [
+      {
+        "pid": "M002",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M004",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M008",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M010",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M012",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M013",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M020",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M025",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M029",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M030",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M038",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M041",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M043",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M054",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M057",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M064",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M067",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M069",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M070",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M078",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      }
+    ],
+    "uncited_judge_yes": [
+      {
+        "pid": "M003",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M007",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M021",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M022",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M024",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M026",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M034",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M036",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M042",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M047",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M048",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M052",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M055",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M056",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M062",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M066",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M073",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M074",
+        "annot": false,
+        "judge": true,
+        "annot_lenient": false,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M079",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M080",
+        "annot": true,
+        "judge": true,
+        "annot_lenient": true,
+        "cited": false,
+        "annot_ids_overlap_citing": false
+      }
+    ],
+    "cited_judge_no": [
+      {
+        "pid": "M006",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M015",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M016",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M019",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M023",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M027",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M028",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M032",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M037",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M044",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M045",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M049",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M053",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M059",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M060",
+        "annot": true,
+        "judge": false,
+        "annot_lenient": true,
+        "cited": true,
+        "annot_ids_overlap_citing": true
+      },
+      {
+        "pid": "M063",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M068",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M072",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M075",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      },
+      {
+        "pid": "M077",
+        "annot": false,
+        "judge": false,
+        "annot_lenient": false,
+        "cited": true,
+        "annot_ids_overlap_citing": false
+      }
+    ]
+  }
+}

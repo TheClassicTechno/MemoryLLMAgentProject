@@ -1,0 +1,83 @@
+{
+  "synthetic_informative": {
+    "cells": {
+      "full_dense": 100.0,
+      "full_recency": 31.333333333333336,
+      "bounded_dense": 46.833333333333336,
+      "bounded_recency": 31.333333333333336
+    },
+    "mixed": 68.66666666666666,
+    "order1_access": 53.166666666666664,
+    "order1_query": 15.5,
+    "order2_query": 68.66666666666666,
+    "order2_access": 0.0,
+    "shapley_access": 26.583333333333332,
+    "shapley_query": 42.08333333333333,
+    "interaction": 53.166666666666664
+  },
+  "locomo_K25": {
+    "cells": {
+      "full_dense": 51.15864527629233,
+      "full_recency": 0.17825311942959002,
+      "bounded_dense": 2.8520499108734403,
+      "bounded_recency": 0.17825311942959002
+    },
+    "mixed": 50.98039215686274,
+    "order1_access": 48.30659536541889,
+    "order1_query": 2.6737967914438503,
+    "order2_query": 50.98039215686274,
+    "order2_access": 0.0,
+    "shapley_access": 24.153297682709447,
+    "shapley_query": 26.827094474153295,
+    "interaction": 48.30659536541889
+  },
+  "locomo_K50": {
+    "cells": {
+      "full_dense": 51.15864527629233,
+      "full_recency": 0.17825311942959002,
+      "bounded_dense": 7.130124777183601,
+      "bounded_recency": 0.17825311942959002
+    },
+    "mixed": 50.98039215686274,
+    "order1_access": 44.02852049910873,
+    "order1_query": 6.951871657754011,
+    "order2_query": 50.98039215686274,
+    "order2_access": 0.0,
+    "shapley_access": 22.014260249554365,
+    "shapley_query": 28.966131907308377,
+    "interaction": 44.02852049910873
+  },
+  "locomo_K100": {
+    "cells": {
+      "full_dense": 51.15864527629233,
+      "full_recency": 0.17825311942959002,
+      "bounded_dense": 12.834224598930483,
+      "bounded_recency": 0.17825311942959002
+    },
+    "mixed": 50.98039215686274,
+    "order1_access": 38.32442067736185,
+    "order1_query": 12.655971479500893,
+    "order2_query": 50.98039215686274,
+    "order2_access": 0.0,
+    "shapley_access": 19.162210338680925,
+    "shapley_query": 31.818181818181817,
+    "interaction": 38.32442067736185
+  },
+  "locomo_K200": {
+    "cells": {
+      "full_dense": 51.15864527629233,
+      "full_recency": 0.17825311942959002,
+      "bounded_dense": 23.351158645276293,
+      "bounded_recency": 0.17825311942959002
+    },
+    "mixed": 50.98039215686274,
+    "order1_access": 27.80748663101604,
+    "order1_query": 23.1729055258467,
+    "order2_query": 50.98039215686274,
+    "order2_access": 0.0,
+    "shapley_access": 13.90374331550802,
+    "shapley_query": 37.076648841354725,
+    "interaction": 27.80748663101604
+  },
+  "squad_note": "see squad_stream_results.json; decomposition not reported in the paper"
+}

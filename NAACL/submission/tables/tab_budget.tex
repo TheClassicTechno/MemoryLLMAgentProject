@@ -1,0 +1,20 @@
+% Values copied verbatim from the generated table tab_budget.tex;
+% only layout was changed for the two-column ACL format.
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Retention rule & $K{=}2$ & $K{=}3$ & $K{=}5$ & $K{=}10$ & $K{=}20$ \\
+\midrule
+\textsc{unbounded} & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\textsc{recency} & 22.7 & 31.3 & 46.8 & 100.0 & 100.0 \\
+\textsc{random} & 21.7 & 30.8 & 46.8 & 53.0 & 53.0 \\
+\textsc{frequency} & 18.0 & 26.7 & 45.8 & 100.0 & 100.0 \\
+\textsc{type-oracle}$^{\dagger}$ & 30.2 & 41.2 & 70.3 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\caption{Recall (\%) under query-aware selection across memory budgets $K$, informative queries,
+$k{=}3$. At $K \le k$ nothing retained is withheld, so selection is inert and every rule ties.}
+\label{tab:budget}
+\end{table}

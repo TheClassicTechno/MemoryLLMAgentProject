@@ -1,0 +1,21 @@
+% Values copied verbatim from the generated table tab_delay.tex;
+% only layout was changed for the two-column ACL format.
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Retention rule & 0--2 & 3--5 & 6--9 \\
+\midrule
+\textsc{unbounded} & 100.0 & 100.0 & 100.0 \\
+\textsc{recency} & 100.0 & 58.5 & 0.0 \\
+\textsc{random} & 52.1 & 57.2 & 36.4 \\
+\textsc{frequency} & 93.1 & 45.3 & 11.1 \\
+\textsc{type-oracle}$^{\dagger}$ & 100.0 & 97.5 & 31.2 \\
+\bottomrule
+\end{tabular}
+\caption{Recall (\%) under query-aware selection by delay, measured as the number of facts observed
+after the target, $K{=}5$, informative queries ($n = 188 / 159 / 253$ queries per bucket). Selection is
+oracle-equivalent in every row, so the decline is retention loss, not retrieval failure.}
+\label{tab:delay}
+\end{table}

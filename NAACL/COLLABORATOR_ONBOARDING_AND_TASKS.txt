@@ -1,0 +1,326 @@
+=====================================================================================
+ COLLABORATOR ONBOARDING + PROPOSED NEXT TASKS
+ Project: "What Should an Agent Remember? Disentangling Retention from Retrieval
+          in Bounded-Memory Evaluation"
+ Written: 2026-11-29   |   Current paper: NAACL/submission/main.tex (ARR Oct 2026 version)
+=====================================================================================
+
+HOW TO USE THIS DOC
+  Part 1 is background: read it first (about 15 min).
+  Part 2 is setup: get the code running and reproduce one number before changing anything.
+  Part 3 is the task list, in the order to do it. Each task says why it matters, what to do,
+         which files to touch, and when it counts as done.
+  Part 4 lists the rules that are not optional.
+
+  If ARR reviews for the October submission have come out on OpenReview, read them before
+  Part 3. Reviewer requests take priority over this ordering.
+
+
+-------------------------------------------------------------------------------------
+PART 1 - BACKGROUND (THE PROJECT IN PLAIN LANGUAGE)
+-------------------------------------------------------------------------------------
+
+1.1  The problem
+  An LLM agent that runs for a long time (a chatbot, an assistant, a coding agent) sees far
+  more text than it can keep. It has to make two different decisions:
+
+    RETENTION  - when something new arrives, what do I keep in my limited memory?
+                 This happens BEFORE any question is asked, so it cannot use the question.
+    SELECTION  - when a question comes in, which stored items do I show the model?
+                 (This is "retrieval".) It CAN use the question.
+
+  Most memory benchmarks report a single end-to-end accuracy number, and one number cannot
+  tell you which of the two decisions made a system better or worse. Worse, a comparison can
+  be unfair without anyone noticing: one method may search the ENTIRE history at question time
+  while another only sees a small buffer. Its "better retrieval" is really "more access".
+
+1.2  How we found this
+  The repo started as a memory-agent project. When we audited it, we found that the old code
+  was measuring the evaluation setup rather than the methods:
+    - its strongest methods re-ranked the full history, while its weakest saw only a buffer;
+    - a template bug deleted the word that told you which fact a question asked about
+      (queries literally read "What is the is?");
+    - distractor facts carried a literal "Distraction fact:" prefix that a lexical scorer
+      could detect;
+    - there were no seeds, so each method was scored on different random episodes;
+    - the "accuracy" was really retrieval recall, and the LLM's answer was never scored.
+  The full audit is in NEURIPS/research_audit.md and in the memory notes. Treat the root
+  README.md and everything under agent/, baselines/, eval/, memory/ and env/ as LEGACY. Its
+  numbers are wrong. Do not cite them.
+
+1.3  What we built instead (the core idea)
+  We treat bounded memory as two rules and cross them in a grid:
+     5 retention rules  x  5 selection rules, every cell scored on the SAME 300 seeded episodes.
+
+    Retention: recency (FIFO), random, frequency, type-oracle (privileged: it reads the
+               generator's labels, so a real agent couldn't implement it), unbounded (keep all).
+    Selection: recency, random, query (Jaccard word overlap), dense (all-mpnet-base-v2
+               embeddings), oracle (always picks the target if it's stored).
+
+  The key bound (Eq. 1 in the paper) is simple: what you show the reader is a subset of what
+  you kept, so
+        required-fact recall  <=  retention rate
+  This holds for every query. No retriever, however good, can recover a fact that was evicted.
+
+  We also split a "mixed" comparison (full-history+smart retrieval vs. buffer+dumb retrieval)
+  into an ACCESS term and a QUERY-AWARENESS-AT-MATCHED-ACCESS term (Eq. 2). Because the two
+  factors interact, we report both attribution orders and their average (the Shapley value).
+
+1.4  Main results so far (all traced to JSON files; see NAACL/claim_evidence_map_naacl.md)
+  Synthetic benchmark (10 facts per episode, 2 queries, memory K=5, retrieve k=3):
+    - The mixed comparison the old code made: +68.7 pp. With access held fixed, query-aware
+      retrieval is worth only +15.5 pp [95% CI +12.8, +18.2]. The other +53.2 pp is access.
+    - Under bounded retention, query, dense and oracle selection all hit EXACTLY the retention
+      rate. Dense vs. Jaccard: +0.00 pp. All 319 failures of the recency agent are evictions.
+    - Recall drops from 100% to 0% as the target fact gets older (delay).
+    - Two benchmark artifacts create fake "query-aware" gains with no query signal: the
+      literal marker (+9.8 pp), and the dense model filtering distractors by latent type.
+    - LLM readers (FLAN-T5-large, Qwen3.5-9B): answer accuracy is roughly recall x a constant
+      that depends on the reader. A stronger reader fixes answering errors but not memory errors.
+  SQuAD (real text): the ceiling holds in all 25 cells. Here dense DOES beat Jaccard (+6.0 pp
+    unbounded), so the synthetic "dense = lexical" result was an artifact of our generator.
+  LoCoMo (10 long multi-session dialogues, 1,122 questions):
+    - The ceiling holds in all 80 cells. At K=50 the mixed gap is +51.0 pp: +44.0 access and
+      +7.0 query awareness (in our attribution order).
+    - Retrieval is NOT saturated here (dense reaches 51.2% even with full access).
+    - LoCoMo ships "observations" (extracted facts). How many of these still contain the
+      needed information depends on how you measure it: 82% by citation, 74% by an LLM judge
+      (Gemini 2.5 Flash Lite), 53% by an 80-question audit labelled by a second model. That
+      audit is NOT human-labelled, which is a known weakness (Task 2).
+
+1.5  History / status
+  Aug 2026  PALM workshop (NeurIPS) version, rejected with a 1/5 strong reject. The review is
+            in NAACL/submission/feedbackneurips.txt. Complaints: opaque writing, no figures,
+            thin related work (e.g. LRU), RQs that were statements rather than questions, the
+            conflation not being shown in prior work, a system that looked too simplistic (no
+            summarization), an unclear synthetic benchmark, and FLAN-T5 being uncited and old.
+  Oct 2026  Rewritten for ARR (target NAACL 2027): related work, schematic figure, appendix
+            spec, Qwen3.5-9B reader, LoCoMo section. How each review point was handled:
+            NAACL/neurips_comments_coverage.md.
+  Still open: summarizing memory is untested, the audit has no human labels, no LLM reader
+  on LoCoMo, LongMemEval untested, and no retention rule smarter than a heuristic. In other
+  words, the title question ("what SHOULD an agent remember?") is still not answered by a
+  method. Part 3 targets these gaps.
+
+1.6  Where things live
+  NAACL/submission/main.tex            current paper (ACL template, review mode)
+  NAACL/submission/tables/*.tex        generated tables. Never hand-edit; regenerate them.
+  NAACL/claim_evidence_map_naacl.md    every number in the paper -> result file + JSON key
+  NEURIPS/claim_evidence_map.md        same for the original 32 claims
+  NEURIPS/CLAUDE.md, NEURIPS/checklist.md   research-integrity rules (binding; see Part 4)
+  neurips_experiments/study.py         THE synthetic harness (retain(), select(), run_cell(),
+                                       bootstrap). Everything else imports from it.
+  neurips_experiments/squad_stream_study.py     SQuAD replication
+  neurips_experiments/locomo_stream_study.py    LoCoMo grid (K_GRID = [25, 50, 100, 200])
+  neurips_experiments/locomo_provenance_*.py    observation coverage (citation / judge)
+  neurips_experiments/locomo_judge_audit*.py    80-item audit
+  neurips_experiments/llm_answer_study*.py      FLAN-T5 and Qwen (Ollama) readers
+  neurips_experiments/make_tables.py, make_naacl_llm_table.py, figures.py
+  results/neurips/*.json, results/naacl/*.json  outputs (per-query records are saved too)
+  results/naacl/judge_audit/human_sheet.csv     blank sheet for human annotation (Task 2)
+  data/squad_dev-v1.1.json, data/locomo/        datasets
+
+
+-------------------------------------------------------------------------------------
+PART 2 - SETUP (DO THIS BEFORE ANY TASK)
+-------------------------------------------------------------------------------------
+  1. Read, in order: this doc, then NAACL/submission/main.pdf (Sections 1, 3 and 4 are
+     enough), then NEURIPS/CLAUDE.md.
+  2. Run neurips_experiments/study.py and check that the K=5 recency+query cell gives 46.8%
+     recall and that the matched-access contrast gives +15.5 pp. If you can't reproduce these,
+     stop and tell us; don't build on top of a mismatch.
+  3. Note: the LoCoMo judge script reads its Gemini key from a file path in IV_ENV_FILE
+     (locomo_provenance_validation.py:84). Use your own key. Never commit keys.
+
+
+-------------------------------------------------------------------------------------
+PART 3 - TASKS, IN PRIORITY ORDER
+-------------------------------------------------------------------------------------
+Effort labels are rough guesses: S = under 1 day, M = 2-4 days, L = 1-2 weeks.
+Tasks 1-4 are cheap and fix known weaknesses, so do them first. Tasks 5-8 are the new
+science that would make the paper clearly stronger. Task 10 (writing) runs last, once the
+results are in.
+
+-- TASK 1  [CODE, S]  Clean up the repo and make results reproducible -----------------
+  Why: neurips_experiments/, results/neurips/, results/naacl/ and NAACL/ are all UNTRACKED in
+       git right now, so the entire valid harness exists on one laptop. The root also holds
+       about 40 stray status .md files, plus a legacy README with wrong numbers.
+  Do:
+    - Create a branch. Commit neurips_experiments/ and the results JSONs (check size first;
+      large .jsonl/.npz files may need git-lfs or a .gitignore). No keys, no .env files.
+    - Move the legacy code (agent/, baselines/, eval/, memory/, env/, run_*.py,
+      squad_validation.py) into legacy/, and add a short legacy/README saying why it is
+      invalid (copy from Part 1.2).
+    - Move the root status/resume/social-media .md files into docs/archive/ (or delete them
+      once the owner agrees).
+    - Rewrite the root README: what the project is, how to run each study, and where the
+      results go. Pin versions in requirements.txt (sentence-transformers, torch, etc.).
+    - Add tests/test_invariants.py with these checks: (a) recall <= retention in every cell;
+      (b) every cell uses identical episode IDs; (c) the oracle selector equals the retention
+      rate; (d) one fixed seed reproduces 46.8 / +15.5.
+    - Add one entry point (a Makefile or run_all.sh) that regenerates every table in
+      NAACL/submission/tables/ from the result JSONs.
+    - Replace the IV_ENV_FILE key loading with a plain GEMINI_API_KEY environment variable.
+  Done when: a fresh clone + `make tables` reproduces the paper tables byte-for-byte and the
+             tests pass.
+
+-- TASK 2  [EXPERIMENT, S]  Human labels for the LoCoMo retention audit ---------------
+  Why: the 53% "audited coverage" figure rests on labels from a model that ran in the same
+       session that wrote the analysis code and knew our hypotheses. A reviewer will call this
+       out. Human labels are the cheapest credibility win available.
+  Do:
+    - Two people (you plus one other, NOT the paper author who designed the hypotheses)
+      independently fill results/naacl/judge_audit/human_sheet.csv (80 items). Don't look
+      at key.json or annotations.json before you finish.
+    - Compute Cohen's kappa between the two humans, and agreement of the human majority
+      label with (a) the citation rule, (b) the Gemini judge, (c) the model audit.
+    - Recompute the population-weighted coverage estimate with the human labels, using the
+      same cell weights and bootstrap as locomo_judge_audit.py.
+    - Write down the expected outcome BEFORE you score (e.g. "human coverage within 10 pp of
+      53%"). The paper reports its pre-registered predictions, and that's part of its
+      credibility.
+  Done when: there is a new JSON in results/naacl/ with kappa, coverage and CI, and the paper
+             text reports human-labelled coverage (whatever it turns out to be).
+
+-- TASK 3  [CODE + EXPERIMENT, S-M]  Stronger selection rules: BM25 + cross-encoder ----
+  Why: the paper cites BM25 but uses Jaccard as its "lexical" rule. The Limitations section
+       admits that a cross-encoder reranker was not tested. Reviewers will ask whether a
+       modern retriever escapes the ceiling. (It can't by construction, but we should show
+       how close it gets, especially on LoCoMo, where retrieval is NOT saturated.)
+  Do:
+    - Add selection rules to study.py's select(): bm25 (rank_bm25), and dense-then-rerank
+      with a cross-encoder (e.g. cross-encoder/ms-marco-MiniLM-L-6-v2). Optionally add one
+      strong current embedding model.
+    - Rerun the synthetic, SQuAD and LoCoMo grids with the new columns. Existing cells must
+      reproduce exactly; if any old number moves, something broke.
+  Done when: new columns are in the tables, the ceiling check passes for all new cells, and
+             the LoCoMo "gap to oracle" is reported for each selector.
+
+-- TASK 4  [EXPERIMENT, M]  LLM reader on LoCoMo ---------------------------------------
+  Why: "recall predicts accuracy" (RQ4) is shown only on the synthetic task. The paper says
+       outright that no reader was run on LoCoMo.
+  Do:
+    - Reuse llm_answer_study_ollama.py (Qwen3.5-9B, temperature 0, same prompt style). Feed
+      the exposed set E from the K=50 recency cells (query and dense selection), the
+      unbounded dense cell, the evidence turn alone, and no memory.
+    - LoCoMo answers are free text, so exact match is too strict. Report token-F1 (the
+      LoCoMo paper's metric) AND an LLM-judge score, and hand-check about 50 judge
+      decisions.
+    - Report accuracy conditioned on the evidence being present vs. absent, as in Table tab_llm.
+  Done when: there is a results/naacl/locomo_reader_*.json and a short table, and the
+             Limitations sentence is updated.
+
+-- TASK 5  [EXPERIMENT + METHOD, M]  Belady-oracle retention: how far from optimal? ---
+  Why: our retention rules are all simple heuristics. The classic upper bound for any
+       caching policy is Belady's optimal offline policy (keep whatever will be needed
+       soonest). Adding it tells readers how much room exists for a smarter retention rule,
+       which is the question in our title.
+  Do:
+    - Add a "future-oracle" retention rule that sees the episode's queries and keeps the K
+      items they need (privileged, like type-oracle; label it that way).
+    - Report its retention rate at each K beside recency, frequency and random, on
+      synthetic, SQuAD and LoCoMo. The gap (future-oracle minus best online rule) is the
+      headroom for retention research.
+  Done when: one new row per table, plus a sentence on headroom per dataset.
+
+-- TASK 6  [METHOD + EXPERIMENT, L]  Learned / LLM-scored retention (the main addition) --
+  Why: the paper diagnoses the problem but proposes no retention rule better than FIFO. A
+       query-blind rule that predicts FUTURE usefulness is the natural method contribution,
+       and it fits our formalism directly (it is just another R_K).
+  Do (two variants; both must stay query-blind):
+    (a) LLM importance scoring, like the "importance" score in Generative Agents: when an
+        item arrives, ask a small LLM "how likely is this to matter later? 1-10" and evict
+        the lowest-scored item. No query is seen.
+    (b) Trained retention classifier: predict "will this item be asked about later?" from
+        item text and position. TRAIN AND TEST ON DISJOINT DATA (e.g. LoCoMo conversations
+        1-5 vs 6-10, or SQuAD train vs dev). The old repo's learned policy read the answer
+        key with no held-out split, and that mistake must not repeat.
+    - Evaluate both inside the same grid (all selectors, same seeds, same K).
+  Report: retention rate, recall, and the share of the Belady headroom from Task 5 that each
+          variant closes. If neither beats recency, that is a valid and reportable result.
+  Done when: there are new rows in the grids, CIs on paired differences vs. recency, and a
+             held-out split documented in the appendix.
+
+-- TASK 7  [EXPERIMENT, M-L]  Summarizing memory at a matched token budget ------------
+  Why: the strongest remaining reviewer complaint ("summarization is more complex than
+       storing individual facts"). We test LoCoMo's released observations, but not a
+       summarizer we control.
+  Do:
+    - Implement a recursive-summarization retention rule on LoCoMo: after each session,
+      update a running summary capped at the same whitespace-token budget as K=50 raw turns.
+    - Measure survival (does the summary contain what the gold answer needs?) with the
+      Gemini judge, AND have humans label a stratified sample of about 80 (same protocol as
+      Task 2).
+    - Compare raw turns vs. observations vs. summary at matched tokens, then run the Task 4
+      reader on each.
+  Done when: there is a three-way comparison table with human-validated survival and the
+             Limitations section is updated.
+
+-- TASK 8  [EXPERIMENT, M]  LongMemEval replication -----------------------------------
+  Why: LongMemEval is the closest prior benchmark (it already separates indexing, retrieval
+       and reading). Showing the access confound and the ceiling on it also answers
+       "conflation not demonstrated in prior work" with evidence from someone else's
+       benchmark, not just our own.
+  Do:
+    - Load LongMemEval (it has evidence-session annotations), build streams as in
+      locomo_stream_study.py, and run the grid with K tied to its session or turn counts.
+    - Check its license and record it in the Ethics section.
+    - Stretch goal: if a published system's evaluation (e.g. a Mem0 / A-MEM eval script)
+      can be run, check whether its compared baselines have equal access. Report ONLY what
+      the code shows. Do not claim another paper is confounded without evidence.
+  Done when: there is a LoCoMo-style table for LongMemEval with conversation- or
+             user-level bootstrap.
+
+-- TASK 9  [EXPERIMENT, S-M]  Make selection non-trivial on synthetic + realistic delay
+  Why: in the synthetic grid selection is solved by construction (query matches target
+       token), which makes RQ1/RQ2 look rigged. Separately, LoCoMo questions are all asked
+       at the end, so delay is never varied there.
+  Do:
+    - Synthetic: add a paraphrased-query condition ("What hue is it?" for color) and a
+      2-hop condition (two required facts). Report how the matched-access term changes.
+    - LoCoMo: ask each question right after its evidence session plus N later sessions
+      (N = 0, 1, 3, all), and report recall vs. delay in sessions (the dialogue analogue
+      of Figure 1b).
+  Done when: there is a new appendix table, and Figure 1b has a LoCoMo panel if the result
+             is clean.
+
+-- TASK 10  [PAPER, M]  Rewrite pass after the new results ----------------------------
+  Why: the PALM reviewer's #1 complaint was opacity, and the current abstract still packs
+       about 15 numbers plus three competing coverage figures (82/74/53%).
+  Do:
+    - Abstract: one problem sentence, one method sentence, three headline numbers at most,
+      one recommendation. Move LoCoMo coverage detail into the body.
+    - Restructure Section 5: make SQuAD, LoCoMo and LongMemEval parallel subsections with the
+      same mini-table layout. LoCoMo currently sits under a section labelled sec:squad.
+    - If Task 6 succeeds, reframe the contribution as "diagnosis + a retention baseline", and
+      update the title and contributions.
+    - Add a LoCoMo figure (access vs. query-awareness term across K). Tables alone are hard
+      to read.
+    - Related work: add 2025-2026 agent-memory papers (verify every citation from DOI/arXiv;
+      no hand-typed BibTeX).
+    - Check the page limit (8 content pages, long paper), anonymity (grep for names, Stanford,
+      github, TheClassicTechno), and that every new number is in claim_evidence_map_naacl.md.
+  Done when: it compiles cleanly, an outside reader can state the main finding after
+             reading only the abstract and Figure 1, and every number is traced.
+
+
+-------------------------------------------------------------------------------------
+PART 4 - NON-NEGOTIABLE RULES (summary of NEURIPS/CLAUDE.md)
+-------------------------------------------------------------------------------------
+  - Every number in the paper must map to a result file and a JSON key. Add a row to
+    claim_evidence_map_naacl.md for every new claim.
+  - Never fabricate or "estimate" a result, CI, citation or sample size. If a run fails,
+    report it or drop it.
+  - Call a method what the code does: "Jaccard/query-similarity", not "embedding";
+    "required-fact recall", not "accuracy"; type-oracle and future-oracle are "privileged".
+  - Negative results stay in the paper. If the learned retention rule loses to FIFO,
+    that's a finding.
+  - The independent unit is the episode (synthetic), question (SQuAD), or conversation
+    (LoCoMo). Bootstrap over that unit and use paired contrasts on identical seeds.
+  - Write predictions down BEFORE running (the paper already does this for the LoCoMo audit).
+  - Anything learned needs a held-out split. Nothing may read the answer key at train time
+    unless it is labelled privileged.
+  - Avoid "significant", "proves", "robust", "state-of-the-art" unless literally supported.
+  - Double-blind: no names, URLs or affiliations in anything submitted.
+
+=====================================================================================
