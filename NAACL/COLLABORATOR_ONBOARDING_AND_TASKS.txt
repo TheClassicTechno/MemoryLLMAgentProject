@@ -124,13 +124,59 @@ PART 1 - BACKGROUND (THE PROJECT IN PLAIN LANGUAGE)
 -------------------------------------------------------------------------------------
 PART 2 - SETUP (DO THIS BEFORE ANY TASK)
 -------------------------------------------------------------------------------------
-  1. Read, in order: this doc, then NAACL/submission/main.pdf (Sections 1, 3 and 4 are
-     enough), then NEURIPS/CLAUDE.md.
-  2. Run neurips_experiments/study.py and check that the K=5 recency+query cell gives 46.8%
-     recall and that the matched-access contrast gives +15.5 pp. If you can't reproduce these,
-     stop and tell us; don't build on top of a mismatch.
-  3. Note: the LoCoMo judge script reads its Gemini key from a file path in IV_ENV_FILE
-     (locomo_provenance_validation.py:84). Use your own key. Never commit keys.
+  2.1  Get the code
+    The current work is on the branch `collab-handoff`, NOT on `main`. `main` still holds
+    only the legacy code.
+        git clone https://github.com/TheClassicTechno/MemoryLLMAgentProject.git
+        cd MemoryLLMAgentProject
+        git checkout collab-handoff
+
+  2.2  Install dependencies
+    The root requirements.txt is for the legacy code and is INCOMPLETE for the new harness.
+    The harness was run with Python 3.9. Install:
+        python -m venv .venv && source .venv/bin/activate
+        pip install -r requirements.txt
+        pip install sentence-transformers torch transformers certifi
+    Qwen3.5-9B runs through Ollama (https://ollama.com), using `ollama pull qwen3.5:9b`.
+    It's only needed for the LLM-reader scripts. (Pinning exact versions is part of Task 1.)
+
+  2.3  Download the datasets (not in the repo)
+    data/ is not committed: LoCoMo is licensed CC BY-NC 4.0, and both datasets are public.
+    Save them at exactly these paths, which the scripts hard-code:
+      SQuAD v1.1 dev set -> data/squad_dev-v1.1.json
+          https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json
+          (used by squad_stream_study.py)
+      LoCoMo             -> data/locomo/locomo10.json
+          the file data/locomo10.json in https://github.com/snap-research/locomo
+          (used by locomo_stream_study.py, locomo_provenance_*.py)
+
+  2.4  Reproduce one number before changing anything
+    a. Read, in order: this doc, then NAACL/submission/main.pdf (Sections 1, 3 and 4 are
+       enough), then NEURIPS/CLAUDE.md.
+    b. Run:  python neurips_experiments/study.py
+       It overwrites results/neurips/study_results.json and per_question_records.jsonl.
+       Check that the K=5 recency-retention + query-selection cell gives 46.8% recall and
+       that the matched-access contrast gives +15.5 pp. Because the committed results are
+       tracked, `git diff --stat results/` shows whether anything changed. If anything
+       changed, or the numbers don't match, stop and tell us. Don't build on a mismatch
+       (and run `git checkout results/` to restore the committed files).
+
+  2.5  API keys
+    The LoCoMo judge scripts call Gemini. locomo_provenance_validation.py:84 currently reads
+    the key from a file named by the IV_ENV_FILE environment variable, which should contain
+    a line GEMINI_API_KEY=...  Use your own key. Never commit a key or a .env file
+    (.env is already gitignored). Switching this to a plain environment variable is part of
+    Task 1.
+
+  2.6  How we work in git
+    - Never commit directly to `main` or `collab-handoff`. Make one branch per task off
+      `collab-handoff` (e.g. `task2-human-audit`) and open a pull request into
+      `collab-handoff`. We'll merge collab-handoff into main later.
+    - Stage files by name. Don't run `git add .`, because the repo is PUBLIC and the
+      working tree may hold datasets, keys, or private notes.
+    - Commit result JSONs together with the code change that produced them, and say in the
+      PR which paper numbers change.
+    - Don't commit datasets (data/), API keys, or reviewer/submission material.
 
 
 -------------------------------------------------------------------------------------
@@ -142,17 +188,14 @@ science that would make the paper clearly stronger. Task 10 (writing) runs last,
 results are in.
 
 -- TASK 1  [CODE, S]  Clean up the repo and make results reproducible -----------------
-  Why: neurips_experiments/, results/neurips/, results/naacl/ and NAACL/ are all UNTRACKED in
-       git right now, so the entire valid harness exists on one laptop. The root also holds
-       about 40 stray status .md files, plus a legacy README with wrong numbers.
+  Why: the valid harness and results are now committed on `collab-handoff`, but the repo
+       still mixes them with legacy code, the root README has wrong numbers, and
+       requirements.txt misses the harness dependencies. (The owner's machine also has
+       about 40 stray status .md files that were deliberately left uncommitted.)
   Do:
-    - Create a branch. Commit neurips_experiments/ and the results JSONs (check size first;
-      large .jsonl/.npz files may need git-lfs or a .gitignore). No keys, no .env files.
     - Move the legacy code (agent/, baselines/, eval/, memory/, env/, run_*.py,
       squad_validation.py) into legacy/, and add a short legacy/README saying why it is
       invalid (copy from Part 1.2).
-    - Move the root status/resume/social-media .md files into docs/archive/ (or delete them
-      once the owner agrees).
     - Rewrite the root README: what the project is, how to run each study, and where the
       results go. Pin versions in requirements.txt (sentence-transformers, torch, etc.).
     - Add tests/test_invariants.py with these checks: (a) recall <= retention in every cell;
@@ -170,8 +213,13 @@ results are in.
        out. Human labels are the cheapest credibility win available.
   Do:
     - Two people (you plus one other, NOT the paper author who designed the hypotheses)
-      independently fill results/naacl/judge_audit/human_sheet.csv (80 items). Don't look
-      at key.json or annotations.json before you finish.
+      independently fill results/naacl/judge_audit/human_sheet.csv (80 items).
+      BLINDING: results/naacl/judge_audit/key.json and annotations.json are in the repo
+      and contain the existing labels (which cell each item came from, and the model
+      audit's answers). Also avoid results/naacl/locomo_judge_audit.json and the paper's
+      audit paragraphs. Don't open any of these until both annotators are done, or the
+      human labels stop being independent. Each annotator should work on their own copy of
+      the sheet (e.g. human_sheet_A.csv, human_sheet_B.csv).
     - Compute Cohen's kappa between the two humans, and agreement of the human majority
       label with (a) the citation rule, (b) the Gemini judge, (c) the model audit.
     - Recompute the population-weighted coverage estimate with the human labels, using the
