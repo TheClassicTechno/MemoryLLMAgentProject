@@ -35,6 +35,9 @@ htmlcov/
 *~
 .DS_Store
 
+# Datasets (SQuAD, LoCoMo): downloaded by hand, never committed (see README.md)
+data/
+
 # Generated results (regenerable)
 results/*.json
 results/*.png
