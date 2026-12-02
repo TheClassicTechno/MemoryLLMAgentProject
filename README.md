@@ -115,6 +115,21 @@ recency retention + query selection at K=5, and +15.5 pp for query awareness at 
 access). Each check runs on cells recomputed from the seed and on the committed
 `results/neurips/per_question_records.jsonl`.
 
+## Tables
+
+```bash
+make tables         # regenerate the generated tables from the result JSONs
+make check-tables   # check the hand-laid NAACL tables against the result JSONs
+```
+
+- `make tables` rewrites `NAACL/submission/tables/tab_llm.tex` (reproduced byte for byte) and
+  writes the one-column tables `NEURIPS/tab_*.tex` (git-ignored).
+- The **other seven NAACL tables** (`tab_matrix`, `tab_uninformative`, `tab_budget`,
+  `tab_delay`, `tab_density`, `tab_marking`, `tab_squad`) are **laid out by hand** for the
+  two-column ACL format; no script generates them. `make check-tables` parses every number in
+  them (and in their captions) and checks it against the result JSONs at the printed
+  precision. It only reports; it never edits a table. If you change a result JSON, rerun it.
+
 ## Where results go
 
 - Raw experiment outputs: `results/neurips/` (synthetic, SQuAD, FLAN-T5) and
