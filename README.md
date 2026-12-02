@@ -104,13 +104,16 @@ Notes:
 ## Tests
 
 ```bash
-python -m pytest tests/ -v
+python -m unittest discover -s tests -v
 ```
 
-`tests/test_invariants.py` checks, on the synthetic harness, that (a) recall never exceeds
-the retention rate in any cell, (b) every cell is scored on identical episode IDs, (c) the
-oracle selector equals the retention rate, and (d) a fixed seed reproduces the headline
-numbers stored in the committed results.
+Standard library only (pytest also works if installed). `tests/test_invariants.py` checks,
+on the synthetic harness, that (a) recall never exceeds the retention rate in any cell,
+(b) every cell is scored on identical episode IDs, (c) the oracle selector equals the
+retention rate, and (d) the fixed seed reproduces the headline numbers (46.8% recall for
+recency retention + query selection at K=5, and +15.5 pp for query awareness at matched
+access). Each check runs on cells recomputed from the seed and on the committed
+`results/neurips/per_question_records.jsonl`.
 
 ## Where results go
 
