@@ -2,7 +2,8 @@
 
 This directory holds the first version of the project: a streaming-QA environment, a
 memory agent, and a baseline comparison (`agent/`, `baselines/`, `env/`, `eval/`,
-`memory/`, `run_ablations.py`, `run_baseline_comparison.py`, `squad_validation.py`).
+`memory/`, `main.py`, `tests.py`, `debug_accuracy.py`, `run_ablations.py`,
+`run_baseline_comparison.py`, `squad_validation.py`).
 
 **Do not run it, build on it, or cite any number it produced.** A later audit found that
 the code was measuring the evaluation setup rather than the memory methods. The five
@@ -31,6 +32,7 @@ every cell on the same seeded episodes. See the root [`README.md`](../README.md)
 
 - Nothing in `neurips_experiments/` imports from this directory (checked when it was
   moved here). The moved files still import each other by their old top-level names
-  (`from env...`, `from agent...`), so to run any of them you would have to put
-  `legacy/` on `PYTHONPATH`. We do not recommend that.
+  (`from env...`, `from agent...`); the scripts now sit beside those packages, so they
+  resolve when run from inside `legacy/`. `main.py` also imports `utils/` (still at the repo
+  root), so it needs the repo root on `PYTHONPATH`. We do not recommend running any of it.
 - The files were moved with `git mv`, so `git log --follow <file>` still shows history.
