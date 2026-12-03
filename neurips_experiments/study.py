@@ -66,6 +66,54 @@ def _embeddings():
     return _EMB
 
 
+# dense_rerank selection rule: the dense rule's top RERANK_CANDIDATES items, reordered
+# by a cross-encoder. The pool size is fixed here, before any grid is run with this
+# rule, and is the same for every dataset and budget. The model is pinned to an exact
+# Hub commit; `rerank_cache.py` computes the scores and records the revision.
+RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+RERANK_REVISION = "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+RERANK_CANDIDATES = 20
+
+_RERANK: dict[tuple[str, str], float] | None = None
+
+
+def _rerank_scores() -> dict[tuple[str, str], float]:
+    """Lazily load the precomputed cross-encoder scores, keyed by (query, text).
+
+    Built by `rerank_cache.py` for every (query, fact) pair the synthetic environment
+    can emit, mirroring `_embeddings()`: with the scores in a cache file the
+    dense_rerank rule is deterministic and needs only numpy at evaluation time. The
+    SQuAD and LoCoMo scripts fill `_RERANK` themselves, as they do `_EMB`.
+
+    Unlike the dense cache, a missing or mismatched file is an error rather than a
+    reason to skip the rule: scores from another model revision must not be mixed in.
+    """
+    global _RERANK
+    if _RERANK is None:
+        path = RESULTS_DIR / "rerank_scores.npz"
+        meta_path = RESULTS_DIR / "rerank_scores_meta.json"
+        if not path.exists() or not meta_path.exists():
+            raise FileNotFoundError(
+                f"{path} or its meta file is missing; build it with "
+                "neurips_experiments/rerank_cache.py"
+            )
+        meta = json.loads(meta_path.read_text())
+        if (meta.get("model"), meta.get("revision")) != (RERANK_MODEL, RERANK_REVISION):
+            raise RuntimeError(
+                f"{path} was built with {meta.get('model')}@{meta.get('revision')}, "
+                f"but study.py pins {RERANK_MODEL}@{RERANK_REVISION}"
+            )
+        import numpy as np
+
+        z = np.load(path)
+        _RERANK = {
+            (str(q), str(t)): float(z["scores"][i, j])
+            for i, q in enumerate(z["queries"])
+            for j, t in enumerate(z["texts"])
+        }
+    return _RERANK
+
+
 def tokenize(text: str) -> set[str]:
     """Lowercase alphanumeric tokenization, shared by the environment, the
     selection rules and the metrics so that no rule benefits from a punctuation
@@ -278,6 +326,13 @@ def retain(rule: str, facts: list[Fact], k: int, rng: random.Random) -> list[Fac
 # Selection rules (query-time, pick top-k from retained candidates)
 # --------------------------------------------------------------------------
 
+def rerank_pool(candidates: list[Fact], query: str) -> list[Fact]:
+    """The items the dense_rerank rule hands to the cross-encoder: the dense rule's
+    top RERANK_CANDIDATES (all candidates if there are fewer). Exposed so that a script
+    precomputing cross-encoder scores scores exactly the pairs the rule will look up."""
+    return select("dense", candidates, query, RERANK_CANDIDATES, -1, random.Random(0))
+
+
 def select(
     rule: str,
     candidates: list[Fact],
@@ -337,6 +392,20 @@ def select(
             reverse=True,
         )
         ranked = [candidates[i] for i in order]
+    elif rule == "dense_rerank":
+        # Two stages. First the dense rule, unchanged, picks its top
+        # RERANK_CANDIDATES; then a cross-encoder scores each (query, item) pair and
+        # the pool is reordered by that score alone (the dense score is discarded).
+        # Ties go to the most recent item. An item outside the pool cannot be
+        # returned, so this rule is capped by the dense rule's recall at
+        # RERANK_CANDIDATES as well as by retention.
+        assert k <= RERANK_CANDIDATES, "retrieval budget exceeds the rerank pool"
+        scores = _rerank_scores()
+        ranked = sorted(
+            rerank_pool(candidates, query),
+            key=lambda f: (scores[(query, f.content)], f.timestamp),
+            reverse=True,
+        )
     elif rule == "oracle":
         ranked = sorted(
             candidates, key=lambda f: (f.fact_id == required_fact_id, f.timestamp), reverse=True

@@ -21,12 +21,22 @@ NewRuleContract
 Bm25Behaviour
     Hand-checkable toy cases showing the rule is BM25 (term frequency and IDF over the
     retained candidates), tokenized like the Jaccard rule, with the recency tie-break.
+
+DenseRerankBehaviour
+    Toy cases with hand-written dense vectors and cross-encoder scores, injected the same
+    way the SQuAD and LoCoMo scripts inject theirs. No model is loaded.
+
+RerankCache
+    The committed cross-encoder score cache for the synthetic environment covers every
+    (query, fact) pair the generator can emit and records the pinned model revision; a
+    cache from a different revision is refused.
 """
 from __future__ import annotations
 
 import json
 import random
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -84,7 +94,7 @@ class ExistingRulesUnchanged(unittest.TestCase):
 # Task 3 rules
 # --------------------------------------------------------------------------
 
-NEW_RULES = ["bm25"]
+NEW_RULES = ["bm25", "dense_rerank"]
 TEST_SEED = 7  # not study.SEED, on purpose
 K_RETRIEVAL = 3
 
@@ -242,6 +252,111 @@ class Bm25Behaviour(unittest.TestCase):
             ["the code is amber", "lunch was at noon", "rain is expected", "she left early"]
         )]
         self.assertEqual(self.select(facts, "zebra", 3), [3, 2, 1])
+
+
+def unit(*xs):
+    import numpy as np
+
+    v = np.asarray(xs, dtype=np.float32)
+    return v / np.linalg.norm(v)
+
+
+class DenseRerankBehaviour(unittest.TestCase):
+    QUERY = "where is the key?"
+
+    def setUp(self):
+        self._saved = (study._EMB, study._RERANK)
+
+    def tearDown(self):
+        study._EMB, study._RERANK = self._saved
+
+    def inject(self, facts, dense_sims, ce_scores):
+        """Give fact i cosine similarity dense_sims[i] to the query and cross-encoder
+        score ce_scores[i]."""
+        study._EMB = {self.QUERY: unit(1.0, 0.0)}
+        for f, c in zip(facts, dense_sims):
+            study._EMB[f.content] = unit(c, (1.0 - c * c) ** 0.5)
+        study._RERANK = {(self.QUERY, f.content): s for f, s in zip(facts, ce_scores)}
+
+    def select(self, facts, k):
+        out = study.select("dense_rerank", facts, self.QUERY, k, -1, random.Random(0))
+        return [f.fact_id for f in out]
+
+    def test_candidate_pool_size_is_the_documented_constant(self):
+        self.assertEqual(study.RERANK_CANDIDATES, 20)
+
+    def test_cross_encoder_order_replaces_dense_order_within_the_pool(self):
+        facts = [fact(i, f"item {i}") for i in range(4)]
+        self.inject(facts, dense_sims=[0.9, 0.8, 0.7, 0.6], ce_scores=[-3.0, 5.0, 0.5, 2.0])
+        dense = study.select("dense", facts, self.QUERY, 3, -1, random.Random(0))
+        self.assertEqual([f.fact_id for f in dense], [0, 1, 2])
+        self.assertEqual(self.select(facts, 3), [1, 3, 2])
+
+    def test_only_the_dense_top_candidates_are_reranked(self):
+        # 25 items. Dense similarity falls with the index, so the pool is items 0..19.
+        # Item 22 has by far the best cross-encoder score but is outside the pool, so it
+        # must not be returned; item 19, the last one inside, must come first.
+        n = study.RERANK_CANDIDATES + 5
+        facts = [fact(i, f"item {i}") for i in range(n)]
+        dense_sims = [0.99 - 0.02 * i for i in range(n)]
+        ce = [0.0] * n
+        ce[22] = 100.0
+        ce[19] = 9.0
+        ce[3] = 4.0
+        self.inject(facts, dense_sims, ce)
+        self.assertEqual(self.select(facts, 2), [19, 3])
+
+    def test_ties_go_to_the_most_recent_item(self):
+        facts = [fact(i, f"item {i}") for i in range(5)]
+        self.inject(facts, dense_sims=[0.5, 0.6, 0.7, 0.8, 0.9], ce_scores=[1.0, 2.0, 2.0, 1.0, 2.0])
+        self.assertEqual(self.select(facts, 4), [4, 2, 1, 3])
+
+    def test_missing_score_fails_loudly(self):
+        facts = [fact(i, f"item {i}") for i in range(3)]
+        self.inject(facts, dense_sims=[0.9, 0.8, 0.7], ce_scores=[1.0, 2.0, 3.0])
+        del study._RERANK[(self.QUERY, "item 1")]
+        with self.assertRaises(KeyError):
+            self.select(facts, 2)
+
+
+class RerankCache(unittest.TestCase):
+    def setUp(self):
+        self._saved = (study._RERANK, study.RESULTS_DIR)
+
+    def tearDown(self):
+        study._RERANK, study.RESULTS_DIR = self._saved
+
+    def test_committed_cache_covers_every_synthetic_pair(self):
+        import embed_cache
+
+        study._RERANK = None
+        scores = study._rerank_scores()
+        facts, queries = embed_cache.all_strings()
+        self.assertEqual(len(scores), len(facts) * len(queries))
+        for q in queries:
+            for f in facts:
+                self.assertIn((q, f), scores)
+
+    def test_committed_cache_records_the_pinned_revision(self):
+        meta = json.loads((study.RESULTS_DIR / "rerank_scores_meta.json").read_text())
+        self.assertEqual(meta["model"], "cross-encoder/ms-marco-MiniLM-L-6-v2")
+        self.assertEqual(meta["model"], study.RERANK_MODEL)
+        self.assertEqual(meta["revision"], study.RERANK_REVISION)
+        self.assertRegex(meta["revision"], r"^[0-9a-f]{40}$")
+        self.assertEqual(meta["rerank_candidates"], study.RERANK_CANDIDATES)
+
+    def test_cache_from_another_revision_is_refused(self):
+        real = study.RESULTS_DIR
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "rerank_scores.npz").write_bytes((real / "rerank_scores.npz").read_bytes())
+            meta = json.loads((real / "rerank_scores_meta.json").read_text())
+            meta["revision"] = "0" * 40
+            (tmp / "rerank_scores_meta.json").write_text(json.dumps(meta))
+            study.RESULTS_DIR = tmp
+            study._RERANK = None
+            with self.assertRaises(RuntimeError):
+                study._rerank_scores()
 
 
 if __name__ == "__main__":
