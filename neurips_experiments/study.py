@@ -106,10 +106,13 @@ def _rerank_scores() -> dict[tuple[str, str], float]:
         import numpy as np
 
         z = np.load(path)
+        # Read each array once: indexing `z[...]` decompresses the member every time.
+        queries, texts, table = z["queries"], z["texts"], z["scores"]
+        assert table.shape == (len(queries), len(texts)), table.shape
         _RERANK = {
-            (str(q), str(t)): float(z["scores"][i, j])
-            for i, q in enumerate(z["queries"])
-            for j, t in enumerate(z["texts"])
+            (str(q), str(t)): float(table[i, j])
+            for i, q in enumerate(queries)
+            for j, t in enumerate(texts)
         }
     return _RERANK
 
