@@ -73,6 +73,18 @@ def tokenize(text: str) -> set[str]:
     return set(TOKEN_RE.findall(text.lower()))
 
 
+def token_list(text: str) -> list[str]:
+    """The same tokens as `tokenize`, in order and with repeats kept. BM25 scores term
+    frequency, which a set would discard; the token definition itself is identical."""
+    return TOKEN_RE.findall(text.lower())
+
+
+# BM25 selection rule: rank_bm25.BM25Okapi with the library's default parameters,
+# passed explicitly so a change of defaults cannot move a result. Version pinned in
+# requirements.txt.
+BM25_PARAMS = {"k1": 1.5, "b": 0.75, "epsilon": 0.25}
+
+
 # --------------------------------------------------------------------------
 # Environment
 # --------------------------------------------------------------------------
@@ -299,6 +311,32 @@ def select(
             return (float(qv @ emb[f.content]), f.timestamp)
 
         ranked = sorted(candidates, key=cos, reverse=True)
+    elif rule == "bm25":
+        # Okapi BM25 over the retained candidates only: document frequencies and the
+        # average length come from the buffer, never from evicted items, so the rule
+        # sees exactly what the other selection rules see. Ties (including the
+        # all-zero case of a query with no lexical overlap) go to the most recent
+        # item, as in the Jaccard rule.
+        # Two properties of rank_bm25 0.2.2 worth knowing when reading results: a
+        # term present in more than half of the candidates gets a floored weight of
+        # epsilon * (mean IDF) instead of its negative IDF, and with only two
+        # candidates every IDF is <= 0, so the ranking is uninformative (harmless
+        # in the grids here, where the retrieval budget then covers the buffer).
+        from rank_bm25 import BM25Okapi
+
+        scores = BM25Okapi(
+            [token_list(f.content) for f in candidates], **BM25_PARAMS
+        ).get_scores(token_list(query))
+        scores = [float(x) for x in scores]
+        assert all(x == x and abs(x) != float("inf") for x in scores), (
+            "BM25 produced a non-finite score (a candidate with no tokens?)"
+        )
+        order = sorted(
+            range(len(candidates)),
+            key=lambda i: (scores[i], candidates[i].timestamp),
+            reverse=True,
+        )
+        ranked = [candidates[i] for i in order]
     elif rule == "oracle":
         ranked = sorted(
             candidates, key=lambda f: (f.fact_id == required_fact_id, f.timestamp), reverse=True
