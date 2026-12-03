@@ -1,0 +1,244 @@
+"""Check the seven hand-laid NAACL tables against the result JSONs.
+
+The tables in NAACL/submission/tables/ other than tab_llm.tex were reformatted by hand for the
+two-column ACL layout, so no script regenerates them. This script closes that gap: it parses
+every number in each table body (and the numbers quoted in each caption), looks up the value
+that number is supposed to be, and checks it AT THE PRINTED PRECISION.
+
+    tab_matrix, tab_uninformative   results/neurips/study_results.json  retention_selection_matrix
+    tab_budget                      study_results.json  budget_sweep        (jaccard = "query")
+    tab_density                     study_results.json  distractor_sweep    (jaccard)
+    tab_delay                       study_results.json  delay_analysis      (jaccard)
+    tab_marking                     study_results.json  distractor_marking, marking_artifact_contrast
+    tab_squad                       results/neurips/squad_stream_results.json
+
+Rows and columns are matched by their printed labels, not by position, so a swapped row or
+column is a mismatch. A cell is OK when the printed string equals the JSON value formatted at
+the printed number of decimals. The script only reports: it never edits a table.
+
+Usage:  python neurips_experiments/check_naacl_tables.py [-v]
+Exit status 0 if everything matches, 1 if any mismatch or unparseable cell is found.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TABLES = ROOT / "NAACL" / "submission" / "tables"
+RES = ROOT / "results" / "neurips"
+
+RET_ROWS = {"unbounded": "keep_all", "recency": "recency", "random": "random",
+            "frequency": "frequency", "type-oracle": "type_oracle"}
+SEL_COLS = {"rand": "random", "rec": "recency", "qry": "jaccard", "dns": "dense", "orc": "oracle"}
+NUM = re.compile(r"^[+-]?\d+(\.\d+)?$")
+
+
+class Report:
+    def __init__(self):
+        self.n_ok = {}
+        self.problems = []   # (table, where, printed, expected, note)
+        self.lines = []
+
+    def ok(self, table, where, printed, expected):
+        self.n_ok[table] = self.n_ok.get(table, 0) + 1
+        self.lines.append(f"  ok        {table:<17} {where:<44} printed {printed:>7}   json {expected}")
+
+    def bad(self, table, where, printed, expected, note=""):
+        self.problems.append((table, where, printed, expected, note))
+        self.lines.append(f"  MISMATCH  {table:<17} {where:<44} printed {printed:>7}   json {expected} {note}")
+
+
+def decimals(s: str) -> int:
+    return len(s.split(".")[1]) if "." in s else 0
+
+
+def compare(rep: Report, table: str, where: str, printed: str, value: float, scale: float = 100.0,
+            signed: bool = False):
+    """Compare a printed number to `value * scale` at the printed precision."""
+    if not NUM.match(printed):
+        rep.bad(table, where, printed, "-", "(not a number)")
+        return
+    d = decimals(printed)
+    exact = value * scale
+    want = f"{exact:+.{d}f}" if signed else f"{exact:.{d}f}"
+    if printed == want:
+        rep.ok(table, where, printed, want)
+    elif abs(float(printed) - exact) <= 0.5 * 10 ** (-d) + 1e-9:
+        # Printed value is within half a unit of the true one: a rounding tie, not an error.
+        rep.ok(table, where, printed, f"{want} (tie; exact {exact!r})")
+    else:
+        rep.bad(table, where, printed, f"{want} (exact {exact!r})")
+
+
+def compare_int(rep: Report, table: str, where: str, printed, expected):
+    if printed is None:
+        rep.bad(table, where, "(missing)", expected, "(caption value not found)")
+    elif int(printed) == int(expected):
+        rep.ok(table, where, str(printed), expected)
+    else:
+        rep.bad(table, where, str(printed), expected)
+
+
+# ---------------------------------------------------------------- parsing
+
+def read_table(name: str):
+    text = "\n".join(l for l in (TABLES / f"{name}.tex").read_text().splitlines()
+                     if not l.lstrip().startswith("%"))
+    header = text.split("\\toprule", 1)[1].split("\\midrule", 1)[0]
+    body = text.split("\\midrule", 1)[1].split("\\bottomrule", 1)[0]
+    caption = text.split("\\caption{", 1)[1].split("\\label{", 1)[0]
+    split_rows = lambda s: [r for r in (x.strip() for x in re.split(r"\\\\", s)) if r]
+    return ([[c.strip() for c in r.split("&")] for r in split_rows(header)][0],
+            [[c.strip() for c in r.split("&")] for r in split_rows(body)],
+            caption)
+
+
+def textsc(cell: str):
+    m = re.search(r"\\textsc\{([^}]*)\}", cell)
+    return m.group(1) if m else None
+
+
+def grid(rep, table, row_key, col_key, lookup, expect_rows, expect_cols, label_cols=1, signed=False):
+    """Check a body whose first `label_cols` cells are labels and the rest are numbers.
+
+    row_key(cells) -> row id; col_key(header_cell) -> column id; lookup(row_id, col_id) -> fraction.
+    """
+    header, rows, caption = read_table(table)
+    cols = [col_key(c) for c in header[label_cols:]]
+    if sorted(map(str, cols)) != sorted(map(str, expect_cols)):
+        rep.bad(table, "header columns", str(cols), str(expect_cols), "(unexpected columns)")
+    got_rows = [row_key(r) for r in rows]
+    if sorted(map(str, got_rows)) != sorted(map(str, expect_rows)):
+        rep.bad(table, "row labels", str(got_rows), str(expect_rows), "(unexpected rows)")
+    for r, rid in zip(rows, got_rows):
+        if len(r) != label_cols + len(cols):
+            rep.bad(table, f"row {rid}", f"{len(r)} cells", f"{label_cols + len(cols)}", "(wrong cell count)")
+            continue
+        for cid, printed in zip(cols, r[label_cols:]):
+            try:
+                value = lookup(rid, cid)
+            except (KeyError, TypeError) as e:
+                rep.bad(table, f"{rid} / {cid}", printed, "-", f"(no JSON value: {e!r})")
+                continue
+            compare(rep, table, f"{rid} / {cid}", printed, value, signed=signed)
+    return caption
+
+
+def first_int(pattern, text):
+    m = re.search(pattern, text)
+    return int(m.group(1)) if m else None
+
+
+# ---------------------------------------------------------------- tables
+
+def main() -> int:
+    verbose = "-v" in sys.argv
+    study = json.loads((RES / "study_results.json").read_text())
+    squad = json.loads((RES / "squad_stream_results.json").read_text())
+    M = study["retention_selection_matrix"]
+    cfg = study["config"]
+    rep = Report()
+    rets = list(RET_ROWS.values())
+    ret_key = lambda cells: RET_ROWS[textsc(cells[0])]
+
+    def sel_col(c):
+        t = textsc(c)
+        return SEL_COLS[t] if t in SEL_COLS else ("retention" if c.startswith("Ret.") else c)
+
+    # ---- tab_matrix / tab_uninformative
+    for name, cond in (("tab_matrix", "informative"), ("tab_uninformative", "uninformative")):
+        def look(r, c, cond=cond):
+            cell = M[cond][r]
+            return cell["oracle"]["retention_rate"] if c == "retention" else cell[c]["recall"]
+        cap = grid(rep, name, ret_key, sel_col, look, rets,
+                   list(SEL_COLS.values()) + ["retention"])
+        if name == "tab_matrix":
+            ex = M[cond]["recency"]["random"]
+            compare_int(rep, name, "caption K", first_int(r"K\{=\}(\d+)", cap), cfg["k_memory"])
+            compare_int(rep, name, "caption k", first_int(r"\bk\{=\}(\d+)", cap), cfg["k_retrieval"])
+            compare_int(rep, name, "caption queries per cell", first_int(r"(\d+) queries per cell", cap), ex["n_questions"])
+            compare_int(rep, name, "caption episodes", first_int(r"same (\d+) episodes", cap), ex["n_episodes"])
+
+    # ---- tab_budget
+    ks = ["2", "3", "5", "10", "20"]
+    cap = grid(rep, "tab_budget", ret_key, lambda c: re.search(r"K\{=\}(\d+)", c).group(1),
+               lambda r, k: study["budget_sweep"][k][r]["jaccard"]["recall"], rets, ks)
+    compare_int(rep, "tab_budget", "caption k", first_int(r"\bk\{=\}(\d+)", cap), cfg["k_retrieval"])
+
+    # ---- tab_density
+    dens = ["0.1", "0.3", "0.5", "0.7"]
+    cap = grid(rep, "tab_density", ret_key, lambda c: re.search(r"d\{=\}([\d.]+)", c).group(1),
+               lambda r, d: study["distractor_sweep"][d][r]["jaccard"]["recall"], rets, dens)
+    compare_int(rep, "tab_density", "caption K", first_int(r"K\{=\}(\d+)", cap), cfg["k_memory"])
+
+    # ---- tab_delay
+    buckets = ["0-2", "3-5", "6-9"]
+    cap = grid(rep, "tab_delay", ret_key, lambda c: c.replace("--", "-"),
+               lambda r, b: study["delay_analysis"][r]["jaccard"][b]["recall"], rets, buckets)
+    compare_int(rep, "tab_delay", "caption K", first_int(r"K\{=\}(\d+)", cap), cfg["k_memory"])
+    m = re.search(r"n = (\d+) / (\d+) / (\d+)", cap)
+    for i, b in enumerate(buckets):
+        # The caption's n is the per-bucket query count; it must be the same in every row.
+        ns = {study["delay_analysis"][r]["jaccard"][b]["n"] for r in rets}
+        compare_int(rep, "tab_delay", f"caption n[{b}]", m.group(i + 1) if m else None, ns.pop() if len(ns) == 1 else -1)
+
+    # ---- tab_marking (two label columns: retention, distractors)
+    dm = study["distractor_marking"]
+    mk_cols = {"recency": "recency", "query": "jaccard", "oracle": "oracle"}
+    cap = grid(
+        rep, "tab_marking", lambda cells: (RET_ROWS[textsc(cells[0])], cells[1]),
+        lambda c: mk_cols[textsc(c)],
+        lambda rid, c: dm[rid[1]]["uninformative"][rid[0]][c]["recall"],
+        [(r, lab) for r in ("keep_all", "recency") for lab in ("unmarked", "marked")],
+        list(mk_cols.values()), label_cols=2)
+    found = re.findall(r"\$([+-]\d+\.\d)\$ pp \$\[([+-]\d+\.\d), ([+-]\d+\.\d)\]\$", cap)
+    for ret, trio in zip(("keep_all", "recency"), found + [None] * 2):
+        c = study["marking_artifact_contrast"][ret]
+        for label, printed, val in (("diff", trio and trio[0], c["diff"]),
+                                    ("ci low", trio and trio[1], c["ci95"][0]),
+                                    ("ci high", trio and trio[2], c["ci95"][1])):
+            where = f"caption contrast {ret} {label}"
+            if printed is None:
+                rep.bad("tab_marking", where, "(missing)", f"{val * 100:+.1f}", "(caption value not found)")
+            else:
+                compare(rep, "tab_marking", where, printed, val, signed=True)
+    if len(found) != 2:
+        rep.bad("tab_marking", "caption contrasts", f"{len(found)} found", "2")
+
+    # ---- tab_squad
+    sc = squad["config"]
+    sq_look = lambda r, c: (squad["matrix"][r]["oracle"]["retention_rate"] if c == "retention"
+                            else squad["matrix"][r][c]["recall"])
+    cap = grid(rep, "tab_squad", ret_key, sel_col, sq_look, rets, list(SEL_COLS.values()) + ["retention"])
+    compare_int(rep, "tab_squad", "caption K", first_int(r"K\{=\}(\d+)", cap), sc["k_memory"])
+    compare_int(rep, "tab_squad", "caption k", first_int(r"\bk\{=\}(\d+)", cap), sc["k_retrieval"])
+    compare_int(rep, "tab_squad", "caption questions", first_int(r"(\d+) questions from SQuAD", cap), sc["n_questions"])
+    compare_int(rep, "tab_squad", "caption cells (ceiling holds in all)", first_int(r"holds in all (\d+) cells", cap),
+                squad["ceiling_check"]["n_cells"])
+    if squad["ceiling_check"]["violations"]:
+        rep.bad("tab_squad", "caption claim 'ceiling holds in all cells'",
+                f"{len(squad['ceiling_check']['violations'])} violations in JSON", "0")
+
+    # ---------------------------------------------------------------- report
+    if verbose:
+        print("\n".join(rep.lines))
+        print()
+    tables = ["tab_matrix", "tab_uninformative", "tab_budget", "tab_density", "tab_delay", "tab_marking", "tab_squad"]
+    for t in tables:
+        n_bad = sum(1 for p in rep.problems if p[0] == t)
+        print(f"{t:<18} {rep.n_ok.get(t, 0):>3} values match   {n_bad} mismatches")
+    total_ok, total_bad = sum(rep.n_ok.values()), len(rep.problems)
+    print(f"\nTOTAL {total_ok} values match, {total_bad} mismatches")
+    if rep.problems:
+        print("\nMISMATCHES (tables were not modified):")
+        for t, where, printed, expected, note in rep.problems:
+            print(f"  {t}: {where}: table prints {printed}, JSON gives {expected} {note}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
