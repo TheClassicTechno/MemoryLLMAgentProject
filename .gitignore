@@ -35,6 +35,12 @@ htmlcov/
 *~
 .DS_Store
 
+# Datasets (SQuAD, LoCoMo): downloaded by hand, never committed (see README.md)
+data/
+
+# Build products of `make tables` (one-column tables from make_tables.py)
+NEURIPS/tab_*.tex
+
 # Generated results (regenerable)
 results/*.json
 results/*.png

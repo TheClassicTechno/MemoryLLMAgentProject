@@ -25,7 +25,7 @@ DESIGN
     Unit of uncertainty: conversation (bootstrap over the 10 conversations).
 OUTPUT
     results/naacl/locomo_provenance_raw.jsonl (resumable), locomo_provenance_validation.json
-The API key is read from the env file named by IV_ENV_FILE and never printed.
+The API key is read from the GEMINI_API_KEY environment variable and never printed.
 """
 from __future__ import annotations
 
@@ -81,10 +81,10 @@ def contains_answer(text, answer):
 
 
 def load_key():
-    for line in Path(os.environ["IV_ENV_FILE"]).read_text().splitlines():
-        if line.startswith("GEMINI_API_KEY="):
-            return line.split("=", 1)[1].strip().strip('"').strip("'")
-    raise SystemExit("GEMINI_API_KEY not found")
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise SystemExit("GEMINI_API_KEY environment variable is not set (export GEMINI_API_KEY=...)")
+    return key
 
 
 def ctx():

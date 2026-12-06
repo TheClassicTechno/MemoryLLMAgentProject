@@ -1,6 +1,26 @@
-numpy>=1.20.0
-matplotlib>=3.4.0
-PyYAML>=5.4.0
-scikit-learn>=0.24.0
-requests>=2.28.0
-python-dotenv>=0.20.0
+# Exact versions of the packages the harness in neurips_experiments/ imports directly,
+# taken from the environment that produced the committed results (Python 3.9.6).
+# Their own dependencies (scipy, scikit-learn, huggingface_hub, ...) are resolved by pip.
+# The original, unpinned requirements for the legacy code are in git history; legacy/ is
+# not supported.
+
+# study.py (loads the cached embeddings), embed_cache.py, squad_stream_study.py,
+# locomo_stream_study.py, locomo_per_conversation.py
+numpy==2.0.2
+
+# figures.py
+matplotlib==3.9.4
+
+# embed_cache.py, squad_stream_study.py, locomo_stream_study.py, locomo_per_conversation.py
+# (all-mpnet-base-v2 dense embeddings)
+sentence-transformers==5.1.2
+torch==2.8.0
+
+# llm_answer_study.py (FLAN-T5-large reader)
+transformers==4.57.6
+
+# TLS certificates for the Gemini API call in locomo_provenance_validation.py
+certifi==2026.11.20
+
+# Not pip packages: Ollama (https://ollama.com) with `ollama pull qwen3.5:9b` for
+# llm_answer_study_ollama.py.

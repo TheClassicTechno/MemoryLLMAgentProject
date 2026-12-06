@@ -1,105 +1,140 @@
-# MemoryLLMAgentProject
+# What Should an Agent Remember? Retention vs. Retrieval in Bounded-Memory Evaluation
 
-Personal project by Juli Huang. Self-exploring concepts such as agent policy, memory, and environment.
+An LLM agent that runs for a long time sees more text than it can keep, so it makes two
+different decisions:
 
-In this project, I research how LLM-based agents should decide what to remember under strict memory and cost constraints, using online learning and controlled evaluation rather than heuristic memory systems.
+- **Retention** — when something new arrives, what do I keep in my limited memory? This
+  happens *before* any question is asked, so it cannot use the question.
+- **Selection** (retrieval) — when a question arrives, which stored items do I show the
+  model? This *can* use the question.
 
+Memory benchmarks usually report one end-to-end number, which cannot say which decision
+helped or hurt, and which can hide an unfair comparison (one method searching the whole
+history while another only sees a small buffer). This repo separates the two decisions,
+crosses them in a grid (retention rule × selection rule), and scores **every cell on the
+same seeded episodes**. Because what you show the reader is a subset of what you kept,
 
-## Datasets I used
-I created a Synthetic Streaming QA dataset and used a small subset of the SQuAD dataset.
-## Project Structure
+    required-fact recall  <=  retention rate
 
-### Phase 1: Baseline & Ablation Studies
-- Established heuristic baseline (66.5% accuracy on 100 episodes)
-- Conducted ablation studies across memory capacity, delay length, and distractor density
-- Results: `/results/ablation_*.json`
+holds for every query and every selector. The tests in `tests/` check this and the other
+invariants of the harness.
 
-### Phase 2 (Option B): Stronger Baselines & Real-Data Validation
-- **Implemented 4 memory selection baselines:**
-  - RecencyBaseline: Keep most recent K facts (FIFO strategy)
-  - FrequencyBaseline: Keep most frequently referenced facts
-  - EmbeddingSimilarityBaseline: Keep facts most similar to current query (Jaccard similarity)
-  - HeuristicBaseline: Type-based filtering (Phase 1 reference)
+The paper is in `NAACL/submission/main.tex`. Every number in it is traced to a result file
+and JSON key in `NAACL/claim_evidence_map_naacl.md` (original claims:
+`NEURIPS/claim_evidence_map.md`). Research-integrity rules are in `NEURIPS/CLAUDE.md` and
+`NEURIPS/checklist.md`.
 
-- **Key Results:**
-  - Embedding-based selection: **82.5% accuracy** (16% improvement over heuristic)
-  - Budget scaling study: K={5,10,20} shows robust performance
-  - SQuAD validation: 10/10 examples correct on real data
+> **Old code.** The original memory-agent code and its results were found to be invalid and
+> now live in [`legacy/`](legacy/README.md). Do not cite anything from it.
 
-- **Deliverables:**
-  - `baselines/stronger_baselines.py`: 4 baseline implementations
-  - `run_baseline_comparison.py`: Evaluation harness with statistical reporting
-  - `create_visualization.py`: Publication-quality comparison plots
-  - `squad_validation.py`: Real-data sanity check on SQuAD subset
-  - `results/budget_vs_accuracy.png`: Visualization of baseline performance
+## Layout
 
-## Key Files
+| Path | What it is |
+|---|---|
+| `neurips_experiments/study.py` | The synthetic harness: `retain()`, `select()`, `run_cell()`, bootstrap. Every other study imports from it. |
+| `neurips_experiments/squad_stream_study.py` | Same grid on real text (SQuAD). |
+| `neurips_experiments/locomo_stream_study.py` | Same grid on LoCoMo long dialogues. |
+| `neurips_experiments/locomo_provenance_*.py` | How much of the needed information survives in LoCoMo's extracted observations (citation rule, Gemini judge, matched budget). |
+| `neurips_experiments/locomo_judge_audit*.py`, `locomo_per_conversation.py` | Audit of the judge and per-conversation sensitivity. |
+| `neurips_experiments/llm_answer_study*.py` | Puts an LLM reader (FLAN-T5, or Qwen via Ollama) at the end of the pipeline. |
+| `neurips_experiments/make_tables.py`, `make_naacl_llm_table.py`, `figures.py` | Build the paper's tables and figure from the result JSONs. |
+| `results/neurips/`, `results/naacl/` | Outputs. Result JSONs are committed. |
+| `NAACL/submission/tables/` | Generated LaTeX tables. Never hand-edit; regenerate them. |
+| `tests/test_invariants.py` | Checks on the harness (see below). |
+| `legacy/` | Invalid original code, kept for history. |
 
-- `agent/core_agent.py`: Main agent implementation with memory management
-- `agent/policy.py`: Memory selection policy implementations (heuristic, random, learned)
-- `env/streaming_qa_env.py`: Streaming QA task environment generator
-- `memory/memory_store.py`: Memory storage backend with capacity constraints
-- `memory/retrieval.py`: Keyword retrieval module
+## Setup
 
-## Running Experiments
+Python 3.9 was used for all committed results.
 
 ```bash
-# Run baseline comparison (100 episodes per baseline)
-python3 run_baseline_comparison.py
-
-# Generate visualization
-python3 create_visualization.py
-
-# Validate on SQuAD
-python3 squad_validation.py
-
-# Check ablation results
-python3 check_ablation_results.py
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt     # pinned versions
 ```
 
-## Results Summary
+### Datasets (not in the repo)
 
-| Baseline | Accuracy | Notes |
-|----------|----------|-------|
-| Embedding (best) | 82.5% | Query-aware semantic matching |
-| Heuristic | 66.5% | Type-based filtering |
-| Frequency | 53.0% | Usage-based selection |
-| Recency | 48.5% | FIFO strategy |
-| Random | 43.0% | Negative control |
+`data/` is gitignored. Download the files to exactly these paths:
 
-**Budget Scaling (K=5,10,20):** Embedding maintains 76-82% across all budgets, showing robustness to memory constraints.
+| Dataset | Path | Source |
+|---|---|---|
+| SQuAD v1.1 dev | `data/squad_dev-v1.1.json` | https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json |
+| LoCoMo (10 conversations) | `data/locomo/locomo10.json` | `data/locomo10.json` in https://github.com/snap-research/locomo (CC BY-NC 4.0) |
 
+### API key and local model
 
+- `locomo_provenance_validation.py` calls the Gemini API. Set your own key in the
+  environment: `export GEMINI_API_KEY=...`. Never commit keys or `.env` files.
+- `llm_answer_study_ollama.py` needs [Ollama](https://ollama.com) running locally with
+  `ollama pull qwen3.5:9b`.
 
-## Common Questions and Answers
+## Running each study
 
-**Q1: Why not just use embedding similarity?**
+Run everything from the repo root. Each command lists where its output goes.
 
-**Answer:** Embedding similarity is one of my strongest baselines, achieving 82.5% accuracy. However, i implemented multiple baseline comparisons to understand when different memory selection strategies do well. results show that embedding similarity outperforms recency (48.5%), frequency (53.0%), and type-based heuristics (66.5%), but each strategy has different computational costs and use cases. The goal is to establish which selection method works best under memory constraints.
+| Study | Command | Writes |
+|---|---|---|
+| Synthetic grid (main harness) | `python neurips_experiments/study.py` | `results/neurips/study_results.json`, `per_question_records.jsonl` |
+| Dense-embedding cache (only if rebuilding) | `python neurips_experiments/embed_cache.py` | `results/neurips/embeddings.npz`, `embeddings_meta.json` |
+| SQuAD replication | `python neurips_experiments/squad_stream_study.py` | `results/neurips/squad_stream_results.json` |
+| LoCoMo grid | `python neurips_experiments/locomo_stream_study.py` | `results/naacl/locomo_stream_results.json` |
+| LoCoMo provenance (Gemini judge) | `python neurips_experiments/locomo_provenance_validation.py` | `results/naacl/locomo_provenance_validation.json`, `locomo_provenance_raw.jsonl` |
+| LoCoMo matched-budget re-score | `python neurips_experiments/locomo_provenance_budget.py` | `results/naacl/locomo_provenance_budget.json` |
+| LoCoMo per-conversation sensitivity | `python neurips_experiments/locomo_per_conversation.py` | `results/naacl/locomo_per_conversation.json` |
+| Order-dependence of the decomposition | `python neurips_experiments/decomposition_orders.py` | `results/naacl/decomposition_orders.json` |
+| LLM reader, FLAN-T5 | `python neurips_experiments/llm_answer_study.py` | `results/neurips/llm_answer_study.json`, `llm_answer_records.jsonl` |
+| LLM reader, Qwen (Ollama) | `python neurips_experiments/llm_answer_study_ollama.py` | `results/naacl/llm_answer_study_qwen3.5_9b.json`, `llm_answer_records_qwen3.5_9b.jsonl` |
+| Failure analysis | `python neurips_experiments/error_analysis.py` | `results/error_cases.json` |
+| Main figure | `python neurips_experiments/figures.py` | `results/neurips/fig_main.pdf` |
 
-**Q2: Why compare multiple baselines instead of just picking one strategy?**
+Notes:
 
-**Answer:** Different memory selection strategies make different trade-offs. Recency-based selection (FIFO) is computationally cheapest but performs poorly (48.5%). Embedding similarity is most accurate (82.5%) but requires computing similarity scores for every query. Frequency-based selection captures fact importance but doesn't adapt to query context. By comparing these baselines across controlled conditions, we can make more accurate and informed design choices for memory-constrained LLM agents.
+- `study.py` overwrites its committed outputs. Because the results are tracked,
+  `git diff --stat results/` after a rerun shows whether anything changed. A correct
+  rerun changes nothing.
+- The LoCoMo scripts (`locomo_stream_study.py`, `locomo_per_conversation.py`) refuse to
+  overwrite an existing output file, and `locomo_provenance_validation.py` resumes from
+  its existing raw file. To rerun one from scratch, move the old output aside first and
+  compare.
+- `locomo_judge_audit.py` has two modes (`make`, `score`). The audit items and labels in
+  `results/naacl/judge_audit/` are a blinded evaluation; do not open `key.json`,
+  `annotations.json` or `results/naacl/locomo_judge_audit.json` if you are producing
+  independent labels.
 
+## Tests
 
-**Q3: What does the evaluation techniques actually measure?**
+```bash
+python -m unittest discover -s tests -v
+```
 
-**Answer:** I evaluate how different memory selection strategies perform under strict memory budgets (K=5, 10, 20 facts) on a streaming QA task. The agent must decide which facts to keep or discard as new information arrives, then answer questions using only its limited memory. i measure accuracy across 100 episodes on synthetic data and validate on a SQuAD subset to ensure the results generalize to real question-answering scenarios.
+Standard library only (pytest also works if installed). `tests/test_invariants.py` checks,
+on the synthetic harness, that (a) recall never exceeds the retention rate in any cell,
+(b) every cell is scored on identical episode IDs, (c) the oracle selector equals the
+retention rate, and (d) the fixed seed reproduces the headline numbers (46.8% recall for
+recency retention + query selection at K=5, and +15.5 pp for query awareness at matched
+access). Each check runs on cells recomputed from the seed and on the committed
+`results/neurips/per_question_records.jsonl`.
 
+## Tables
 
-**Q4: Why test on both synthetic and real data?**
+```bash
+make tables         # regenerate the generated tables from the result JSONs
+make check-tables   # check the hand-laid NAACL tables against the result JSONs
+```
 
-**Answer:** Synthetic data gives controlled evaluation with known distributions. we can systematically vary memory capacity (limit on what info it can hold), delay length (how long ago important info happened), and distractor density (how much junk/noise) to understand each baseline's behavior. SQuAD validation (10/10 examples correct with embedding baseline) confirms that my findings aren't artifacts of synthetic data generation and that the memory selection strategies work on real-world question-answering tasks.
+- `make tables` rewrites `NAACL/submission/tables/tab_llm.tex` (reproduced byte for byte) and
+  writes the one-column tables `NEURIPS/tab_*.tex` (git-ignored).
+- The **other seven NAACL tables** (`tab_matrix`, `tab_uninformative`, `tab_budget`,
+  `tab_delay`, `tab_density`, `tab_marking`, `tab_squad`) are **laid out by hand** for the
+  two-column ACL format; no script generates them. `make check-tables` parses every number in
+  them (and in their captions) and checks it against the result JSONs at the printed
+  precision. It only reports; it never edits a table. If you change a result JSON, rerun it.
 
+## Where results go
 
-**Q5: What did you learn from the budget scaling experiments?**
-
-**Answer:** I tested memory budgets of K={5, 10, 20} facts across all baselines. Embedding similarity maintains 76-82% accuracy across all budgets, showing robustness to memory constraints. In contrast, recency and frequency baselines degrade significantly at lower budgets. This demonstrates that query-aware semantic matching is not just more accurate, but also more stable when memory is severely limited, a critical finding for resource-constrained deployments.
-
-
-**Q6: What are the next steps?**
-
-**Answer:** I currently establishes strong empirical baselines for memory selection. Future work could implement adaptive policies using reinforcement learning (e.g., contextual bandits) that learn to combine multiple signals: recency, frequency, and similarity-based on question type and context. 
-
-
-
+- Raw experiment outputs: `results/neurips/` (synthetic, SQuAD, FLAN-T5) and
+  `results/naacl/` (LoCoMo, Qwen reader, audits, decomposition).
+- Paper tables: `NAACL/submission/tables/*.tex`, generated from those JSONs.
+- Paper figure: `results/neurips/fig_main.pdf`, copied to `NAACL/submission/fig_main.pdf`.
+- New claims: add a row to `NAACL/claim_evidence_map_naacl.md` naming the result file and
+  JSON key.
