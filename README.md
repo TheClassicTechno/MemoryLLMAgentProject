@@ -1,31 +1,57 @@
-# What Should an Agent Remember? Retention vs. Retrieval in Bounded-Memory Evaluation
+# What Should an Agent Remember? Disentangling Retention from Retrieval in Bounded-Memory Evaluation
+
+Juli Huang (Stanford University). An earlier short version was submitted to the *Personalized,
+Aligned, Long-Term Memory for AI Systems* (PALM) workshop at NeurIPS 2026; the extended paper is in
+[`NAACL/submission/`](NAACL/submission/).
+
+**TL;DR.** Bounded-memory benchmarks mix up a query-independent *retention* decision with a
+query-aware *selection* decision. Separating them shows that most of the apparent advantage of
+query-aware memory is really access to history the baselines had discarded, and that recall is
+capped exactly by what retention kept.
+
+![Required-fact recall by memory budget, by delay, and the access/selection decomposition](results/neurips/fig_main.png)
+
+## The problem
 
 An LLM agent that runs for a long time sees more text than it can keep, so it makes two
 different decisions:
 
-- **Retention** — when something new arrives, what do I keep in my limited memory? This
+- **Retention:** when something new arrives, what do I keep in my limited memory? This
   happens *before* any question is asked, so it cannot use the question.
-- **Selection** (retrieval) — when a question arrives, which stored items do I show the
+- **Selection** (retrieval): when a question arrives, which stored items do I show the
   model? This *can* use the question.
 
 Memory benchmarks usually report one end-to-end number, which cannot say which decision
 helped or hurt, and which can hide an unfair comparison (one method searching the whole
 history while another only sees a small buffer). This repo separates the two decisions,
-crosses them in a grid (retention rule × selection rule), and scores **every cell on the
-same seeded episodes**. Because what you show the reader is a subset of what you kept,
+crosses them in a grid (5 retention rules × 5 selection rules), and scores **every cell on
+the same 300 seeded episodes**. Because what you show the reader is a subset of what you
+kept,
 
     required-fact recall  <=  retention rate
 
 holds for every query and every selector. The tests in `tests/` check this and the other
 invariants of the harness.
 
-The paper is in `NAACL/submission/main.tex`. Every number in it is traced to a result file
-and JSON key in `NAACL/claim_evidence_map_naacl.md` (original claims:
-`NEURIPS/claim_evidence_map.md`). Research-integrity rules are in `NEURIPS/CLAUDE.md` and
-`NEURIPS/checklist.md`.
+## Headline results
 
-> **Old code.** The original memory-agent code and its results were found to be invalid and
-> now live in [`legacy/`](legacy/README.md). Do not cite anything from it.
+| Result | Number | Where |
+| :--- | :--- | :--- |
+| Query-aware selection gain with access held fixed | **+15.5 pp** recall (95% CI [+12.8, +18.2]) | synthetic grid |
+| Same gain measured as a mixed comparison (as an earlier version of this benchmark did) | +68.7 pp, of which +53.2 pp is access | synthetic grid |
+| Recall vs. retention under bounded memory | exactly equal for query-aware, dense and oracle selection; every recency-agent failure is an eviction | synthetic grid |
+| Ceiling on real text | holds in all 25 SQuAD cells and all 80 LoCoMo cells | SQuAD, LoCoMo |
+| Information kept by LoCoMo's extracted-fact memory | 74–82% of what is needed | LoCoMo |
+
+The paper's numbers are each traced to a result file and JSON key in
+`NAACL/claim_evidence_map_naacl.md` (original claims: `NEURIPS/claim_evidence_map.md`).
+Research-integrity rules are in `NEURIPS/CLAUDE.md` and `NEURIPS/checklist.md`.
+
+> **Old code.** This repo started as a learned-memory-policy agent (Dec 2025). Auditing it showed
+> that its evaluation measured access rather than memory: the strongest methods re-ranked the full
+> history while the weakest saw a buffer, a template bug blanked the queried attribute, distractors
+> carried a detectable prefix, and episodes were unseeded. That code now lives in
+> [`legacy/`](legacy/README.md). Do not cite anything from it.
 
 ## Layout
 
@@ -138,3 +164,14 @@ make check-tables   # check the hand-laid NAACL tables against the result JSONs
 - Paper figure: `results/neurips/fig_main.pdf`, copied to `NAACL/submission/fig_main.pdf`.
 - New claims: add a row to `NAACL/claim_evidence_map_naacl.md` naming the result file and
   JSON key.
+
+## Citation
+
+```bibtex
+@misc{huang2026retention,
+  title  = {What Should an Agent Remember? Disentangling Retention from Retrieval in Bounded-Memory Evaluation},
+  author = {Huang, Juli},
+  year   = {2026},
+  note   = {Code: https://github.com/TheClassicTechno/MemoryLLMAgentProject}
+}
+```
