@@ -185,3 +185,14 @@ enforced is still B_c, and the hard cut after the last try is unchanged. Compres
 most 2 times instead of 3. The update prompt is unchanged from the pre-registration. All earlier
 updates were discarded and the run restarts from the first session. Predictions C1–C5, the metric,
 the control and the population are unchanged.
+
+## Study C outcome (2026-12-08): stopped before scoring; no coverage computed
+Under A2, updates 5 and 6 of conversation 0 again ended in a hard cut. A direct check showed the cause.
+When asked to compress a 1,468-word memory, Qwen3.5-9B (think=false, temperature 0) returned it
+word for word unchanged, so retries cannot help. Putting the memory before the instruction did not
+fix it either (1,468 → 1,468 identical; 1,418 → 1,384). Every further change to the prompt would be
+a third amendment chosen after seeing outputs, so the study was stopped. **No answer-containment
+score was ever computed**, and C1–C5 are untested. The paper keeps its statement that
+summarization at a matched budget is not evaluated. The script and the amendments are kept as a
+record. A future attempt should fix length control before pre-registering, for example by
+summarizing each session separately into a short note, or by using a model that follows word limits.
