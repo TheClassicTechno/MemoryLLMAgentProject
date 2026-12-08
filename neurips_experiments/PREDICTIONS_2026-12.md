@@ -64,3 +64,32 @@ retained (greedy max coverage, ties broken by recency). Remaining capacity is fi
   online rule (9.2%).
 - **B3** On LoCoMo, future-oracle retention is below 100% at K = 25 and reaches at least 90%
   by K = 200.
+
+---
+
+## Outcomes (appended 2026-12-08 AFTER the runs; the predictions above are unchanged)
+
+Sources: `results/extensions/longmemeval_stream_results.json`, `results/extensions/future_oracle_results.json`.
+Brackets are 95% bootstrap CIs.
+
+**Study A (LongMemEval, 470 questions, strict metric):**
+- A1 holds: 0 ceiling violations in 100 cells (this holds by construction).
+- A2 **holds**: at K=50 the access term is +29.1 pp [+24.9, +33.2] and the query-awareness term
+  is +4.0 pp [+2.3, +6.0] (the CIs don't overlap). Mixed contrast: +33.2 pp [+28.9, +37.4].
+- A3 holds: recency retention at K=50 is 6.4% [4.3, 8.7].
+- A4 holds: the reverse-order access term is exactly 0.0 at every K (structural).
+- A5 holds: keep_all+dense recall is 33.4% [29.1, 37.7]. Correction to the wording above:
+  keep_all+oracle is 98.7%, not 100%, because 6 questions have more than k=5 evidence turns, so
+  no top-5 set can contain them all.
+- A6 holds: the query-awareness term is +2.1 / +4.0 / +8.3 / +16.2 pp at K = 25 / 50 / 100 / 200.
+
+**Study B (future oracle):**
+- B1 holds: 100% on synthetic, SQuAD and LongMemEval at every budget (by construction).
+- B2 holds: LoCoMo K=50 is 62.6%, +53.4 pp [+49.8, +57.8] over the best online rule (random, 9.2%).
+- B3 holds: LoCoMo is 40.2% at K=25 and 100.0% at K=200.
+
+**Not pre-registered (exploratory, label as post hoc if used):**
+- On LongMemEval, frequency retention beats recency at K=200 (47.7% vs 30.0% strict), unlike
+  LoCoMo, where frequency was the worst rule at every K.
+- Dense vs. Jaccard with full history: +3.6 pp [-1.9, +8.9], not distinguishable.
+- Single-evidence subset (174 questions) at K=50: access +58.0 pp, query awareness +9.8 pp.
