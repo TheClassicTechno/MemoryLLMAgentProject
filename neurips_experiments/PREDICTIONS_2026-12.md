@@ -154,3 +154,22 @@ answers are long and inferential) and can over-credit common short answers (henc
 control). No LLM judge or human labels were feasible here; validating S/O/L/R coverage with
 human labels is left to the Task 2 annotation protocol. S uses one model, one prompt and one
 seed.
+
+## Amendment A1 to Study C (2026-12-08, before any coverage was scored)
+**What was observed.** The first run was stopped after 4 updates of conversation 0, before any scoring.
+Only word counts and the start and end of each memory were inspected, not answer containment.
+The model appended each session in date order rather than rewriting. Memory length went
+332 → 1,047 → 1,549 → 1,843 words against B_0 = 1,194, and the fourth update used 2,303 of the
+2,388-token output cap. Later updates would therefore be cut at the cap, so the newest sessions
+would never enter the memory. Truncating the final memory to its first B_c words would also keep
+only the oldest sessions. S would then measure "the first few sessions", not recursive summarization
+at the budget. In addition, carrying an over-budget memory gives S more working memory than B_c.
+
+**Change.** After each update, if the memory has more than B_c words, it is rewritten by a
+query-blind compression prompt (text fixed in `locomo_summary_study.py`, `COMPRESS`). This is
+repeated up to 3 times. If the memory is still over B_c, it is cut to its first B_c words. The
+memory carried to the next session, and the final memory, therefore always fit B_c. The number of
+compressed updates, compression calls and hard cuts is reported.
+
+The four discarded updates are not used. Predictions C1–C5, the metric, the control and the
+population are unchanged.
