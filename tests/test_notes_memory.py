@@ -13,10 +13,10 @@ def fake_chat(mode):
     """mode 'echo': merge returns both notes concatenated (no compression; worst case).
     mode 'long': every note is 3x the cap. mode 'good': outputs respect the requested length."""
     def chat(system, user, num_predict):
-        if user.startswith("Note 1:"):
+        if user.startswith("Summarize the two memory notes"):
             a = user.split("Note 1:\n", 1)[1].split("\n\nNote 2:\n", 1)[0]
-            b = user.split("\n\nNote 2:\n", 1)[1].split("\n\nThese two memory notes", 1)[0]
-            n = int(user.split("one note of at most ", 1)[1].split(" words", 1)[0])
+            b = user.split("\n\nNote 2:\n", 1)[1]
+            n = int(user.split("shorter note of at most ", 1)[1].split(" words", 1)[0])
             out = a + " " + b if mode == "echo" else " ".join((a + " " + b).split()[:n])
             return out, "stop"
         session_words = user.split("\n\nWrite a memory note", 1)[0].split()

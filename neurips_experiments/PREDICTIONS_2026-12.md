@@ -242,3 +242,42 @@ R∞ 67.0 [61.9, 71.6].
 **Not pre-registered (post hoc, label as such if used):** on category 2 (temporal, n = 280), L covers
 20.4%, against R 1.4%, O 2.9% and R∞ 10.7%. The released summaries state absolute dates that the
 raw turns express relatively. Excluding category 2, O (26.4%) is above L (18.5%).
+
+---
+
+# Study E: a summarizing memory under our control (per-session notes, hierarchical merging)
+
+Pre-registered 2026-12-08, before the method was run on LoCoMo. Script:
+`neurips_experiments/locomo_notes_study.py`. What was known when this was written: the Study D
+results (R 9.8, O 20.5, L 19.0, R∞ 67.0, controls), the Study C failure, and the length-control
+pilot below. No LoCoMo note has been generated.
+
+**Memory N (query-blind).** After each session, Qwen3.5-9B (Ollama, think=false, temperature 0,
+seed 20261208, num_ctx 8192) writes one note about that session, asked for at most 120 words with a
+hard cap of 120. The memory is the list of notes. While the total exceeds B_c, the two oldest notes
+are merged into one note limited to half their combined words; the prompt asks for 70% of that
+limit. Over-limit outputs are cut to the limit, and the cuts are counted. The final memory always
+fits B_c. The prompts are fixed in the script (`NOTE`, `MERGE`).
+
+**Length-control pilot (LongMemEval-S only, never LoCoMo; nothing scored).**
+`results/extensions/notes_pilot_longmemeval.json`: 2 histories, 27 sessions of 200–1,000 words.
+- Pilot 1: merge prompt v1, asking for 100% of the limit, budget 1,150. Notes 0/27 cut; merges
+  2/3 cut, at about 2× the limit (the model concatenated the notes).
+- Pilot 2: merge prompt v2 (instruction first, "shorter", the current word count, asking for 70%),
+  budget 600. Notes 0/27 cut; merges 1/12 cut (105 words vs. a limit of 102); median output 61% of
+  the limit. Freeze criterion, set before piloting: ≥ 95% of updates without a cut. Met: 26/27.
+- Settings frozen as in pilot 2. Gate for LoCoMo: if more than 10% of LoCoMo merges are cut, the
+  paper reports that, and E1 is read with that caveat.
+
+**Metric, population, control, bootstrap:** identical to Studies C/D (contains_answer; 1,122
+questions; control = conversation (c+1) mod 10; 2,000 resamples over the 10 conversations, paired).
+
+## Predictions
+- **E1** N covers more questions than R: paired N − R > 0, with the 95% CI excluding 0.
+- **E2** N covers at least 20 pp fewer questions than R∞.
+- **E3** The control's containment is at most 15% for each bounded memory (R, O, L, N). R∞ is
+  reported as is (its control is known to be 13.4%).
+- **E4** No directional prediction for N vs L or N vs O (exploratory, two-sided).
+- **E5** E1 still holds when category 2 is excluded.
+Kill / weakening: if E1 fails, the paper says that our summarizer did not beat raw recent turns at a
+matched budget under this metric.

@@ -56,7 +56,7 @@ K = 50
 # ---- settings fixed by the LongMemEval pilot (see PREDICTIONS_2026-12.md, Study E) ----
 NOTE_CAP = 120          # hard limit on a session note, in words
 NOTE_ASK = 120          # words requested in the note prompt
-MERGE_ASK_FRAC = 1.0    # words requested in the merge prompt, as a fraction of the merge limit
+MERGE_ASK_FRAC = 0.7    # words requested in the merge prompt, as a fraction of the merge limit
 
 SYSTEM = ("You maintain the long-term memory of an assistant that will later be asked unknown "
           "questions about a conversation between {A} and {B}.")
@@ -64,9 +64,13 @@ NOTE = ("Session dated {date}:\n{turns}\n\nWrite a memory note about this sessio
         "Start with the date. Keep concrete facts: names, events, places, dates, plans, preferences, and "
         "changes. Convert relative times such as \"yesterday\" or \"last week\" into absolute dates using "
         "the session date. Output only the note.")
-MERGE = ("Note 1:\n{a}\n\nNote 2:\n{b}\n\nThese two memory notes cover consecutive periods of the "
-         "conversation. Combine them into one note of at most {n} words. Keep concrete facts and their "
-         "dates; drop repetition. Output only the note.")
+# Pilot 1 used: "Note 1:\n{a}\n\nNote 2:\n{b}\n\nThese two memory notes cover consecutive periods of the
+# conversation. Combine them into one note of at most {n} words. Keep concrete facts and their dates; drop
+# repetition. Output only the note." (with MERGE_ASK_FRAC 1.0); the model mostly concatenated the notes.
+MERGE = ("Summarize the two memory notes below, which cover consecutive periods of the conversation and "
+         "together have {m} words, into one shorter note of at most {n} words. Keep the most important "
+         "concrete facts and their dates; leave out minor details. Output only the note.\n\n"
+         "Note 1:\n{a}\n\nNote 2:\n{b}")
 
 
 def sha(s):
@@ -109,7 +113,7 @@ def update(notes, system, date, turns, budget):
         assert len(notes) >= 2, "a single note is capped at NOTE_CAP, which is below every budget"
         a, b = notes[0], notes[1]
         limit = (nw(a) + nw(b)) // 2
-        merged, reason = chat(system, MERGE.format(a=a, b=b, n=max(1, round(MERGE_ASK_FRAC * limit))),
+        merged, reason = chat(system, MERGE.format(a=a, b=b, m=nw(a) + nw(b), n=max(1, round(MERGE_ASK_FRAC * limit))),
                               4 * max(limit, 1) + 16)
         log.append({"op": "merge", "in_words": nw(a) + nw(b), "words": nw(merged), "limit": limit,
                     "cut": nw(merged) > limit, "done_reason": reason})
@@ -153,7 +157,8 @@ def pilot(n_histories=2, n_sessions=20, budget=1150, tag="default"):
                   flush=True)
         finals.append(sum(map(nw, notes)))
     out = {"tag": tag, "settings": {"NOTE_CAP": NOTE_CAP, "NOTE_ASK": NOTE_ASK, "MERGE_ASK_FRAC": MERGE_ASK_FRAC,
-                                    "budget": budget, "histories": picks, "n_sessions": n_sessions},
+                                    "budget": budget, "histories": picks, "n_sessions": n_sessions,
+                                    "note_prompt": NOTE, "merge_prompt": MERGE},
            "stats": summarize_stats(logs), "final_words": finals, "seconds": round(time.time() - t0)}
     runs = json.loads(PILOT_OUT.read_text()) if PILOT_OUT.exists() else []
     PILOT_OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -283,6 +288,6 @@ def score():
 if __name__ == "__main__":
     mode = sys.argv[1]
     if mode == "pilot":
-        pilot(tag=sys.argv[2] if len(sys.argv) > 2 else "default")
+        pilot(tag=sys.argv[2], budget=int(sys.argv[3]) if len(sys.argv) > 3 else 1150)
     else:
         {"summarize": summarize, "score": score}[mode]()
