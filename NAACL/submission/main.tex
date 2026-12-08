@@ -407,7 +407,7 @@ displacement failures. Query awareness therefore removed the selection-stage fai
 and left the dominant one untouched. With a reader attached, the bounded agent's failures were overwhelmingly memory failures: the
 required fact never reached the reader in 153 of 191 failed queries for FLAN-T5 and 149 of 151 for
 Qwen3.5-9B, while present-but-wrong answers numbered 38 and 2. The stronger reader nearly removed
-answering errors and left memory failures unchanged.
+answering errors but not memory failures.
 
 % ------------------------------------------------------------------------------------------------
 \section{Do the Findings Hold on Natural Text and Dialogue?}
@@ -482,9 +482,9 @@ and 52.9\% $[39.4, 65.6]$ by a second-model audit of 80 questions, under which b
 over-credit (Appendix~\ref{app:locomo-conv}). At a matched token budget the extracted store still
 holds more evidence by both automatic rules, 26.1\% (citation) or 23.9\% $[20.1, 27.9]$ (judge)
 against 9.0\% for raw turns at $K{=}50$; this advantage is untested under the audited criterion.
-Released \emph{session summaries} at the same budget contain the answer for 19.0\% $[15.6, 22.7]$
-of questions against 9.8\% for raw turns (deterministic containment; pre-registered;
-Appendix~\ref{app:summaries}).
+Summaries at the same budget also hold more answers: on non-temporal questions, released session
+summaries contain 18.5\% and notes from our own query-blind summarizer 29.6\%, against 12.6\% for raw
+turns (answer containment; pre-registered; Appendix~\ref{app:summaries}).
 
 \subsection{Long chat histories: LongMemEval}
 \label{sec:lme}
@@ -516,7 +516,7 @@ $[-1.9, +8.9]$).
 \paragraph{Beyond fact buffers.} Memories that summarize, extract, or rewrite observations
 \citep{wang2023recursively,chhikara2025mem0,xu2025amem} are retention rules with derived items,
 bounded by whether the needed information survives into the store. On LoCoMo that is 82\%, 74\%, or
-53\% depending on the matching rule (Section~\ref{sec:locomo}), so it must be reported with its rule.
+53\% by matching rule (Section~\ref{sec:locomo}), so the rule must be reported.
 
 \paragraph{How much could better retention add?} A privileged \emph{future oracle} that knows every
 question to be asked and keeps the $K$ items completing the most of them (Belady's offline policy;
@@ -558,13 +558,15 @@ query awareness would likely exceed the $+15.5$ pp we measure.
 \textbf{Scope of ``delay''.} Delay is positional distance within a stream, not elapsed time or
 cross-session persistence; this is bounded streaming memory, not long-term memory.
 \textbf{Memory forms.} Besides item-level stores, we test two derived memories released with LoCoMo,
-which we did not generate: extracted observations and session summaries. Whether the observations
-retain an answer is measured by citation, by an LLM judge, and by a model audit of 80 questions; the
-summaries are measured only by answer containment. No
+which we did not generate (extracted observations and session summaries), and one summarizer of our
+own. Whether the observations retain an answer is measured by citation, by an LLM judge, and by a
+model audit of 80 questions; the summaries only by answer containment, which is unreliable on date
+questions. No
 human labels were collected; the audit rests on one model annotator that knew our hypotheses, and
 its intervals are wide. The rules agree only partly, so the exact item-level bound of Eq.~\ref{eq:ceiling} does
-not carry over to such memories. No summarizer under our control was evaluated, and memories without
-provenance are covered by the formalism but not by our experiments. No language-model reader was run on LoCoMo or LongMemEval.
+not carry over to such memories. Our summarizer is one model, prompt pair, and seed, and 28\% of its
+merges overran their length limit. Memories without provenance are covered by the formalism but not
+by our experiments. No language-model reader was run on LoCoMo or LongMemEval.
 LongMemEval histories are assembled from sampled sessions rather than one continuous conversation,
 and the dense encoder sees only the first 384 word pieces of a long turn. A
 cross-encoder reranker could behave differently from our two scorers, although the ceiling applies
@@ -799,7 +801,7 @@ and the raw-turn rule is lenient in the same way for relative dates. The efficie
 rises by $+15.3$ pp $[+12.3, +18.4]$ under the citation rule. LoCoMo results measure whether evidence is available to a reader, not whether a
 reader answers correctly; we ran no language-model reader on LoCoMo.
 
-\paragraph{Released session summaries.}
+\paragraph{Summarizing memories.}
 \label{app:summaries}
 LoCoMo also releases one summary per session, written by the dataset's authors without a budget in
 mind. We kept the most recent summaries that fit each conversation's $K{=}50$ raw-turn budget
@@ -813,10 +815,23 @@ questions. They fall $48.0$ pp $[42.1, 53.3]$ below all raw turns, and they are 
 from observations ($-1.5$ pp $[-4.5, +2.4]$). As a false-positive control, we scored each memory
 against another conversation's questions: 2.0--4.2\% for the bounded memories but 13.4\% for all
 raw turns, so the rule over-credits long text, and the unbounded figure is an overestimate. The rule
-also under-credits paraphrase, which works against summaries and observations. Post hoc, on temporal
-questions summaries reach 20.4\% against 1.4\% for raw turns, because they state absolute dates.
-A summarizer under our control (Qwen3.5-9B, rewriting one memory after each session) was
-pre-registered but stopped before scoring: it did not keep its memory within the budget.
+also under-credits paraphrase, which works against summaries and observations. On temporal questions
+it is unreliable for memories dense in absolute dates (post hoc): summaries contain 20.4\% of their
+own answers but also 8.9\% of another conversation's, so the body reports non-temporal questions.
+
+A first summarizer under our control (Qwen3.5-9B, rewriting one memory after each session) was
+stopped before scoring because it did not keep the memory within the budget. The second, also
+pre-registered, writes a note of at most 120 words about each session and, while the notes exceed
+the budget, merges the two oldest into one note of at most half their length; no question is ever
+shown. Its prompts were tuned for length only, on LongMemEval sessions. On LoCoMo, 41 of 144 merges
+overran their limit and were cut, more than the 10\% we had set as acceptable; cuts fall only on
+merged, older notes. The notes contain the answer for 34.6\% $[31.7, 37.8]$ of questions,
+$+24.8$ pp $[+21.6, +27.8]$ over raw turns in all ten conversations and $32.4$ pp $[25.1, 38.4]$
+below all raw turns. Their control, 8.7\%, is the highest of the bounded memories; on temporal
+questions it is 23.2\% against an own rate of 49.6\% (post hoc). Without temporal questions the notes
+contain 29.6\% against 12.6\% for raw turns, $+17.0$ pp $[+13.9, +19.8]$, with a control of 3.9\%,
+and exceed the released summaries (18.5\%) and observations (26.4\%; exploratory). One model, one
+prompt pair, and one seed were used.
 
 \paragraph{Retention audit.} The 1{,}121 judged questions fall into four cells: cited and judged
 answerable (729), cited but not judged answerable (187), uncited but judged answerable (104), and

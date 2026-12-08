@@ -130,5 +130,20 @@ Source: `results/extensions/locomo_released_summary_results.json` (`neurips_expe
 | D4 | All raw turns − summaries 48.0 [42.1,53.3]; summaries − observations −1.5 [−4.5,+2.4] | | `contrasts.R_inf_minus_L`, `contrasts.L_minus_O` |
 | D5 | Control 2.0–4.2% for bounded memories, 13.4% for all raw turns | R 2.0, O 2.0, L 4.2, R∞ 13.4 | `control.*` |
 | D6 | 6–13 of 19–32 sessions' summaries fit the budget | | `config.items_kept` |
-| D7 | Temporal questions: summaries 20.4 vs raw 1.4 (**post hoc**, labelled) | | `by_category.2` |
-| D8 | Qwen summarizer pre-registered but stopped before scoring (over budget) | | PREDICTIONS_2026-12.md, Study C outcome |
+| D7 | Temporal questions: summaries 20.4 but 8.9 on another conversation, so containment is unreliable on dates (**post hoc**; the earlier "because they state absolute dates" reading was withdrawn) | 20.4 / 8.9 | `by_category.2`; `locomo_notes_posthoc_control_by_category.json` → `by_category.2.L` |
+| D8 | First Qwen summarizer stopped before scoring (over budget) | | PREDICTIONS_2026-12.md, Study C outcome |
+| D9 | Body: non-temporal summaries 18.5, raw 12.6 | | `locomo_released_summary_results.json` → `excluding_category_2.{L,R}` |
+
+### Study E: our notes summarizer (Sec. 5.2 sentence, Appendix "Summarizing memories", Limitations)
+Pre-registered in 2c1d820 after a LongMemEval-only length pilot (`results/extensions/notes_pilot_longmemeval.json`).
+Source: `results/extensions/locomo_notes_results.json` (`neurips_experiments/locomo_notes_study.py`);
+post hoc: `results/extensions/locomo_notes_posthoc_control_by_category.json` (`locomo_notes_posthoc.py`).
+
+| ID | Claim in paper | Value | Field |
+|---|---|---|---|
+| E1 | Notes ≤120 words; merge limit half of inputs | design | `config.NOTE_CAP`, `locomo_notes_study.update` |
+| E2 | 41 of 144 merges cut (Limitations: 28%) | 41/144 = 0.285 | `config.length_control.{merges_cut,n_merges}` |
+| E3 | Notes contain 34.6 [31.7,37.8]; +24.8 [+21.6,+27.8] over raw, 10/10 conversations; 32.4 [25.1,38.4] below all raw | | `coverage.N`, `contrasts.N_minus_R`, `n_conversations_N_gt_R`, `contrasts.R_inf_minus_N` |
+| E4 | Control 8.7, highest of bounded memories | 8.7 vs 2.0/2.0/4.2 | `control.*` |
+| E5 | Temporal: notes 49.6 own, 23.2 control (**post hoc**) | | posthoc `by_category.2.N` |
+| E6 | Non-temporal: notes 29.6 vs raw 12.6, +17.0 [+13.9,+19.8], control 3.9; summaries 18.5, observations 26.4 | | `excluding_category_2.*`, `excluding_category_2.N_minus_R`; posthoc `excluding_category_2.N.control` |
