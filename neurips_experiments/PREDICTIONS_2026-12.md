@@ -93,3 +93,64 @@ Brackets are 95% bootstrap CIs.
   LoCoMo, where frequency was the worst rule at every K.
 - Dense vs. Jaccard with full history: +3.6 pp [-1.9, +8.9], not distinguishable.
 - Single-evidence subset (174 questions) at K=50: access +58.0 pp, query awareness +9.8 pp.
+
+---
+
+# Study C: query-blind recursive summarization on LoCoMo (Step 6 / onboarding Task 7)
+
+Pre-registered 2026-12-08, before any summary was generated or scored. Written after the
+Study A/B outcomes above. Feasibility checks only: one summary update was timed on Qwen3.5-9B
+(97 s; its output was not scored), and Qwen3.5-27B was timed with made-up notes (too slow on
+this machine, so no LLM judge is used; see Limitations).
+
+Script: `neurips_experiments/locomo_summary_study.py`.
+
+## Memories compared, per conversation, at a matched whitespace-token budget
+Budget B_c = the whitespace-token count of the K=50 raw recency buffer, as committed in
+`results/naacl/locomo_stream_results.json` → compressed["50"].token_budget_per_conversation
+(975–1,316 words).
+- **R** raw turns: recency buffer of the last 50 turns (the existing Section 5.1 buffer).
+- **O** LoCoMo's released observations: most recent observations fitting B_c
+  (`locomo_stream_study.token_budget_recency`).
+- **L** LoCoMo's released session summaries: most recent session summaries fitting B_c.
+- **S** our recursive summary: Qwen3.5-9B (Ollama, think=false, temperature 0, seed 20261208,
+  num_ctx 8192, num_predict = 2 × B_c). After each session it rewrites a single memory from
+  (current memory, new session with its date). It is query-blind: no question is ever shown.
+  The final memory is truncated to B_c words if longer; the overflow rate is reported.
+  Prompt (fixed here):
+    system: "You maintain the long-term memory of an assistant that will later be asked unknown
+    questions about a conversation between {A} and {B}."
+    user: "Current memory (at most {B_c} words):\n{memory or '(empty)'}\n\nNew session, dated
+    {date}:\n{speaker: text lines}\n\nRewrite the memory so that it includes the important
+    information from the new session while keeping the important earlier information. Keep
+    concrete facts: names, events, places, dates, plans, preferences, and changes. Convert
+    relative times such as "yesterday" or "last week" into absolute dates using the session
+    date. Write at most {B_c} words. Output only the memory."
+- **R∞** (reference): all raw turns, unbounded.
+
+## Metric
+Deterministic answer containment, `locomo_provenance_validation.contains_answer` (unchanged): a
+memory covers a question if every content token of the normalized gold answer occurs in the
+memory text. Memory text has no added date prefixes. Population: the same 1,122 questions as
+Section 5.1. The one answer with no content tokens counts as not covered.
+**Control (false positives):** containment scored against the same memory type of a different
+conversation, (c+1) mod 10.
+Independent unit: conversation; percentile bootstrap over the 10 conversations, 2,000
+resamples, paired for contrasts.
+Breakdowns: by LoCoMo category, and excluding category 2 (temporal), because raw turns state
+relative dates while S is told to resolve them.
+
+## Predictions
+- **C1** S covers more questions than R at the matched budget: paired diff S − R > 0, with the
+  95% CI excluding 0.
+- **C2** S covers at least 30 pp fewer questions than unbounded raw turns R∞.
+- **C3** The control's containment is at most 15% for every memory type.
+- **C4** No directional prediction for S vs O or S vs L (exploratory, two-sided).
+- **C5** C1 still holds when category 2 is excluded.
+
+## Limitations stated in advance
+Containment is not human-validated. It under-credits paraphrase and inference (category 3
+answers are long and inferential) and can over-credit common short answers (hence the
+control). No LLM judge or human labels were feasible here; validating S/O/L/R coverage with
+human labels is left to the Task 2 annotation protocol. S uses one model, one prompt and one
+seed.
