@@ -281,3 +281,30 @@ questions; control = conversation (c+1) mod 10; 2,000 resamples over the 10 conv
 - **E5** E1 still holds when category 2 is excluded.
 Kill / weakening: if E1 fails, the paper says that our summarizer did not beat raw recent turns at a
 matched budget under this metric.
+
+## Study E outcomes (appended 2026-12-08 AFTER the single scoring run; predictions above unchanged)
+Source: `results/extensions/locomo_notes_results.json`. 272 sessions, 0 errors; 11–15 notes kept per
+conversation. Brackets are 95% bootstrap CIs over conversations.
+
+**Length-control gate: MISSED.** 41 of 144 merges (28.5%) exceeded their limit and were cut
+(the pre-registered threshold for a caveat was 10%; the pilot had 1/12). Also 1 of 272 notes was cut
+(125 words vs. 120). In total 2,284 words were cut. By design, every cut falls on merged, older
+content. As pre-registered, this is reported, and E1 is read with that caveat. The protocol was
+not changed.
+
+Coverage: R 9.8, O 20.5, L 19.0, **N 34.6 [31.7, 37.8]**, R∞ 67.0. Controls: R 2.0, O 2.0, L 4.2,
+**N 8.7 [5.9, 11.9]**, R∞ 13.4.
+- **E1 holds:** N − R = +24.8 pp [+21.6, +27.8]; N > R in 10/10 conversations.
+- **E2 holds:** R∞ − N = +32.4 pp [+25.1, +38.4].
+- **E3 holds:** every bounded memory's control is ≤ 15%. N's (8.7%) is the highest.
+- **E4 (exploratory):** N − L = +15.6 pp [+11.9, +19.9]; N − O = +14.1 pp [+9.8, +19.3].
+- **E5 holds:** excluding category 2, N − R = +17.0 pp [+13.9, +19.8] (N 29.6, R 12.6).
+
+**POST HOC (not pre-registered; done because N's control was the highest):**
+`neurips_experiments/locomo_notes_posthoc.py` → `results/extensions/locomo_notes_posthoc_control_by_category.json`.
+On category 2 (temporal, n = 280), N covers 49.6%, but its control covers 23.2%. L covers 20.4%, with a
+control of 8.9%. Containment is therefore unreliable on date questions for memories dense in
+absolute dates: a date answer often matches a date that belongs to another event.
+**This corrects the Study D post-hoc reading above** ("summaries state absolute dates"): much of L's
+category-2 advantage may be spurious. Excluding category 2, the controls are 2.5 (R), 2.6 (O), 2.6 (L)
+and 3.9 (N), and N's own coverage is 29.6. The E5 contrast (+17.0 pp) is therefore the figure to rely on.
