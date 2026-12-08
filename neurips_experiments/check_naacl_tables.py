@@ -1,4 +1,4 @@
-"""Check the seven hand-laid NAACL tables against the result JSONs.
+"""Check the eight hand-laid NAACL tables against the result JSONs.
 
 The tables in NAACL/submission/tables/ other than tab_llm.tex were reformatted by hand for the
 two-column ACL layout, so no script regenerates them. This script closes that gap: it parses
@@ -11,6 +11,7 @@ that number is supposed to be, and checks it AT THE PRINTED PRECISION.
     tab_delay                       study_results.json  delay_analysis      (jaccard)
     tab_marking                     study_results.json  distractor_marking, marking_artifact_contrast
     tab_squad                       results/neurips/squad_stream_results.json
+    tab_lme                         results/extensions/longmemeval_stream_results.json
 
 Rows and columns are matched by their printed labels, not by position, so a swapped row or
 column is a mismatch. A cell is OK when the printed string equals the JSON value formatted at
@@ -222,11 +223,64 @@ def main() -> int:
         rep.bad("tab_squad", "caption claim 'ceiling holds in all cells'",
                 f"{len(squad['ceiling_check']['violations'])} violations in JSON", "0")
 
+    # ---- tab_lme (LongMemEval). Rows are budgets K plus the unbounded row; Access and Query are the
+    # paper-order terms of the decomposition (pp), "--" in the unbounded row.
+    lme = json.loads((ROOT / "results" / "extensions" / "longmemeval_stream_results.json").read_text())
+    header, rows, cap = read_table("tab_lme")
+    want_header = ["$K$", "Ret.", "\\textsc{dns}", "Access", "Query"]
+    if header != want_header:
+        rep.bad("tab_lme", "header", str(header), str(want_header), "(unexpected columns)")
+    got_rows = [r[0] for r in rows]
+    if got_rows != ["25", "50", "100", "200", "$\\infty$"]:
+        rep.bad("tab_lme", "row labels", str(got_rows), "25, 50, 100, 200, inf", "(unexpected rows)")
+    for r in rows:
+        if len(r) != 5:
+            rep.bad("tab_lme", f"row {r[0]}", f"{len(r)} cells", "5", "(wrong cell count)")
+            continue
+        unb = r[0] == "$\\infty$"
+        if not unb and r[0] not in lme["grid"]:
+            continue  # already reported under "row labels"
+        cell = lme["grid"]["50"]["keep_all"] if unb else lme["grid"][r[0]]["recency"]
+        compare(rep, "tab_lme", f"{r[0]} / retention", r[1], cell["oracle"]["retention"])
+        compare(rep, "tab_lme", f"{r[0]} / dense", r[2], cell["dense"]["recall"])
+        if unb:
+            for name, printed in (("access", r[3]), ("query", r[4])):
+                if printed != "--":
+                    rep.bad("tab_lme", f"inf / {name}", printed, "--")
+                else:
+                    rep.ok("tab_lme", f"inf / {name}", printed, "--")
+            # keep_all does not depend on K: the unbounded row must be identical at every K.
+            for K in lme["grid"]:
+                if lme["grid"][K]["keep_all"] != cell:
+                    rep.bad("tab_lme", f"keep_all at K={K}", "-", "identical to K=50", "(keep_all varies with K)")
+            continue
+        po = lme["contrasts"][r[0]]["all"]["paper_order"]
+        for name, printed, key in (("access", r[3], "access"), ("query", r[4], "query_awareness")):
+            compare(rep, "tab_lme", f"{r[0]} / {name}", printed.strip("$"), po[key]["diff"], signed=True)
+    lc = lme["config"]
+    compare_int(rep, "tab_lme", "caption questions", first_int(r"\((\d+) questions", cap), lc["n_questions"])
+    compare_int(rep, "tab_lme", "caption k", first_int(r"\bk\{=\}(\d+)", cap), lc["k_retrieval"])
+    m = re.search(r"mixed contrast is \$([+-][\d.]+)\$ at every", cap)
+    for K in lme["contrasts"]:
+        ck = lme["contrasts"][K]["all"]
+        if m:
+            compare(rep, "tab_lme", f"caption mixed K={K}", m.group(1),
+                    ck["mixed_keepall_dense_vs_recency_recency"]["diff"], signed=True)
+        else:
+            rep.bad("tab_lme", "caption mixed", "(missing)", "-", "(caption value not found)")
+        if "reverse order access is\n0 at every" in cap or "reverse order access is 0 at every" in cap:
+            if ck["reverse_order"]["access"]["diff"] == 0.0:
+                rep.ok("tab_lme", f"caption reverse access K={K}", "0", "0.0")
+            else:
+                rep.bad("tab_lme", f"caption reverse access K={K}", "0", ck["reverse_order"]["access"]["diff"])
+        else:
+            rep.bad("tab_lme", "caption reverse access", "(missing)", "0", "(caption claim not found)")
+
     # ---------------------------------------------------------------- report
     if verbose:
         print("\n".join(rep.lines))
         print()
-    tables = ["tab_matrix", "tab_uninformative", "tab_budget", "tab_density", "tab_delay", "tab_marking", "tab_squad"]
+    tables = ["tab_matrix", "tab_uninformative", "tab_budget", "tab_density", "tab_delay", "tab_marking", "tab_squad", "tab_lme"]
     for t in tables:
         n_bad = sum(1 for p in rep.problems if p[0] == t)
         print(f"{t:<18} {rep.n_ok.get(t, 0):>3} values match   {n_bad} mismatches")

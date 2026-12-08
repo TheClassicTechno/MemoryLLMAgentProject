@@ -117,3 +117,18 @@ Sources: `results/extensions/longmemeval_stream_results.json` (`neurips_experime
 | W3 | Zep 1.6k-token memory beats a 115k-token full-context baseline on LongMemEval-S (63.8 vs 55.4 with gpt-4o-mini) | Rasmussen et al. 2025 (arXiv 2501.13956) |
 | W4 | LongMemEval reports a 30–60% decline from oracle evidence sessions to full history | Wu et al. 2024 (arXiv 2410.10813) |
 | W5 | MemoryAgentBench already runs compute-matched comparisons (App. J) | Hu et al. 2025 (arXiv 2507.05257 v4) |
+
+### Study D: released session summaries (Sec. 5.2 sentence, Appendix "Released session summaries")
+Predictions D1–D5 in `neurips_experiments/PREDICTIONS_2026-12.md`, committed in cb5fbef before scoring.
+Source: `results/extensions/locomo_released_summary_results.json` (`neurips_experiments/locomo_released_summary_study.py`).
+
+| ID | Claim in paper | Value | Field |
+|---|---|---|---|
+| D1 | Containment: raw 9.8 [7.7,12.0], observations 20.5 [17.0,24.3], summaries 19.0 [15.6,22.7], all raw turns 67.0 [61.9,71.6] | | `coverage.{R,O,L,R_inf}` |
+| D2 | Summaries − raw +9.2 [+6.2,+12.6]; L > R in 10/10 conversations | | `contrasts.L_minus_R`, `n_conversations_L_gt_R` |
+| D3 | Without temporal questions +5.9 [+2.9,+8.7] | | `excluding_category_2.L_minus_R` |
+| D4 | All raw turns − summaries 48.0 [42.1,53.3]; summaries − observations −1.5 [−4.5,+2.4] | | `contrasts.R_inf_minus_L`, `contrasts.L_minus_O` |
+| D5 | Control 2.0–4.2% for bounded memories, 13.4% for all raw turns | R 2.0, O 2.0, L 4.2, R∞ 13.4 | `control.*` |
+| D6 | 6–13 of 19–32 sessions' summaries fit the budget | | `config.items_kept` |
+| D7 | Temporal questions: summaries 20.4 vs raw 1.4 (**post hoc**, labelled) | | `by_category.2` |
+| D8 | Qwen summarizer pre-registered but stopped before scoring (over budget) | | PREDICTIONS_2026-12.md, Study C outcome |

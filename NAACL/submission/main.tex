@@ -489,8 +489,7 @@ contributes nothing at any $K$, because a recency selector reads the most recent
 the Shapley average at $K{=}50$ is $+22.0$ pp access and $+29.0$ pp query awareness. Access exceeds query awareness in each of the ten conversations
 (Appendix~\ref{app:locomo-conv}). The split depends on
 capacity: as the buffer grows, the access term shrinks and the query-awareness term grows, reaching
-$+27.8$ and $+23.2$ pp at $K{=}200$. Any split is therefore specific to a budget and an attribution order, and is informative only
-when both are reported with it.
+$+27.8$ and $+23.2$ pp at $K{=}200$. Any split is therefore specific to a budget and an attribution order, and should be reported with both.
 
 \paragraph{Retrieval is not saturated on dialogue.} Unlike in the synthetic grid and on SQuAD, the
 dense retriever falls short of the ceiling here. With unbounded access it recalls the evidence turn
@@ -506,8 +505,9 @@ and 52.9\% $[39.4, 65.6]$ by a second-model audit of 80 questions, under which b
 over-credit (Appendix~\ref{app:locomo-conv}). At a matched token budget the extracted store still
 holds more evidence by both automatic rules, 26.1\% (citation) or 23.9\% $[20.1, 27.9]$ (judge)
 against 9.0\% for raw turns at $K{=}50$; this advantage is untested under the audited criterion.
-LoCoMo results measure whether evidence is available to a reader, not whether a reader answers
-correctly; we ran no language-model reader on LoCoMo.
+Released \emph{session summaries} at the same budget contain the answer for 19.0\% $[15.6, 22.7]$
+of questions against 9.8\% for raw turns (deterministic containment; pre-registered;
+Appendix~\ref{app:summaries}).
 
 \subsection{Long chat histories: LongMemEval}
 \label{sec:lme}
@@ -527,9 +527,9 @@ recency buffer retained all evidence for 6.4\% $[4.3, 8.7]$ of questions, and th
 $+33.2$ pp $[+28.9, +37.4]$, splits into $+29.1$ pp $[+24.9, +33.2]$ of access and $+4.0$ pp
 $[+2.3, +6.0]$ of query awareness at matched access (Table~\ref{tab:lme} in Appendix~\ref{app:lme}); the Shapley average is
 $+14.6$ pp access and $+18.6$ pp query awareness. As on LoCoMo, the query-awareness term grows with the budget, reaching
-$+16.2$ pp at $K{=}200$. Retrieval is far from saturated: with the full history the dense
-retriever exposes every evidence turn for only 33.4\% $[29.1, 37.7]$ of questions, and it is not
-distinguishable from lexical overlap ($+3.6$ pp
+$+16.2$ pp at $K{=}200$. Retrieval is far from saturated: with the full history, dense
+retrieval exposes every evidence turn for only 33.4\% $[29.1, 37.7]$ of questions, not distinguishably
+more than lexical overlap ($+3.6$ pp
 $[-1.9, +8.9]$).
 
 \section{Discussion and Conclusion}
@@ -580,13 +580,14 @@ realistic corpus; with paraphrase, partial overlap, or multi-hop queries the mat
 query awareness would likely exceed the $+15.5$ pp we measure.
 \textbf{Scope of ``delay''.} Delay is positional distance within a stream, not elapsed time or
 cross-session persistence; this is bounded streaming memory, not long-term memory.
-\textbf{Memory forms.} Besides item-level stores, we test one extracting memory: LoCoMo's released
-observations, which we did not generate and whose construction we did not control. Whether they
-retain an answer is measured by citation, by an LLM judge, and by a model audit of 80 questions. No
+\textbf{Memory forms.} Besides item-level stores, we test two derived memories released with LoCoMo,
+which we did not generate: extracted observations and session summaries. Whether the observations
+retain an answer is measured by citation, by an LLM judge, and by a model audit of 80 questions; the
+summaries are measured only by answer containment. No
 human labels were collected; the audit rests on one model annotator that knew our hypotheses, and
 its intervals are wide. The rules agree only partly, so the exact item-level bound of Eq.~\ref{eq:ceiling} does
-not carry over to such memories. Summarizing memories, and memories without provenance, are covered by the
-formalism but not by our experiments. No language-model reader was run on LoCoMo or LongMemEval.
+not carry over to such memories. No summarizer under our control was evaluated, and memories without
+provenance are covered by the formalism but not by our experiments. No language-model reader was run on LoCoMo or LongMemEval.
 LongMemEval histories are assembled from sampled sessions rather than one continuous conversation,
 and the dense encoder sees only the first 384 word pieces of a long turn. A
 cross-encoder reranker could behave differently from our two scorers, although the ceiling applies
@@ -742,26 +743,7 @@ is 68.4\%. Not predicted, and therefore
 post hoc: at $K{=}200$ \textsc{frequency} retention (47.7\%) exceeds \textsc{recency} (30.0\%),
 unlike on LoCoMo, where \textsc{frequency} is the weakest rule at every $K$.
 
-\begin{table}[t]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}rrrrr@{}}
-\toprule
-$K$ & Ret. & \textsc{dns} & Access & Query \\
-\midrule
-25  & 3.6  & 2.3  & $+31.1$ & $+2.1$  \\
-50  & 6.4  & 4.3  & $+29.1$ & $+4.0$  \\
-100 & 14.9 & 8.5  & $+24.9$ & $+8.3$  \\
-200 & 30.0 & 16.4 & $+17.0$ & $+16.2$ \\
-$\infty$ & 100.0 & 33.4 & -- & -- \\
-\bottomrule
-\end{tabular}
-\caption{LongMemEval-S (470 questions, $k{=}5$; a question counts only if all its evidence turns
-are retained or recalled). Retention rate and dense recall (\%) under a recency buffer of $K$ turns,
-and the two terms of Eq.~\ref{eq:decomp} in the paper's order (pp; in the reverse order access is
-0 at every $K$; the mixed contrast is $+33.2$ at every $K$). Row $\infty$ keeps everything.}
-\label{tab:lme}
-\end{table}
+\input{tables/tab_lme}
 
 \paragraph{Future oracle.} The rule is privileged: it reads the evidence of every question asked
 of a stream. It adds questions greedily, preferring the most questions completed per newly kept
@@ -839,6 +821,25 @@ estimates 57\% for citation. It sampled the unbounded store, however, not the ma
 and the raw-turn rule is lenient in the same way for relative dates. The efficiency advantage therefore holds under the automatic rules and is untested under the audited criterion. Dense recall
 rises by $+15.3$ pp $[+12.3, +18.4]$ under the citation rule. LoCoMo results measure whether evidence is available to a reader, not whether a
 reader answers correctly; we ran no language-model reader on LoCoMo.
+
+\paragraph{Released session summaries.}
+\label{app:summaries}
+LoCoMo also releases one summary per session, written by the dataset's authors without a budget in
+mind. We kept the most recent summaries that fit each conversation's $K{=}50$ raw-turn budget
+(6--13 of 19--32 sessions) and scored all memories with the same deterministic rule: a memory
+contains an answer if every content word of the normalized gold answer occurs in it. The predictions
+were committed before scoring. Containment is 9.8\% $[7.7, 12.0]$ for raw turns, 20.5\%
+$[17.0, 24.3]$ for observations, 19.0\% $[15.6, 22.7]$ for summaries, and 67.0\% $[61.9, 71.6]$ for
+all raw turns (intervals resample conversations). Summaries exceed raw turns by $+9.2$ pp
+$[+6.2, +12.6]$, in all ten conversations, and by $+5.9$ pp $[+2.9, +8.7]$ without temporal
+questions. They fall $48.0$ pp $[42.1, 53.3]$ below all raw turns, and they are not distinguishable
+from observations ($-1.5$ pp $[-4.5, +2.4]$). As a false-positive control, we scored each memory
+against another conversation's questions: 2.0--4.2\% for the bounded memories but 13.4\% for all
+raw turns, so the rule over-credits long text, and the unbounded figure is an overestimate. The rule
+also under-credits paraphrase, which works against summaries and observations. Post hoc, on temporal
+questions summaries reach 20.4\% against 1.4\% for raw turns, because they state absolute dates.
+A summarizer under our control (Qwen3.5-9B, rewriting one memory after each session) was
+pre-registered but stopped before scoring: it did not keep its memory within the budget.
 
 \paragraph{Retention audit.} The 1{,}121 judged questions fall into four cells: cited and judged
 answerable (729), cited but not judged answerable (187), uncited but judged answerable (104), and
