@@ -173,3 +173,15 @@ compressed updates, compression calls and hard cuts is reported.
 
 The four discarded updates are not used. Predictions C1–C5, the metric, the control and the
 population are unchanged.
+
+## Amendment A2 to Study C (2026-12-08, before any coverage was scored)
+**What was observed.** Under A1, 6 updates of conversation 0 ran. Only word counts, the finish reasons
+and the end of the memory were inspected, not answer containment. In updates 5 and 6, all three
+compression calls finished normally but stayed over B_0 = 1,194 words, so both memories were hard-cut.
+The cut dropped the end of the newest session, and each such update took about 10 minutes, which
+puts the full run at about 40 h.
+**Change.** The compression prompt now asks for at most round(0.7 × B_c) words. The limit that is
+enforced is still B_c, and the hard cut after the last try is unchanged. Compression is tried at
+most 2 times instead of 3. The update prompt is unchanged from the pre-registration. All earlier
+updates were discarded and the run restarts from the first session. Predictions C1–C5, the metric,
+the control and the population are unchanged.

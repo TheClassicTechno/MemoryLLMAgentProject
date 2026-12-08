@@ -63,11 +63,14 @@ USER = ("Current memory (at most {B} words):\n{memory}\n\nNew session, dated {da
 # Amendment A1 (2026-12-08, before any scoring; see PREDICTIONS_2026-12.md): the memory carried to the
 # next session must fit B_c. An over-budget update is shortened by this query-blind prompt (at most
 # MAX_COMPRESS tries); if it is still over, it is cut to its first B_c words (counted and reported).
-COMPRESS = ("The memory below has {n} words, more than the limit of {B} words. Rewrite it in at most {B} "
+# Amendment A2: the compression prompt asks for TARGET_FRAC * B_c words (the limit stays B_c), because
+# the model lands slightly over whatever count it is given; at most MAX_COMPRESS tries.
+COMPRESS = ("The memory below has {n} words, more than the limit of {B} words. Rewrite it in at most {T} "
             "words. Keep concrete facts (names, events, places, dates, plans, preferences, and changes) from "
             "every session, including the most recent ones; drop generic themes and repetition. Output only "
             "the memory.\n\nMemory:\n{memory}")
-MAX_COMPRESS = 3
+MAX_COMPRESS = 2
+TARGET_FRAC = 0.7
 
 
 def budgets():
@@ -122,7 +125,7 @@ def summarize():
                 raw, n_out, reason = chat(system, user, 2 * B[cid])
                 memory, tries, reasons = raw, 0, []
                 while len(memory.split()) > B[cid] and tries < MAX_COMPRESS:
-                    memory, _, r2 = chat(system, COMPRESS.format(n=len(memory.split()), B=B[cid], memory=memory),
+                    memory, _, r2 = chat(system, COMPRESS.format(n=len(memory.split()), B=B[cid], T=round(TARGET_FRAC * B[cid]), memory=memory),
                                          2 * B[cid])
                     tries += 1
                     reasons.append(r2)
@@ -204,7 +207,8 @@ def score():
     out = {"config": {
         "model": MODEL, "decoding": "think=false, temperature 0, seed %d, num_ctx 8192, num_predict 2*B_c" % SEED,
         "system_prompt": SYSTEM, "user_prompt": USER, "compress_prompt": COMPRESS,
-        "max_compress": MAX_COMPRESS, "amendment": "A1 (carried memory capped at B_c), PREDICTIONS_2026-12.md", "k_raw_turns": K, "budget_words_per_conversation": B,
+        "max_compress": MAX_COMPRESS, "target_frac": TARGET_FRAC,
+        "amendment": "A1 (carried memory capped at B_c) and A2 (compression target 0.7*B_c, 2 tries), PREDICTIONS_2026-12.md", "k_raw_turns": K, "budget_words_per_conversation": B,
         "metric": "locomo_provenance_validation.contains_answer on the memory text",
         "control": "same memory type from conversation (c+1) mod 10",
         "n_questions": sum(len(v) for v in qa.values()), "n_boot": N_BOOT,
