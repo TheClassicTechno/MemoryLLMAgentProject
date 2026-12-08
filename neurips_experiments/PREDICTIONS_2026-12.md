@@ -196,3 +196,33 @@ score was ever computed**, and C1–C5 are untested. The paper keeps its stateme
 summarization at a matched budget is not evaluated. The script and the amendments are kept as a
 record. A future attempt should fix length control before pre-registering, for example by
 summarizing each session separately into a short note, or by using a model that follows word limits.
+
+---
+
+# Study D: LoCoMo's released session summaries at the matched budget (replaces Study C for now)
+
+Pre-registered 2026-12-08, before any answer-containment score was computed for any memory type
+(Study C was stopped before scoring). Script: `neurips_experiments/locomo_released_summary_study.py`.
+What has been looked at so far: summary word counts only. At B_c, the most recent 6–13 of 19–32
+session summaries fit per conversation (1,068 / 1,050 / 1,151 / 1,149 / 960 / 1,179 / 901 / 1,052 /
+1,215 / 1,299 words for conversations 0–9). The 50 raw turns span roughly the last 2–3 sessions.
+
+**Memories** (as in Study C, without S): **R** the last 50 raw turns (budget B_c = its whitespace-token
+count); **O** the most recent released observations fitting B_c; **L** the most recent released
+session summaries fitting B_c; **R∞** all raw turns. All are built with Study C's code, unchanged.
+**Metric, population, control, bootstrap:** identical to Study C (contains_answer; the 1,122
+questions; control = conversation (c+1) mod 10; 2,000 resamples over the 10 conversations, paired).
+L is a summarizing memory we did not build. Its summaries were written per session by the
+dataset's authors and are not budget-aware. Results speak to "a summary memory at a matched
+budget", not to a summarizer under our control.
+
+## Predictions
+- **D1** L covers more questions than R: paired L − R > 0, 95% CI excluding 0.
+- **D2** L covers at least 20 pp fewer questions than R∞ (paired R∞ − L ≥ 20 pp).
+- **D3** The control's containment is at most 15% for every memory type.
+- **D4** No directional prediction for L vs O (exploratory, two-sided).
+- **D5** D1 still holds when category 2 (temporal) is excluded.
+Kill / weakening: if D1 fails, the paper says that at a matched budget, released summaries did not
+cover more answers than raw recent turns under this metric.
+Known bias, stated in advance: containment under-credits paraphrase, which works against L and O
+relative to R and R∞.
