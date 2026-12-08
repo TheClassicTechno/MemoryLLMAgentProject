@@ -226,3 +226,19 @@ Kill / weakening: if D1 fails, the paper says that at a matched budget, released
 cover more answers than raw recent turns under this metric.
 Known bias, stated in advance: containment under-credits paraphrase, which works against L and O
 relative to R and R∞.
+
+## Study D outcomes (appended 2026-12-08 AFTER the single scoring run; predictions above unchanged)
+Source: `results/extensions/locomo_released_summary_results.json`. Brackets are 95% bootstrap CIs
+over conversations. Containment: R 9.8 [7.7, 12.0]; O 20.5 [17.0, 24.3]; L 19.0 [15.6, 22.7];
+R∞ 67.0 [61.9, 71.6].
+- **D1 holds:** L − R = +9.2 pp [+6.2, +12.6]; L > R in 10/10 conversations.
+- **D2 holds:** R∞ − L = +48.0 pp [+42.1, +53.3].
+- **D3 holds on point estimates, not on CIs:** the controls are R 2.0, O 2.0, L 4.2, R∞ 13.4 [11.8, 15.4].
+  R∞'s upper bound passes 15%. The whole other conversation matches 13.4% of answers, so
+  containment over-credits long unbounded text, and R∞'s 67.0 is an overestimate.
+- **D4 (exploratory):** L − O = −1.5 pp [−4.5, +2.4], not distinguishable.
+- **D5 holds:** excluding category 2 (842 questions), L − R = +5.9 pp [+2.9, +8.7].
+
+**Not pre-registered (post hoc, label as such if used):** on category 2 (temporal, n = 280), L covers
+20.4%, against R 1.4%, O 2.9% and R∞ 10.7%. The released summaries state absolute dates that the
+raw turns express relatively. Excluding category 2, O (26.4%) is above L (18.5%).
