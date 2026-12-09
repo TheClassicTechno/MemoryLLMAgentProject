@@ -1,7 +1,6 @@
 # What Should an Agent Remember? Disentangling Retention from Retrieval in Bounded-Memory Evaluation
 
-Juli Huang (Stanford University). An earlier short version was submitted to the *Personalized,
-Aligned, Long-Term Memory for AI Systems* (PALM) workshop at NeurIPS 2026; the extended paper is in
+Juli Huang (Stanford University). The paper's LaTeX source is in
 [`NAACL/submission/`](NAACL/submission/).
 
 **TL;DR.** Bounded-memory benchmarks mix up a query-independent *retention* decision with a
@@ -150,8 +149,8 @@ make check-tables   # check the hand-laid NAACL tables against the result JSONs
 
 - `make tables` rewrites `NAACL/submission/tables/tab_llm.tex` (reproduced byte for byte) and
   writes the one-column tables `NEURIPS/tab_*.tex` (git-ignored).
-- The **other seven NAACL tables** (`tab_matrix`, `tab_uninformative`, `tab_budget`,
-  `tab_delay`, `tab_density`, `tab_marking`, `tab_squad`) are **laid out by hand** for the
+- The **other nine NAACL tables** (`tab_matrix`, `tab_uninformative`, `tab_budget`,
+  `tab_delay`, `tab_density`, `tab_marking`, `tab_squad`, `tab_lme`, `tab_locomo`) are **laid out by hand** for the
   two-column ACL format; no script generates them. `make check-tables` parses every number in
   them (and in their captions) and checks it against the result JSONs at the printed
   precision. It only reports; it never edits a table. If you change a result JSON, rerun it.
