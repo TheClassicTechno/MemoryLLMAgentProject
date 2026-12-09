@@ -88,3 +88,62 @@ Predictions, before scoring:
 | Disagreement strata ≥ 50% agree with the judge | Held: 95% and 70% |
 | Coverage within ±8 pp of 74.3% | **Failed** |
 | Kill (weighted agreement < 70%) | Not met (76.9%), but the CI includes values below 70% |
+
+## Round 4 (2026-12-08 rewrite)
+Predictions: `neurips_experiments/PREDICTIONS_2026-12.md` (Studies A, B), committed in 1dbcacc before any run.
+Sources: `results/extensions/longmemeval_stream_results.json` (`neurips_experiments/longmemeval_stream_study.py`),
+`results/extensions/future_oracle_results.json` (`neurips_experiments/future_oracle_study.py`).
+
+| ID | Claim in paper | Value | Source / field |
+|---|---|---|---|
+| M1 | LongMemEval: 470 non-abstention questions; ceiling holds in 100 cells | 0 violations | `longmemeval_stream_results.json` → `ceiling_check` |
+| M2 | K=50 mixed +33.2 [+28.9,+37.4] = access +29.1 [+24.9,+33.2] + query +4.0 [+2.3,+6.0] (abstract: "29.1 of 33.2") | | `contrasts.50.all.{mixed_keepall_dense_vs_recency_recency, paper_order.*}` |
+| M3 | Table tab:lme rows (retention / dense / access / query): 3.6/2.3/+31.1/+2.1; 6.4/4.3/+29.1/+4.0; 14.9/8.5/+24.9/+8.3; 30.0/16.4/+17.0/+16.2; ∞ 100.0/33.4 | | `grid.K.recency.{oracle.retention,dense.recall}`, `contrasts.K.all.paper_order` (script-checked 2026-12-08) |
+| M4 | Mixed contrast +33.2 at every K; reverse-order access 0 at every K | | `contrasts.K.all.mixed_…`, `reverse_order.access` |
+| M5 | Shapley at K=50: access +14.6, query +18.6 | | `contrasts.50.all.shapley` |
+| M6 | Full-history dense 33.4 [29.1,37.7]; dense − Jaccard +3.6 [−1.9,+8.9]; full-history oracle 98.7 (6 questions have >5 evidence turns) | | `grid.*.keep_all.*`, `contrasts.*.all.dense_vs_jaccard_keep_all` |
+| M7 | Single-evidence subset (174): access +58.0, query +9.8, full-history dense 68.4 | | `contrasts.50.single_evidence.paper_order`, `grid.50.keep_all.dense.recall_single` |
+| M8 | Frequency 47.7 vs recency 30.0 at K=200 (**post hoc**, labelled in paper) | | `grid.200.{frequency,recency}.oracle.retention` |
+| F1 | LoCoMo future-oracle retention 40.2 / 62.6 [58.6,67.7] / 96.9 / 100.0 at K=25/50/100/200 | | `future_oracle_results.json` → `locomo.K.future_oracle` |
+| F2 | Headroom at K=50 +53.4 [+49.8,+57.8] over best online rule (random, 9.2) | | `locomo.50.headroom_vs_best_online` |
+| F3 | 59–116 distinct evidence turns per LoCoMo conversation | | `locomo.distinct_evidence_turns_per_conversation` |
+| F4 | Online rules reproduce committed LoCoMo retention exactly | assert | `future_oracle_study.py` regression assertion |
+
+### Related-work numbers (quoted from the cited papers; notes in a local file, not committed)
+| ID | Claim | Source |
+|---|---|---|
+| W1 | Mem0 table ranks systems using 127 to 26,031 tokens per query in one LoCoMo table | Chhikara et al. 2025 (arXiv 2504.19413), Table 2 |
+| W2 | A-MEM GPT-4o-mini rows range 432 to 16,977 tokens; the LoCoMo baseline uses the complete preceding conversation | Xu et al. 2025 (arXiv 2502.12110 v11), main results table |
+| W3 | Zep 1.6k-token memory beats a 115k-token full-context baseline on LongMemEval-S (63.8 vs 55.4 with gpt-4o-mini) | Rasmussen et al. 2025 (arXiv 2501.13956) |
+| W4 | LongMemEval reports a 30–60% decline from oracle evidence sessions to full history | Wu et al. 2024 (arXiv 2410.10813) |
+| W5 | MemoryAgentBench already runs compute-matched comparisons (App. J) | Hu et al. 2025 (arXiv 2507.05257 v4) |
+
+### Study D: released session summaries (Sec. 5.2 sentence, Appendix "Released session summaries")
+Predictions D1–D5 in `neurips_experiments/PREDICTIONS_2026-12.md`, committed in cb5fbef before scoring.
+Source: `results/extensions/locomo_released_summary_results.json` (`neurips_experiments/locomo_released_summary_study.py`).
+
+| ID | Claim in paper | Value | Field |
+|---|---|---|---|
+| D1 | Containment: raw 9.8 [7.7,12.0], observations 20.5 [17.0,24.3], summaries 19.0 [15.6,22.7], all raw turns 67.0 [61.9,71.6] | | `coverage.{R,O,L,R_inf}` |
+| D2 | Summaries − raw +9.2 [+6.2,+12.6]; L > R in 10/10 conversations | | `contrasts.L_minus_R`, `n_conversations_L_gt_R` |
+| D3 | Without temporal questions +5.9 [+2.9,+8.7] | | `excluding_category_2.L_minus_R` |
+| D4 | All raw turns − summaries 48.0 [42.1,53.3]; summaries − observations −1.5 [−4.5,+2.4] | | `contrasts.R_inf_minus_L`, `contrasts.L_minus_O` |
+| D5 | Control 2.0–4.2% for bounded memories, 13.4% for all raw turns | R 2.0, O 2.0, L 4.2, R∞ 13.4 | `control.*` |
+| D6 | 6–13 of 19–32 sessions' summaries fit the budget | | `config.items_kept` |
+| D7 | Temporal questions: summaries 20.4 but 8.9 on another conversation, so containment is unreliable on dates (**post hoc**; the earlier "because they state absolute dates" reading was withdrawn) | 20.4 / 8.9 | `by_category.2`; `locomo_notes_posthoc_control_by_category.json` → `by_category.2.L` |
+| D8 | First Qwen summarizer stopped before scoring (over budget) | | PREDICTIONS_2026-12.md, Study C outcome |
+| D9 | Body: non-temporal summaries 18.5, raw 12.6 | | `locomo_released_summary_results.json` → `excluding_category_2.{L,R}` |
+
+### Study E: our notes summarizer (Sec. 5.2 sentence, Appendix "Summarizing memories", Limitations)
+Pre-registered in 2c1d820 after a LongMemEval-only length pilot (`results/extensions/notes_pilot_longmemeval.json`).
+Source: `results/extensions/locomo_notes_results.json` (`neurips_experiments/locomo_notes_study.py`);
+post hoc: `results/extensions/locomo_notes_posthoc_control_by_category.json` (`locomo_notes_posthoc.py`).
+
+| ID | Claim in paper | Value | Field |
+|---|---|---|---|
+| E1 | Notes ≤120 words; merge limit half of inputs | design | `config.NOTE_CAP`, `locomo_notes_study.update` |
+| E2 | 41 of 144 merges cut (Limitations: 28%) | 41/144 = 0.285 | `config.length_control.{merges_cut,n_merges}` |
+| E3 | Notes contain 34.6 [31.7,37.8]; +24.8 [+21.6,+27.8] over raw, 10/10 conversations; 32.4 [25.1,38.4] below all raw | | `coverage.N`, `contrasts.N_minus_R`, `n_conversations_N_gt_R`, `contrasts.R_inf_minus_N` |
+| E4 | Control 8.7, highest of bounded memories | 8.7 vs 2.0/2.0/4.2 | `control.*` |
+| E5 | Temporal: notes 49.6 own, 23.2 control (**post hoc**) | | posthoc `by_category.2.N` |
+| E6 | Non-temporal: notes 29.6 vs raw 12.6, +17.0 [+13.9,+19.8], control 3.9; summaries 18.5, observations 26.4 | | `excluding_category_2.*`, `excluding_category_2.N_minus_R`; posthoc `excluding_category_2.N.control` |

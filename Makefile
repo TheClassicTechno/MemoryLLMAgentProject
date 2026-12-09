@@ -3,7 +3,7 @@
 #
 #   make test          run tests/test_invariants.py
 #   make tables        regenerate the generated tables from the result JSONs
-#   make check-tables  check the seven hand-laid NAACL tables against the result JSONs
+#   make check-tables  check the nine hand-laid NAACL tables against the result JSONs
 #
 # Result JSONs are NOT regenerated here: rerunning the studies is slow and, for LoCoMo and
 # the Gemini judge, needs data and API keys. See README.md ("Running each study").
@@ -31,7 +31,7 @@ tables:
 	$(PYTHON) neurips_experiments/make_naacl_llm_table.py
 	$(PYTHON) neurips_experiments/make_tables.py
 
-# Parses every number in the seven hand-laid NAACL tables (and the numbers quoted in their
+# Parses every number in the nine hand-laid NAACL tables (and the numbers quoted in their
 # captions) and checks each against the result JSONs at the printed precision. Read-only:
 # it reports mismatches and exits non-zero, it never edits a table.
 check-tables:
