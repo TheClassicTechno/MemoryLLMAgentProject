@@ -115,6 +115,14 @@ def score_pairs(pairs: list[tuple[str, str]]) -> np.ndarray:
     return scores
 
 
+def hub_revision(name: str) -> str:
+    """The Hub commit of `name` that loading it from the local cache resolves to (the
+    dense-model scripts load all-mpnet-base-v2 without pinning a revision)."""
+    from huggingface_hub import snapshot_download
+
+    return Path(snapshot_download(name, local_files_only=True)).name
+
+
 def settings() -> dict:
     """What a reader needs to reproduce a set of scores."""
     import sentence_transformers

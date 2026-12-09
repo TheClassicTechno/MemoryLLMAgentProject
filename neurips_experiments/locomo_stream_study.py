@@ -41,6 +41,14 @@ DESIGN
       conversations (paired for contrasts), 2000 resamples, seed fixed.
 OUTPUT
     results/naacl/locomo_stream_results.json (refuses to overwrite)
+
+TASK 3 (2026-12-09, design/prespec_task3_selection.md)
+    Adds the selection rules bm25 and dense_rerank as two more columns of the
+    raw-turn grid, their paired contrasts, the gap to oracle for every selector,
+    and the dense top-20 pool-recall diagnostic. Written to
+    results/naacl/locomo_stream_results_task3.json (opened with mode "x"); the
+    committed file above is not touched. The compressed-memory section is not
+    extended and is recomputed unchanged.
 """
 from __future__ import annotations
 
@@ -58,14 +66,15 @@ from study import retain, select  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "locomo" / "locomo10.json"
-OUT = ROOT / "results" / "naacl" / "locomo_stream_results.json"
+OUT = ROOT / "results" / "naacl" / "locomo_stream_results_task3.json"
 MODEL_NAME = "sentence-transformers/all-mpnet-base-v2"
 SEED = 20261012
 K_GRID = [25, 50, 100, 200]
 K_HEADLINE = 50
 K_RETRIEVAL = 5
 RETENTIONS = ["keep_all", "recency", "random", "frequency"]
-SELECTIONS = ["random", "recency", "jaccard", "dense", "oracle"]
+SELECTIONS = ["random", "recency", "jaccard", "dense", "oracle"] + study.TASK3_SELECTION_RULES
+RERANK_CHUNK = 2048  # pairs per cross-encoder call, only to print progress
 N_BOOT = 2000
 
 
@@ -187,6 +196,29 @@ def paired_diff(a, b, seed=2):
     return {"diff": d(keys), "ci95": [float(np.percentile(stats, 2.5)), float(np.percentile(stats, 97.5))]}
 
 
+def rerank_pass(convs, retention, k_mem, rng_seed, needed):
+    """Rebuild the buffers of run_cell(convs, retention, <rule>, k_mem, rng_seed) and, per
+    question, the dense_rerank pool (the dense top RERANK_CANDIDATES). Adds every
+    (question, turn) pair of each pool to `needed` and returns per-conversation rows of
+    (evidence retained, evidence in pool) for the pool-recall diagnostic.
+
+    The buffers are identical to run_cell's for any selection rule that does not draw
+    from the random stream (dense, bm25, dense_rerank): both call retain() with a fresh
+    generator per conversation loop in the same order, and nothing else consumes it.
+    """
+    rng = random.Random(rng_seed)
+    per_conv = {}
+    for c in convs:
+        buf = retain(retention, c["turns"], k_mem, rng)
+        rows = []
+        for q in c["qs"]:
+            pool = study.rerank_pool(buf, q["question"])
+            needed.update((q["question"], it.content) for it in pool)
+            rows.append((cites_any(buf, q["evidence"]), cites_any(pool, q["evidence"])))
+        per_conv[c["cid"]] = rows
+    return per_conv
+
+
 def main():
     if OUT.exists():
         raise SystemExit(f"refusing to overwrite {OUT}")
@@ -202,7 +234,22 @@ def main():
     model = SentenceTransformer(MODEL_NAME)
     vecs = model.encode(texts, normalize_embeddings=True, batch_size=64, show_progress_bar=False)
     study._EMB = {t: np.asarray(v, dtype=np.float32) for t, v in zip(texts, vecs)}
-    print(f"encoded {len(texts)} texts")
+    print(f"encoded {len(texts)} texts", flush=True)
+
+    # dense_rerank: collect the pairs every pool needs, score each once, in sorted order.
+    import rerank_cache
+
+    needed, pool_rows = set(), {}
+    for K in K_GRID:
+        for ret in RETENTIONS:
+            pool_rows[(K, ret)] = rerank_pass(convs, ret, K, SEED, needed)
+    pairs = sorted(needed)
+    print(f"scoring {len(pairs)} (question, turn) pairs with {study.RERANK_MODEL}", flush=True)
+    scores = []
+    for i in range(0, len(pairs), RERANK_CHUNK):
+        scores.extend(float(x) for x in rerank_cache.score_pairs(pairs[i:i + RERANK_CHUNK]))
+        print(f"  {min(i + RERANK_CHUNK, len(pairs))}/{len(pairs)}", flush=True)
+    study._RERANK = dict(zip(pairs, scores))
 
     out = {"config": {
         "dataset": "LoCoMo (locomo10.json, snap-research/locomo, CC BY-NC 4.0)",
@@ -214,6 +261,10 @@ def main():
         "dense_model": MODEL_NAME, "seed": SEED, "n_boot": N_BOOT,
         "independent_unit": "conversation (10); bootstrap over conversations",
         "metric": "evidence-turn recall within the selected top-k; retention = evidence turn in buffer",
+        "selections": SELECTIONS,
+        "dense_model_revision_loaded": rerank_cache.hub_revision(MODEL_NAME),
+        "task3": dict(study.task3_settings(), cross_encoder_settings=rerank_cache.settings(),
+                      n_rerank_pairs_scored=len(pairs)),
     }, "grid": {}, "contrasts": {}, "compressed": {}}
 
     cells = {}
@@ -246,6 +297,31 @@ def main():
             "dense_vs_jaccard_keep_all": paired_diff(g("keep_all", "dense"), g("keep_all", "jaccard")),
             "dense_vs_oracle_recency": paired_diff(g("recency", "dense"), g("recency", "oracle")),
         }
+        for name, a, b in study.TASK3_CONTRASTS:
+            out["contrasts"][str(K)][name] = paired_diff(g(*a), g(*b))
+
+    # Task 3: gap to oracle (oracle minus each selector) and the dense_rerank pool recall.
+    out["gap_to_oracle"], out["rerank_pool_recall"] = {}, {}
+    for K in K_GRID:
+        out["gap_to_oracle"][str(K)], out["rerank_pool_recall"][str(K)] = {}, {}
+        for ret in RETENTIONS:
+            out["gap_to_oracle"][str(K)][ret] = {
+                sel: paired_diff(cells[(K, ret, "oracle")], cells[(K, ret, sel)])
+                for sel in SELECTIONS if sel != "oracle"
+            }
+            pr = pool_rows[(K, ret)]
+            rr = cells[(K, ret, "dense_rerank")]
+            # Same buffers as the grid: retention must match, and nothing outside the
+            # pool can be recalled.
+            assert all(a[0] == b[0] for cid in pr for a, b in zip(pr[cid], rr[cid])), (K, ret)
+            assert all(b[1] <= a[1] for cid in pr for a, b in zip(pr[cid], rr[cid])), (K, ret)
+            out["rerank_pool_recall"][str(K)][ret] = {
+                "pool_recall": pooled(pr, 1), "pool_recall_ci95": boot_ci(pr, 1),
+                "retention": pooled(pr, 0),
+                "dense_rerank_recall": pooled(rr, 1),
+                "lost_before_reranking": pooled(pr, 0) - pooled(pr, 1),
+                "lost_in_reranking": pooled(pr, 1) - pooled(rr, 1),
+            }
 
     # Compressed (observation) memory at matched token budget vs raw recency buffer
     for K in K_GRID:
@@ -265,7 +341,8 @@ def main():
     out["compressed"]["keep_all_dense"] = {"recall": pooled(pc_all_dense, 1), "ci95": boot_ci(pc_all_dense, 1)}
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2))
+    with open(OUT, "x") as fh:
+        fh.write(json.dumps(out, indent=2))
     print(f"wrote {OUT}")
     for K in K_GRID:
         c = out["contrasts"][str(K)]

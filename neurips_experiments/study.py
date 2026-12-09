@@ -431,6 +431,39 @@ SELECTION_RULES = ["random", "recency", "jaccard", "dense", "oracle"]
 if not (RESULTS_DIR / "embeddings.npz").exists():  # dense rule is optional
     SELECTION_RULES = [r for r in SELECTION_RULES if r != "dense"]
 
+# The two Task 3 rules (design/prespec_task3_selection.md). Kept out of SELECTION_RULES,
+# which other scripts and the invariant tests read as the committed 5-rule grid; the Task 3
+# grids append these as extra columns. Every cell seeds its own generator, so the extra
+# columns do not move any existing cell.
+TASK3_SELECTION_RULES = ["bm25", "dense_rerank"]
+
+# Task 3 contrasts, as (name, (retention, selection), (retention, selection)): a - b.
+TASK3_CONTRASTS = [
+    ("bm25_vs_jaccard_given_keep_all", ("keep_all", "bm25"), ("keep_all", "jaccard")),
+    ("bm25_vs_jaccard_given_recency_buffer", ("recency", "bm25"), ("recency", "jaccard")),
+    ("dense_rerank_vs_dense_given_keep_all", ("keep_all", "dense_rerank"), ("keep_all", "dense")),
+    ("dense_rerank_vs_dense_given_recency_buffer", ("recency", "dense_rerank"), ("recency", "dense")),
+]
+
+
+def task3_settings() -> dict:
+    """The Task 3 rule settings and library versions, recorded in each output file."""
+    import importlib.metadata as md
+
+    return {
+        "prespec": "design/prespec_task3_selection.md",
+        "predictions": "neurips_experiments/PREDICTIONS_2026-12.md (Task 3 section)",
+        "new_selection_rules": TASK3_SELECTION_RULES,
+        "bm25": dict(BM25_PARAMS, library="rank_bm25.BM25Okapi",
+                     rank_bm25=md.version("rank-bm25"),
+                     corpus="retained candidates only", tie_break="most recent item"),
+        "dense_rerank": {"cross_encoder": RERANK_MODEL, "revision": RERANK_REVISION,
+                         "rerank_candidates": RERANK_CANDIDATES,
+                         "first_stage": "dense (all-mpnet-base-v2 cosine)",
+                         "tie_break": "most recent item"},
+        "numpy": md.version("numpy"),
+    }
+
 
 @dataclass
 class Record:
@@ -585,8 +618,18 @@ CONFIG = {
 }
 
 
+# Output of the Task 3 rerun. The committed study_results.json / per_question_records.jsonl
+# came from the 5-rule grid and are never overwritten: files are opened with mode "x".
+OUT_SUMMARY = RESULTS_DIR / "study_results_task3.json"
+OUT_RECORDS = RESULTS_DIR / "per_question_records_task3.jsonl"
+
+
 def main() -> None:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    for path in (OUT_SUMMARY, OUT_RECORDS):
+        if path.exists():
+            raise SystemExit(f"refusing to overwrite {path}")
+    selections = SELECTION_RULES + TASK3_SELECTION_RULES
     episodes = generate_episode_set(
         N_EPISODES, SEED, distractor_density=DISTRACTOR_DENSITY
     )
@@ -600,7 +643,7 @@ def main() -> None:
         matrix[key] = {}
         for ret in RETENTION_RULES:
             matrix[key][ret] = {}
-            for sel in SELECTION_RULES:
+            for sel in selections:
                 recs = run_cell(
                     episodes, ret, sel, informative, K_MEMORY, K_RETRIEVAL,
                     DISTRACTOR_DENSITY, SEED,
@@ -660,9 +703,23 @@ def main() -> None:
             "dense_informative_vs_uninformative_keep_all": paired_bootstrap_diff(
                 cell("keep_all", "dense", True), cell("keep_all", "dense", False)),
         })
+    for name, a, b in TASK3_CONTRASTS:
+        contrasts[name] = paired_bootstrap_diff(cell(*a), cell(*b))
     out["contrasts"] = {
         k: {"diff": d, "ci95": [lo, hi]} for k, (d, lo, hi) in contrasts.items()
     }
+
+    # --- Task 3: gap to oracle, oracle minus each selector, informative queries, K=5.
+    gaps: dict = {}
+    for ret in RETENTION_RULES:
+        gaps[ret] = {}
+        for sel in selections:
+            if sel == "oracle":
+                continue
+            d, lo, hi = paired_bootstrap_diff(cell(ret, "oracle"), cell(ret, sel))
+            gaps[ret][sel] = {"gap": d, "ci95": [lo, hi]}
+    out["gap_to_oracle"] = gaps
+    out["task3"] = task3_settings()
 
     # --- Ceiling check: recall can never exceed the retention rate. Verified
     # --- empirically across every cell rather than merely asserted in prose.
@@ -686,7 +743,7 @@ def main() -> None:
         budget[k_mem] = {}
         for ret in RETENTION_RULES:
             budget[k_mem][ret] = {}
-            for sel in SELECTION_RULES:
+            for sel in selections:
                 recs = run_cell(
                     episodes, ret, sel, True, k_mem, K_RETRIEVAL,
                     DISTRACTOR_DENSITY, SEED,
@@ -706,7 +763,7 @@ def main() -> None:
         density[dens] = {}
         for ret in RETENTION_RULES:
             density[dens][ret] = {}
-            for sel in SELECTION_RULES:
+            for sel in selections:
                 recs = run_cell(
                     eps, ret, sel, True, K_MEMORY, K_RETRIEVAL, dens, SEED
                 )
@@ -722,7 +779,7 @@ def main() -> None:
     delay: dict = {}
     for ret in RETENTION_RULES:
         delay[ret] = {}
-        for sel in SELECTION_RULES:
+        for sel in selections:
             recs = [
                 r for r in all_records
                 if r.retention == ret and r.selection == sel
@@ -781,15 +838,15 @@ def main() -> None:
         )
         out["marking_artifact_contrast"][ret] = {"diff": d, "ci95": [lo, hi]}
 
-    with open(RESULTS_DIR / "study_results.json", "w") as f:
+    with open(OUT_SUMMARY, "x") as f:
         json.dump(out, f, indent=2)
 
-    with open(RESULTS_DIR / "per_question_records.jsonl", "w") as f:
+    with open(OUT_RECORDS, "x") as f:
         for r in all_records:
             f.write(json.dumps(asdict(r)) + "\n")
 
-    print(f"wrote {RESULTS_DIR/'study_results.json'}")
-    print(f"wrote {RESULTS_DIR/'per_question_records.jsonl'} ({len(all_records)} records)")
+    print(f"wrote {OUT_SUMMARY}")
+    print(f"wrote {OUT_RECORDS} ({len(all_records)} records)")
 
 
 if __name__ == "__main__":
