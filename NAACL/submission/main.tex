@@ -32,19 +32,27 @@
 \begin{document}
 \maketitle
 
+% Source (all numbers also in the body; checked 2026-12-09):
+%  +33.2, +4.0 [+2.3,+6.0]: results/extensions/longmemeval_stream_results.json
+%    contrasts.50.all.mixed_keepall_dense_vs_recency_recency.diff = 0.3319;
+%    contrasts.50.all.paper_order.query_awareness = 0.0404 [0.0234, 0.0596]
+%  +68.7, +15.5: results/neurips/study_results.json
+%    contrasts.jaccard_vs_recency_given_keep_all.diff = 0.6867 (mixed; recency recall is 31.3 under either buffer);
+%    contrasts.jaccard_vs_recency_given_recency_buffer.diff = 0.1550
+%  +53.4: results/extensions/future_oracle_results.json locomo.50.headroom_vs_best_online.diff = 0.5339 (best online: random)
 \begin{abstract}
-An agent with bounded memory makes two decisions at different times: what to \emph{retain} as
+An agent with bounded memory makes two decisions: what to \emph{retain} as
 observations arrive, before any query is known, and what to \emph{retrieve} once a query appears.
-End-to-end scores conflate them and can compare systems with unequal access to history. We cross
-five retention rules with five selection rules on identical seeded streams and split an apparent
-memory advantage into an access term and a query-awareness term. On a controlled streaming-recall
-benchmark, query-aware selection improves required-fact recall by $+15.5$ percentage points (pp) at
-a matched budget, against $+68.7$ pp in a comparison that also grants full-history access, and under
-bounded retention no selector, lexical, dense, or oracle, exceeds the retention rate. The pattern
-replicates on SQuAD and on two long-conversation benchmarks, LoCoMo and LongMemEval; on LongMemEval,
-access accounts for $+29.1$ of a $+33.2$ pp gap at a 50-turn budget. These are measurements of
-whether evidence is available to a reader, not of answer accuracy. Bounded-memory evaluations should
-hold access fixed and report the retention rate alongside recall or accuracy.
+End-to-end scores mix the two, and comparisons can let one system read history that another had
+to discard. We cross retention with selection rules on identical streams, observe exactly whether
+each evidence item survived, and split a memory advantage into access and query awareness. On
+LongMemEval, a query-aware retriever reading the full history beats a recency baseline with a
+50-turn store by $+33.2$ percentage points (pp) of evidence recall; with both reading that store, its
+gain is $+4.0$ pp $[+2.3, +6.0]$. A controlled benchmark ($+68.7$ versus $+15.5$ pp), SQuAD, and
+LoCoMo show the same pattern. On LoCoMo, a privileged rule that knows the future questions retains
+evidence for $53.4$ pp more questions than the best query-blind rule, so the headroom lies in
+retention, not retrieval. These results measure evidence availability, not answer accuracy.
+Bounded-memory evaluations should hold access fixed and report retention beside recall.
 \end{abstract}
 
 % ------------------------------------------------------------------------------------------------
