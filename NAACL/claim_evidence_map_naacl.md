@@ -46,6 +46,8 @@ Source: `results/naacl/locomo_stream_results.json`, produced by `neurips_experim
 | L8 | Observations cite 81.7% [79.3,84.4] of evidence turns ("loses 18%") | 0.817 | `compressed.keep_all_evidence_coverage` |
 | L9 | Matched-token observation retention 26.1 vs raw 9.0 at K=50; dense +15.3 [+12.3,+18.4] | | `compressed.50.oracle.retention`, `compressed.50.obs_minus_raw_dense` |
 | L10 | Table 4 observation rows; unbounded obs dense 61.1 | | `compressed.K.{oracle.retention,dense.recall}`, `compressed.keep_all_dense` |
+| L11 | Reverse order and Shapley (synthetic, Section 4): query awareness takes all +68.7 in the reverse order; Shapley +26.6 access, +42.1 query; recency recall 31.3 with or without full history | 68.7 / 0.0; 26.6 / 42.1; 31.3 | `results/naacl/decomposition_orders.json` → `synthetic_informative.{order2_query,order2_access,shapley_access,shapley_query,cells}` (rows added 2026-12-08; values checked against the JSON) |
+| L12 | LoCoMo K=50: reverse-order access 0; Shapley +22.0 access, +29.0 query | 0.0; 22.0 / 29.0 | `results/naacl/decomposition_orders.json` → `locomo_K50.{order2_access,shapley_access,shapley_query}` |
 
 
 ## LoCoMo provenance validation (round 2, Section 5.1)
