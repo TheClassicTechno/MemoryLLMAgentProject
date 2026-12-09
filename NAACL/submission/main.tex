@@ -134,8 +134,8 @@ decisions (what to write, how to compress, what to evict, what to retrieve), and
 end to end. Headline comparisons on LoCoMo rank systems that answer from very different amounts of
 history: per-query context ranges from 127 to 26{,}031 tokens in one table
 \citep{chhikara2025mem0} and from 432 to 16{,}977 in another (its GPT-4o-mini rows; \citealp{xu2025amem}).
-Both papers report these counts, but their headline rankings do not hold the budget fixed. We do not propose another system. Our
-formalism treats each of these mechanisms as a retention rule followed by a selection rule
+Both papers report these counts, but their headline rankings do not hold the budget fixed. Rather
+than propose another system, we treat each mechanism as a retention rule followed by a selection rule
 (Section~\ref{sec:discussion}).
 
 \paragraph{Evaluating long-term memory.} LoCoMo \citep{maharana-etal-2024-evaluating} evaluates
@@ -148,15 +148,25 @@ show a 30--60\% performance decline when given the full history instead of only 
 sessions. Full access can therefore lower
 accuracy: Zep's 1.6k-token memory outperforms a 115k-token full-context baseline on LongMemEval
 \citep{rasmussen2025zep}. MemoryAgentBench also compares architectures at matched compute budgets
-and finds that their ranking changes with the budget \citep{hu2025memoryagentbench}. Matching the
-total budget equalizes how much context each system uses, but it cannot show whether a remaining gap
-arose at retention or at selection. We share the stage-wise view and target a regime these benchmarks do not isolate: a hard
-capacity budget with \emph{query-blind} retention. Synthetic diagnostics with controlled generators, such as bAbI
+and finds that their ranking changes with the budget \citep{hu2025memoryagentbench}; matching the
+total budget, however, cannot show whether a remaining gap arose at retention or at selection. Synthetic diagnostics with controlled generators, such as bAbI
 \citep{weston2016babi} and RULER \citep{hsieh2024ruler}, motivate our design choice to make
 selection exactly solvable so that retention effects are measurable without noise from the retriever.
 Retrieval-augmented generation \citep{lewis2020retrieval}, with lexical
 \citep{robertson2009probabilistic} or dense \citep{karpukhin-etal-2020-dense} retrievers, assumes a
 fixed corpus from which nothing is discarded. Bounded memory removes that assumption.
+
+% Source: full texts in ACL/citation_check/dl/ (2605.24579 Sec. 3, Tables 3 and 6; 2611.29155 Sec. 3;
+% 2607.17545 abstract and Sec. 1). Checked 2026-12-09; see ACL/citation_audit.txt, section C.
+\paragraph{Locating memory failures by stage.} WhenLoss \citep{yu2026whenloss} gives one reader oracle evidence, a system's complete
+stored memory, or its retrieved memory; on LongMemEval most systems lose more when writing memory
+than when retrieving from it, and the balance shifts with the budget. On LoCoMo, complete memory
+banks already fall below full context on single-hop questions, so retrieval alone cannot close the
+gap \citep{huang2026contextfact}. Under tight budgets, consolidating records beats packing raw ones,
+and under loose budgets the reverse holds \citep{kang2026retain}. These studies measure losses mainly
+through a reader's accuracy, each system with its own retriever. We cross query-blind retention
+rules with selection rules on identical streams, observe whether each evidence item survived, and
+separate the access difference that a comparison with unequal history hides.
 
 \paragraph{Benchmark artifacts.} Hypothesis-only models solve much of NLI
 \citep{gururangan-etal-2018-annotation}, and models can be right for the wrong reasons via lexical
