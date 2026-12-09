@@ -93,3 +93,218 @@ Brackets are 95% bootstrap CIs.
   LoCoMo, where frequency was the worst rule at every K.
 - Dense vs. Jaccard with full history: +3.6 pp [-1.9, +8.9], not distinguishable.
 - Single-evidence subset (174 questions) at K=50: access +58.0 pp, query awareness +9.8 pp.
+
+---
+
+# Study C: query-blind recursive summarization on LoCoMo (Step 6 / onboarding Task 7)
+
+Pre-registered 2026-12-08, before any summary was generated or scored. Written after the
+Study A/B outcomes above. Feasibility checks only: one summary update was timed on Qwen3.5-9B
+(97 s; its output was not scored), and Qwen3.5-27B was timed with made-up notes (too slow on
+this machine, so no LLM judge is used; see Limitations).
+
+Script: `neurips_experiments/locomo_summary_study.py`.
+
+## Memories compared, per conversation, at a matched whitespace-token budget
+Budget B_c = the whitespace-token count of the K=50 raw recency buffer, as committed in
+`results/naacl/locomo_stream_results.json` → compressed["50"].token_budget_per_conversation
+(975–1,316 words).
+- **R** raw turns: recency buffer of the last 50 turns (the existing Section 5.1 buffer).
+- **O** LoCoMo's released observations: most recent observations fitting B_c
+  (`locomo_stream_study.token_budget_recency`).
+- **L** LoCoMo's released session summaries: most recent session summaries fitting B_c.
+- **S** our recursive summary: Qwen3.5-9B (Ollama, think=false, temperature 0, seed 20261208,
+  num_ctx 8192, num_predict = 2 × B_c). After each session it rewrites a single memory from
+  (current memory, new session with its date). It is query-blind: no question is ever shown.
+  The final memory is truncated to B_c words if longer; the overflow rate is reported.
+  Prompt (fixed here):
+    system: "You maintain the long-term memory of an assistant that will later be asked unknown
+    questions about a conversation between {A} and {B}."
+    user: "Current memory (at most {B_c} words):\n{memory or '(empty)'}\n\nNew session, dated
+    {date}:\n{speaker: text lines}\n\nRewrite the memory so that it includes the important
+    information from the new session while keeping the important earlier information. Keep
+    concrete facts: names, events, places, dates, plans, preferences, and changes. Convert
+    relative times such as "yesterday" or "last week" into absolute dates using the session
+    date. Write at most {B_c} words. Output only the memory."
+- **R∞** (reference): all raw turns, unbounded.
+
+## Metric
+Deterministic answer containment, `locomo_provenance_validation.contains_answer` (unchanged): a
+memory covers a question if every content token of the normalized gold answer occurs in the
+memory text. Memory text has no added date prefixes. Population: the same 1,122 questions as
+Section 5.1. The one answer with no content tokens counts as not covered.
+**Control (false positives):** containment scored against the same memory type of a different
+conversation, (c+1) mod 10.
+Independent unit: conversation; percentile bootstrap over the 10 conversations, 2,000
+resamples, paired for contrasts.
+Breakdowns: by LoCoMo category, and excluding category 2 (temporal), because raw turns state
+relative dates while S is told to resolve them.
+
+## Predictions
+- **C1** S covers more questions than R at the matched budget: paired diff S − R > 0, with the
+  95% CI excluding 0.
+- **C2** S covers at least 30 pp fewer questions than unbounded raw turns R∞.
+- **C3** The control's containment is at most 15% for every memory type.
+- **C4** No directional prediction for S vs O or S vs L (exploratory, two-sided).
+- **C5** C1 still holds when category 2 is excluded.
+
+## Limitations stated in advance
+Containment is not human-validated. It under-credits paraphrase and inference (category 3
+answers are long and inferential) and can over-credit common short answers (hence the
+control). No LLM judge or human labels were feasible here; validating S/O/L/R coverage with
+human labels is left to the Task 2 annotation protocol. S uses one model, one prompt and one
+seed.
+
+## Amendment A1 to Study C (2026-12-08, before any coverage was scored)
+**What was observed.** The first run was stopped after 4 updates of conversation 0, before any scoring.
+Only word counts and the start and end of each memory were inspected, not answer containment.
+The model appended each session in date order rather than rewriting. Memory length went
+332 → 1,047 → 1,549 → 1,843 words against B_0 = 1,194, and the fourth update used 2,303 of the
+2,388-token output cap. Later updates would therefore be cut at the cap, so the newest sessions
+would never enter the memory. Truncating the final memory to its first B_c words would also keep
+only the oldest sessions. S would then measure "the first few sessions", not recursive summarization
+at the budget. In addition, carrying an over-budget memory gives S more working memory than B_c.
+
+**Change.** After each update, if the memory has more than B_c words, it is rewritten by a
+query-blind compression prompt (text fixed in `locomo_summary_study.py`, `COMPRESS`). This is
+repeated up to 3 times. If the memory is still over B_c, it is cut to its first B_c words. The
+memory carried to the next session, and the final memory, therefore always fit B_c. The number of
+compressed updates, compression calls and hard cuts is reported.
+
+The four discarded updates are not used. Predictions C1–C5, the metric, the control and the
+population are unchanged.
+
+## Amendment A2 to Study C (2026-12-08, before any coverage was scored)
+**What was observed.** Under A1, 6 updates of conversation 0 ran. Only word counts, the finish reasons
+and the end of the memory were inspected, not answer containment. In updates 5 and 6, all three
+compression calls finished normally but stayed over B_0 = 1,194 words, so both memories were hard-cut.
+The cut dropped the end of the newest session, and each such update took about 10 minutes, which
+puts the full run at about 40 h.
+**Change.** The compression prompt now asks for at most round(0.7 × B_c) words. The limit that is
+enforced is still B_c, and the hard cut after the last try is unchanged. Compression is tried at
+most 2 times instead of 3. The update prompt is unchanged from the pre-registration. All earlier
+updates were discarded and the run restarts from the first session. Predictions C1–C5, the metric,
+the control and the population are unchanged.
+
+## Study C outcome (2026-12-08): stopped before scoring; no coverage computed
+Under A2, updates 5 and 6 of conversation 0 again ended in a hard cut. A direct check showed the cause.
+When asked to compress a 1,468-word memory, Qwen3.5-9B (think=false, temperature 0) returned it
+word for word unchanged, so retries cannot help. Putting the memory before the instruction did not
+fix it either (1,468 → 1,468 identical; 1,418 → 1,384). Every further change to the prompt would be
+a third amendment chosen after seeing outputs, so the study was stopped. **No answer-containment
+score was ever computed**, and C1–C5 are untested. The paper keeps its statement that
+summarization at a matched budget is not evaluated. The script and the amendments are kept as a
+record. A future attempt should fix length control before pre-registering, for example by
+summarizing each session separately into a short note, or by using a model that follows word limits.
+
+---
+
+# Study D: LoCoMo's released session summaries at the matched budget (replaces Study C for now)
+
+Pre-registered 2026-12-08, before any answer-containment score was computed for any memory type
+(Study C was stopped before scoring). Script: `neurips_experiments/locomo_released_summary_study.py`.
+What has been looked at so far: summary word counts only. At B_c, the most recent 6–13 of 19–32
+session summaries fit per conversation (1,068 / 1,050 / 1,151 / 1,149 / 960 / 1,179 / 901 / 1,052 /
+1,215 / 1,299 words for conversations 0–9). The 50 raw turns span roughly the last 2–3 sessions.
+
+**Memories** (as in Study C, without S): **R** the last 50 raw turns (budget B_c = its whitespace-token
+count); **O** the most recent released observations fitting B_c; **L** the most recent released
+session summaries fitting B_c; **R∞** all raw turns. All are built with Study C's code, unchanged.
+**Metric, population, control, bootstrap:** identical to Study C (contains_answer; the 1,122
+questions; control = conversation (c+1) mod 10; 2,000 resamples over the 10 conversations, paired).
+L is a summarizing memory we did not build. Its summaries were written per session by the
+dataset's authors and are not budget-aware. Results speak to "a summary memory at a matched
+budget", not to a summarizer under our control.
+
+## Predictions
+- **D1** L covers more questions than R: paired L − R > 0, 95% CI excluding 0.
+- **D2** L covers at least 20 pp fewer questions than R∞ (paired R∞ − L ≥ 20 pp).
+- **D3** The control's containment is at most 15% for every memory type.
+- **D4** No directional prediction for L vs O (exploratory, two-sided).
+- **D5** D1 still holds when category 2 (temporal) is excluded.
+Kill / weakening: if D1 fails, the paper says that at a matched budget, released summaries did not
+cover more answers than raw recent turns under this metric.
+Known bias, stated in advance: containment under-credits paraphrase, which works against L and O
+relative to R and R∞.
+
+## Study D outcomes (appended 2026-12-08 AFTER the single scoring run; predictions above unchanged)
+Source: `results/extensions/locomo_released_summary_results.json`. Brackets are 95% bootstrap CIs
+over conversations. Containment: R 9.8 [7.7, 12.0]; O 20.5 [17.0, 24.3]; L 19.0 [15.6, 22.7];
+R∞ 67.0 [61.9, 71.6].
+- **D1 holds:** L − R = +9.2 pp [+6.2, +12.6]; L > R in 10/10 conversations.
+- **D2 holds:** R∞ − L = +48.0 pp [+42.1, +53.3].
+- **D3 holds on point estimates, not on CIs:** the controls are R 2.0, O 2.0, L 4.2, R∞ 13.4 [11.8, 15.4].
+  R∞'s upper bound passes 15%. The whole other conversation matches 13.4% of answers, so
+  containment over-credits long unbounded text, and R∞'s 67.0 is an overestimate.
+- **D4 (exploratory):** L − O = −1.5 pp [−4.5, +2.4], not distinguishable.
+- **D5 holds:** excluding category 2 (842 questions), L − R = +5.9 pp [+2.9, +8.7].
+
+**Not pre-registered (post hoc, label as such if used):** on category 2 (temporal, n = 280), L covers
+20.4%, against R 1.4%, O 2.9% and R∞ 10.7%. The released summaries state absolute dates that the
+raw turns express relatively. Excluding category 2, O (26.4%) is above L (18.5%).
+
+---
+
+# Study E: a summarizing memory under our control (per-session notes, hierarchical merging)
+
+Pre-registered 2026-12-08, before the method was run on LoCoMo. Script:
+`neurips_experiments/locomo_notes_study.py`. What was known when this was written: the Study D
+results (R 9.8, O 20.5, L 19.0, R∞ 67.0, controls), the Study C failure, and the length-control
+pilot below. No LoCoMo note has been generated.
+
+**Memory N (query-blind).** After each session, Qwen3.5-9B (Ollama, think=false, temperature 0,
+seed 20261208, num_ctx 8192) writes one note about that session, asked for at most 120 words with a
+hard cap of 120. The memory is the list of notes. While the total exceeds B_c, the two oldest notes
+are merged into one note limited to half their combined words; the prompt asks for 70% of that
+limit. Over-limit outputs are cut to the limit, and the cuts are counted. The final memory always
+fits B_c. The prompts are fixed in the script (`NOTE`, `MERGE`).
+
+**Length-control pilot (LongMemEval-S only, never LoCoMo; nothing scored).**
+`results/extensions/notes_pilot_longmemeval.json`: 2 histories, 27 sessions of 200–1,000 words.
+- Pilot 1: merge prompt v1, asking for 100% of the limit, budget 1,150. Notes 0/27 cut; merges
+  2/3 cut, at about 2× the limit (the model concatenated the notes).
+- Pilot 2: merge prompt v2 (instruction first, "shorter", the current word count, asking for 70%),
+  budget 600. Notes 0/27 cut; merges 1/12 cut (105 words vs. a limit of 102); median output 61% of
+  the limit. Freeze criterion, set before piloting: ≥ 95% of updates without a cut. Met: 26/27.
+- Settings frozen as in pilot 2. Gate for LoCoMo: if more than 10% of LoCoMo merges are cut, the
+  paper reports that, and E1 is read with that caveat.
+
+**Metric, population, control, bootstrap:** identical to Studies C/D (contains_answer; 1,122
+questions; control = conversation (c+1) mod 10; 2,000 resamples over the 10 conversations, paired).
+
+## Predictions
+- **E1** N covers more questions than R: paired N − R > 0, with the 95% CI excluding 0.
+- **E2** N covers at least 20 pp fewer questions than R∞.
+- **E3** The control's containment is at most 15% for each bounded memory (R, O, L, N). R∞ is
+  reported as is (its control is known to be 13.4%).
+- **E4** No directional prediction for N vs L or N vs O (exploratory, two-sided).
+- **E5** E1 still holds when category 2 is excluded.
+Kill / weakening: if E1 fails, the paper says that our summarizer did not beat raw recent turns at a
+matched budget under this metric.
+
+## Study E outcomes (appended 2026-12-08 AFTER the single scoring run; predictions above unchanged)
+Source: `results/extensions/locomo_notes_results.json`. 272 sessions, 0 errors; 11–15 notes kept per
+conversation. Brackets are 95% bootstrap CIs over conversations.
+
+**Length-control gate: MISSED.** 41 of 144 merges (28.5%) exceeded their limit and were cut
+(the pre-registered threshold for a caveat was 10%; the pilot had 1/12). Also 1 of 272 notes was cut
+(125 words vs. 120). In total 2,284 words were cut. By design, every cut falls on merged, older
+content. As pre-registered, this is reported, and E1 is read with that caveat. The protocol was
+not changed.
+
+Coverage: R 9.8, O 20.5, L 19.0, **N 34.6 [31.7, 37.8]**, R∞ 67.0. Controls: R 2.0, O 2.0, L 4.2,
+**N 8.7 [5.9, 11.9]**, R∞ 13.4.
+- **E1 holds:** N − R = +24.8 pp [+21.6, +27.8]; N > R in 10/10 conversations.
+- **E2 holds:** R∞ − N = +32.4 pp [+25.1, +38.4].
+- **E3 holds:** every bounded memory's control is ≤ 15%. N's (8.7%) is the highest.
+- **E4 (exploratory):** N − L = +15.6 pp [+11.9, +19.9]; N − O = +14.1 pp [+9.8, +19.3].
+- **E5 holds:** excluding category 2, N − R = +17.0 pp [+13.9, +19.8] (N 29.6, R 12.6).
+
+**POST HOC (not pre-registered; done because N's control was the highest):**
+`neurips_experiments/locomo_notes_posthoc.py` → `results/extensions/locomo_notes_posthoc_control_by_category.json`.
+On category 2 (temporal, n = 280), N covers 49.6%, but its control covers 23.2%. L covers 20.4%, with a
+control of 8.9%. Containment is therefore unreliable on date questions for memories dense in
+absolute dates: a date answer often matches a date that belongs to another event.
+**This corrects the Study D post-hoc reading above** ("summaries state absolute dates"): much of L's
+category-2 advantage may be spurious. Excluding category 2, the controls are 2.5 (R), 2.6 (O), 2.6 (L)
+and 3.9 (N), and N's own coverage is 29.6. The E5 contrast (+17.0 pp) is therefore the figure to rely on.
