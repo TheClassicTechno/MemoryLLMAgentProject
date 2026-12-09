@@ -200,7 +200,9 @@ but is not a guarantee for the other two datasets.
 
 ## 8. Prediction
 
-TODO (Nick)
+Committed separately, before any grid was run: see
+`neurips_experiments/PREDICTIONS_2026-12.md`, section "Task 3: BM25 and dense +
+cross-encoder selection".
 
 ## 9. What would change our conclusion
 

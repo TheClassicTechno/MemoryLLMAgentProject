@@ -308,3 +308,20 @@ absolute dates: a date answer often matches a date that belongs to another event
 **This corrects the Study D post-hoc reading above** ("summaries state absolute dates"): much of L's
 category-2 advantage may be spurious. Excluding category 2, the controls are 2.5 (R), 2.6 (O), 2.6 (L)
 and 3.9 (N), and N's own coverage is 29.6. The E5 contrast (+17.0 pp) is therefore the figure to rely on.
+
+---
+
+# Task 3: BM25 and dense + cross-encoder selection (Nick, written 2026-12-09, before any runs)
+
+## Predictions
+- **BM25 vs existing rules:** BM25 will beat Jaccard but stay below dense.
+- **Dense + cross-encoder vs dense:** a small gain (a few points of recall), not a large one.
+- **Gap to the retention ceiling:** the new rules will close some of the gap between recall and
+  retention, but a clear gap will remain.
+- **Where the gain is largest:** LoCoMo. Its questions often reword what was said and hinge on
+  dates, which is where word overlap (Jaccard) and plain similarity (dense) struggle most.
+  Re-ranking each candidate together with the question should help most there. SQuAD may also
+  improve, but its questions reuse the passage's wording, so the existing rules already do well
+  and there is less room to gain.
+
+The new rules change only which retained notes are selected; retention is unchanged by design.
