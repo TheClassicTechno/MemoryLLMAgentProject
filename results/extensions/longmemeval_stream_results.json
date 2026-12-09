@@ -1,0 +1,2339 @@
+{
+  "config": {
+    "dataset": "LongMemEval-S cleaned (xiaowu0162/longmemeval-cleaned, MIT)",
+    "sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+    "n_questions": 470,
+    "n_single_evidence": 174,
+    "n_more_evidence_than_k": 6,
+    "turns_per_stream": {
+      "min": 396,
+      "max": 616,
+      "median": 490.0
+    },
+    "k_grid": [
+      25,
+      50,
+      100,
+      200
+    ],
+    "k_headline": 50,
+    "k_retrieval": 5,
+    "retentions": [
+      "keep_all",
+      "recency",
+      "random",
+      "frequency",
+      "future_oracle"
+    ],
+    "selections": [
+      "random",
+      "recency",
+      "jaccard",
+      "dense",
+      "oracle"
+    ],
+    "dense_model": "sentence-transformers/all-mpnet-base-v2",
+    "dense_device": "mps",
+    "seed": 20261208,
+    "n_boot": 2000,
+    "independent_unit": "question; percentile bootstrap over questions",
+    "metric_primary": "strict: all evidence turns retained / in top-k",
+    "privileged": [
+      "future_oracle",
+      "oracle (selection)"
+    ],
+    "preregistration": "neurips_experiments/PREDICTIONS_2026-12.md (Study A)"
+  },
+  "grid": {
+    "25": {
+      "keep_all": {
+        "random": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.02127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 1.0
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 1.0
+        },
+        "jaccard": {
+          "recall": 0.2978723404255319,
+          "recall_ci95": [
+            0.25739361702127656,
+            0.3404255319148936
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.5148936170212766,
+          "retention_any": 1.0,
+          "recall_single": 0.367816091954023,
+          "retention_single": 1.0
+        },
+        "dense": {
+          "recall": 0.33404255319148934,
+          "recall_ci95": [
+            0.29148936170212764,
+            0.37659574468085105
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.648936170212766,
+          "retention_any": 1.0,
+          "recall_single": 0.6839080459770115,
+          "retention_single": 1.0
+        },
+        "oracle": {
+          "recall": 0.9872340425531915,
+          "recall_ci95": [
+            0.9765957446808511,
+            0.9957446808510638
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 1.0,
+          "retention_any": 1.0,
+          "recall_single": 1.0,
+          "retention_single": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.036170212765957444,
+          "retention_ci95": [
+            0.02127659574468085,
+            0.05531914893617021
+          ],
+          "recall_any": 0.019148936170212766,
+          "retention_any": 0.09787234042553192,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.08620689655172414
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 0.036170212765957444,
+          "retention_ci95": [
+            0.02127659574468085,
+            0.05531914893617021
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 0.09787234042553192,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 0.08620689655172414
+        },
+        "jaccard": {
+          "recall": 0.02553191489361702,
+          "recall_ci95": [
+            0.01276595744680851,
+            0.04042553191489362
+          ],
+          "retention": 0.036170212765957444,
+          "retention_ci95": [
+            0.02127659574468085,
+            0.05531914893617021
+          ],
+          "recall_any": 0.07234042553191489,
+          "retention_any": 0.09787234042553192,
+          "recall_single": 0.06321839080459771,
+          "retention_single": 0.08620689655172414
+        },
+        "dense": {
+          "recall": 0.023404255319148935,
+          "recall_ci95": [
+            0.010638297872340425,
+            0.03829787234042553
+          ],
+          "retention": 0.036170212765957444,
+          "retention_ci95": [
+            0.02127659574468085,
+            0.05531914893617021
+          ],
+          "recall_any": 0.05531914893617021,
+          "retention_any": 0.09787234042553192,
+          "recall_single": 0.05172413793103448,
+          "retention_single": 0.08620689655172414
+        },
+        "oracle": {
+          "recall": 0.036170212765957444,
+          "recall_ci95": [
+            0.02127659574468085,
+            0.05531914893617021
+          ],
+          "retention": 0.036170212765957444,
+          "retention_ci95": [
+            0.02127659574468085,
+            0.05531914893617021
+          ],
+          "recall_any": 0.09787234042553192,
+          "retention_any": 0.09787234042553192,
+          "recall_single": 0.08620689655172414,
+          "retention_single": 0.08620689655172414
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 0.019148936170212766,
+          "retention_ci95": [
+            0.00851063829787234,
+            0.031914893617021274
+          ],
+          "recall_any": 0.02127659574468085,
+          "retention_any": 0.1,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 0.04597701149425287
+        },
+        "recency": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.02553191489361702,
+          "retention_ci95": [
+            0.01276595744680851,
+            0.04042553191489362
+          ],
+          "recall_any": 0.00851063829787234,
+          "retention_any": 0.1127659574468085,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.06321839080459771
+        },
+        "jaccard": {
+          "recall": 0.01276595744680851,
+          "recall_ci95": [
+            0.00425531914893617,
+            0.023404255319148935
+          ],
+          "retention": 0.02553191489361702,
+          "retention_ci95": [
+            0.01276595744680851,
+            0.04042553191489362
+          ],
+          "recall_any": 0.08297872340425531,
+          "retention_any": 0.1127659574468085,
+          "recall_single": 0.034482758620689655,
+          "retention_single": 0.06321839080459771
+        },
+        "dense": {
+          "recall": 0.023404255319148935,
+          "recall_ci95": [
+            0.010638297872340425,
+            0.03829787234042553
+          ],
+          "retention": 0.02553191489361702,
+          "retention_ci95": [
+            0.01276595744680851,
+            0.04042553191489362
+          ],
+          "recall_any": 0.10212765957446808,
+          "retention_any": 0.1127659574468085,
+          "recall_single": 0.06321839080459771,
+          "retention_single": 0.06321839080459771
+        },
+        "oracle": {
+          "recall": 0.02553191489361702,
+          "recall_ci95": [
+            0.01276595744680851,
+            0.04042553191489362
+          ],
+          "retention": 0.02553191489361702,
+          "retention_ci95": [
+            0.01276595744680851,
+            0.04042553191489362
+          ],
+          "recall_any": 0.1127659574468085,
+          "retention_any": 0.1127659574468085,
+          "recall_single": 0.06321839080459771,
+          "retention_single": 0.06321839080459771
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 0.00425531914893617,
+          "retention_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 0.010638297872340425,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 0.011494252873563218
+        },
+        "recency": {
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.0
+          ],
+          "retention": 0.00425531914893617,
+          "retention_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 0.010638297872340425,
+          "recall_single": 0.0,
+          "retention_single": 0.011494252873563218
+        },
+        "jaccard": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.00425531914893617,
+          "retention_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "recall_any": 0.00851063829787234,
+          "retention_any": 0.010638297872340425,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.011494252873563218
+        },
+        "dense": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.00425531914893617,
+          "retention_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "recall_any": 0.00851063829787234,
+          "retention_any": 0.010638297872340425,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.011494252873563218
+        },
+        "oracle": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.00425531914893617,
+          "retention_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "recall_any": 0.010638297872340425,
+          "retention_any": 0.010638297872340425,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.011494252873563218
+        }
+      },
+      "future_oracle": {
+        "random": {
+          "recall": 0.10851063829787234,
+          "recall_ci95": [
+            0.08085106382978724,
+            0.13617021276595745
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.3553191489361702,
+          "retention_any": 1.0,
+          "recall_single": 0.2413793103448276,
+          "retention_single": 1.0
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 1.0
+        },
+        "jaccard": {
+          "recall": 0.7617021276595745,
+          "recall_ci95": [
+            0.723404255319149,
+            0.7978723404255319
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.9127659574468086,
+          "retention_any": 1.0,
+          "recall_single": 0.8218390804597702,
+          "retention_single": 1.0
+        },
+        "dense": {
+          "recall": 0.8617021276595744,
+          "recall_ci95": [
+            0.8297872340425532,
+            0.8893617021276595
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.9595744680851064,
+          "retention_any": 1.0,
+          "recall_single": 0.9310344827586207,
+          "retention_single": 1.0
+        },
+        "oracle": {
+          "recall": 0.9872340425531915,
+          "recall_ci95": [
+            0.9765957446808511,
+            0.9957446808510638
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 1.0,
+          "retention_any": 1.0,
+          "recall_single": 1.0,
+          "retention_single": 1.0
+        }
+      }
+    },
+    "50": {
+      "keep_all": {
+        "random": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.02127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 1.0
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 1.0
+        },
+        "jaccard": {
+          "recall": 0.2978723404255319,
+          "recall_ci95": [
+            0.25739361702127656,
+            0.3404255319148936
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.5148936170212766,
+          "retention_any": 1.0,
+          "recall_single": 0.367816091954023,
+          "retention_single": 1.0
+        },
+        "dense": {
+          "recall": 0.33404255319148934,
+          "recall_ci95": [
+            0.29148936170212764,
+            0.37659574468085105
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.648936170212766,
+          "retention_any": 1.0,
+          "recall_single": 0.6839080459770115,
+          "retention_single": 1.0
+        },
+        "oracle": {
+          "recall": 0.9872340425531915,
+          "recall_ci95": [
+            0.9765957446808511,
+            0.9957446808510638
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 1.0,
+          "retention_any": 1.0,
+          "recall_single": 1.0,
+          "retention_single": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.00851063829787234,
+          "recall_ci95": [
+            0.002127659574468085,
+            0.01702127659574468
+          ],
+          "retention": 0.06382978723404255,
+          "retention_ci95": [
+            0.0425531914893617,
+            0.08723404255319149
+          ],
+          "recall_any": 0.02553191489361702,
+          "retention_any": 0.22127659574468084,
+          "recall_single": 0.017241379310344827,
+          "retention_single": 0.14942528735632185
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 0.06382978723404255,
+          "retention_ci95": [
+            0.0425531914893617,
+            0.08723404255319149
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 0.22127659574468084,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 0.14942528735632185
+        },
+        "jaccard": {
+          "recall": 0.03829787234042553,
+          "recall_ci95": [
+            0.02127659574468085,
+            0.0574468085106383
+          ],
+          "retention": 0.06382978723404255,
+          "retention_ci95": [
+            0.0425531914893617,
+            0.08723404255319149
+          ],
+          "recall_any": 0.16170212765957448,
+          "retention_any": 0.22127659574468084,
+          "recall_single": 0.09770114942528736,
+          "retention_single": 0.14942528735632185
+        },
+        "dense": {
+          "recall": 0.0425531914893617,
+          "recall_ci95": [
+            0.02553191489361702,
+            0.06170212765957447
+          ],
+          "retention": 0.06382978723404255,
+          "retention_ci95": [
+            0.0425531914893617,
+            0.08723404255319149
+          ],
+          "recall_any": 0.14468085106382977,
+          "retention_any": 0.22127659574468084,
+          "recall_single": 0.10344827586206896,
+          "retention_single": 0.14942528735632185
+        },
+        "oracle": {
+          "recall": 0.06382978723404255,
+          "recall_ci95": [
+            0.0425531914893617,
+            0.08723404255319149
+          ],
+          "retention": 0.06382978723404255,
+          "retention_ci95": [
+            0.0425531914893617,
+            0.08723404255319149
+          ],
+          "recall_any": 0.22127659574468084,
+          "retention_any": 0.22127659574468084,
+          "recall_single": 0.14942528735632185,
+          "retention_single": 0.14942528735632185
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.006382978723404255,
+          "recall_ci95": [
+            0.0,
+            0.014893617021276596
+          ],
+          "retention": 0.0574468085106383,
+          "retention_ci95": [
+            0.03829787234042553,
+            0.07872340425531915
+          ],
+          "recall_any": 0.027659574468085105,
+          "retention_any": 0.23191489361702128,
+          "recall_single": 0.017241379310344827,
+          "retention_single": 0.14942528735632185
+        },
+        "recency": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.06170212765957447,
+          "retention_ci95": [
+            0.0425531914893617,
+            0.0851063829787234
+          ],
+          "recall_any": 0.00851063829787234,
+          "retention_any": 0.22340425531914893,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.16091954022988506
+        },
+        "jaccard": {
+          "recall": 0.031914893617021274,
+          "recall_ci95": [
+            0.01702127659574468,
+            0.04893617021276596
+          ],
+          "retention": 0.06170212765957447,
+          "retention_ci95": [
+            0.0425531914893617,
+            0.0851063829787234
+          ],
+          "recall_any": 0.16808510638297872,
+          "retention_any": 0.22340425531914893,
+          "recall_single": 0.08620689655172414,
+          "retention_single": 0.16091954022988506
+        },
+        "dense": {
+          "recall": 0.05319148936170213,
+          "recall_ci95": [
+            0.03404255319148936,
+            0.07446808510638298
+          ],
+          "retention": 0.06170212765957447,
+          "retention_ci95": [
+            0.0425531914893617,
+            0.0851063829787234
+          ],
+          "recall_any": 0.18723404255319148,
+          "retention_any": 0.22340425531914893,
+          "recall_single": 0.14367816091954022,
+          "retention_single": 0.16091954022988506
+        },
+        "oracle": {
+          "recall": 0.06170212765957447,
+          "recall_ci95": [
+            0.0425531914893617,
+            0.0851063829787234
+          ],
+          "retention": 0.06170212765957447,
+          "retention_ci95": [
+            0.0425531914893617,
+            0.0851063829787234
+          ],
+          "recall_any": 0.22340425531914893,
+          "retention_any": 0.22340425531914893,
+          "recall_single": 0.16091954022988506,
+          "retention_single": 0.16091954022988506
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.0
+          ],
+          "retention": 0.01702127659574468,
+          "retention_ci95": [
+            0.006382978723404255,
+            0.027659574468085105
+          ],
+          "recall_any": 0.0,
+          "retention_any": 0.04680851063829787,
+          "recall_single": 0.0,
+          "retention_single": 0.034482758620689655
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 0.01702127659574468,
+          "retention_ci95": [
+            0.006382978723404255,
+            0.027659574468085105
+          ],
+          "recall_any": 0.00425531914893617,
+          "retention_any": 0.04680851063829787,
+          "recall_single": 0.0,
+          "retention_single": 0.034482758620689655
+        },
+        "jaccard": {
+          "recall": 0.014893617021276596,
+          "recall_ci95": [
+            0.00425531914893617,
+            0.02553191489361702
+          ],
+          "retention": 0.01702127659574468,
+          "retention_ci95": [
+            0.006382978723404255,
+            0.027659574468085105
+          ],
+          "recall_any": 0.023404255319148935,
+          "retention_any": 0.04680851063829787,
+          "recall_single": 0.028735632183908046,
+          "retention_single": 0.034482758620689655
+        },
+        "dense": {
+          "recall": 0.01702127659574468,
+          "recall_ci95": [
+            0.006382978723404255,
+            0.027659574468085105
+          ],
+          "retention": 0.01702127659574468,
+          "retention_ci95": [
+            0.006382978723404255,
+            0.027659574468085105
+          ],
+          "recall_any": 0.04468085106382979,
+          "retention_any": 0.04680851063829787,
+          "recall_single": 0.034482758620689655,
+          "retention_single": 0.034482758620689655
+        },
+        "oracle": {
+          "recall": 0.01702127659574468,
+          "recall_ci95": [
+            0.006382978723404255,
+            0.027659574468085105
+          ],
+          "retention": 0.01702127659574468,
+          "retention_ci95": [
+            0.006382978723404255,
+            0.027659574468085105
+          ],
+          "recall_any": 0.04680851063829787,
+          "retention_any": 0.04680851063829787,
+          "recall_single": 0.034482758620689655,
+          "retention_single": 0.034482758620689655
+        }
+      },
+      "future_oracle": {
+        "random": {
+          "recall": 0.0425531914893617,
+          "recall_ci95": [
+            0.02553191489361702,
+            0.06170212765957447
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.16170212765957448,
+          "retention_any": 1.0,
+          "recall_single": 0.10919540229885058,
+          "retention_single": 1.0
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 1.0
+        },
+        "jaccard": {
+          "recall": 0.6446808510638298,
+          "recall_ci95": [
+            0.6,
+            0.6851595744680848
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.8404255319148937,
+          "retention_any": 1.0,
+          "recall_single": 0.7241379310344828,
+          "retention_single": 1.0
+        },
+        "dense": {
+          "recall": 0.7702127659574468,
+          "recall_ci95": [
+            0.7340425531914894,
+            0.8042553191489362
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.9276595744680851,
+          "retention_any": 1.0,
+          "recall_single": 0.9022988505747126,
+          "retention_single": 1.0
+        },
+        "oracle": {
+          "recall": 0.9872340425531915,
+          "recall_ci95": [
+            0.9765957446808511,
+            0.9957446808510638
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 1.0,
+          "retention_any": 1.0,
+          "recall_single": 1.0,
+          "retention_single": 1.0
+        }
+      }
+    },
+    "100": {
+      "keep_all": {
+        "random": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.02127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 1.0
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 1.0
+        },
+        "jaccard": {
+          "recall": 0.2978723404255319,
+          "recall_ci95": [
+            0.25739361702127656,
+            0.3404255319148936
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.5148936170212766,
+          "retention_any": 1.0,
+          "recall_single": 0.367816091954023,
+          "retention_single": 1.0
+        },
+        "dense": {
+          "recall": 0.33404255319148934,
+          "recall_ci95": [
+            0.29148936170212764,
+            0.37659574468085105
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.648936170212766,
+          "retention_any": 1.0,
+          "recall_single": 0.6839080459770115,
+          "retention_single": 1.0
+        },
+        "oracle": {
+          "recall": 0.9872340425531915,
+          "recall_ci95": [
+            0.9765957446808511,
+            0.9957446808510638
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 1.0,
+          "retention_any": 1.0,
+          "recall_single": 1.0,
+          "retention_single": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.14893617021276595,
+          "retention_ci95": [
+            0.11702127659574468,
+            0.1829787234042553
+          ],
+          "recall_any": 0.01702127659574468,
+          "retention_any": 0.4297872340425532,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.3333333333333333
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 0.14893617021276595,
+          "retention_ci95": [
+            0.11702127659574468,
+            0.1829787234042553
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 0.4297872340425532,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 0.3333333333333333
+        },
+        "jaccard": {
+          "recall": 0.07234042553191489,
+          "recall_ci95": [
+            0.04893617021276596,
+            0.09579787234042524
+          ],
+          "retention": 0.14893617021276595,
+          "retention_ci95": [
+            0.11702127659574468,
+            0.1829787234042553
+          ],
+          "recall_any": 0.27872340425531916,
+          "retention_any": 0.4297872340425532,
+          "recall_single": 0.16666666666666666,
+          "retention_single": 0.3333333333333333
+        },
+        "dense": {
+          "recall": 0.0851063829787234,
+          "recall_ci95": [
+            0.059574468085106386,
+            0.1127659574468085
+          ],
+          "retention": 0.14893617021276595,
+          "retention_ci95": [
+            0.11702127659574468,
+            0.1829787234042553
+          ],
+          "recall_any": 0.28297872340425534,
+          "retention_any": 0.4297872340425532,
+          "recall_single": 0.22413793103448276,
+          "retention_single": 0.3333333333333333
+        },
+        "oracle": {
+          "recall": 0.14893617021276595,
+          "recall_ci95": [
+            0.11702127659574468,
+            0.1829787234042553
+          ],
+          "retention": 0.14893617021276595,
+          "retention_ci95": [
+            0.11702127659574468,
+            0.1829787234042553
+          ],
+          "recall_any": 0.4297872340425532,
+          "retention_any": 0.4297872340425532,
+          "recall_single": 0.3333333333333333,
+          "retention_single": 0.3333333333333333
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.12127659574468085,
+          "retention_ci95": [
+            0.09148936170212765,
+            0.15106382978723404
+          ],
+          "recall_any": 0.027659574468085105,
+          "retention_any": 0.3659574468085106,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.25287356321839083
+        },
+        "recency": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.11702127659574468,
+          "retention_ci95": [
+            0.08936170212765958,
+            0.14686170212765928
+          ],
+          "recall_any": 0.00851063829787234,
+          "retention_any": 0.4,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.25287356321839083
+        },
+        "jaccard": {
+          "recall": 0.059574468085106386,
+          "recall_ci95": [
+            0.03829787234042553,
+            0.08297872340425531
+          ],
+          "retention": 0.11702127659574468,
+          "retention_ci95": [
+            0.08936170212765958,
+            0.14686170212765928
+          ],
+          "recall_any": 0.24893617021276596,
+          "retention_any": 0.4,
+          "recall_single": 0.13793103448275862,
+          "retention_single": 0.25287356321839083
+        },
+        "dense": {
+          "recall": 0.0851063829787234,
+          "recall_ci95": [
+            0.06170212765957447,
+            0.11063829787234042
+          ],
+          "retention": 0.11702127659574468,
+          "retention_ci95": [
+            0.08936170212765958,
+            0.14686170212765928
+          ],
+          "recall_any": 0.31063829787234043,
+          "retention_any": 0.4,
+          "recall_single": 0.21839080459770116,
+          "retention_single": 0.25287356321839083
+        },
+        "oracle": {
+          "recall": 0.11702127659574468,
+          "recall_ci95": [
+            0.08936170212765958,
+            0.14686170212765928
+          ],
+          "retention": 0.11702127659574468,
+          "retention_ci95": [
+            0.08936170212765958,
+            0.14686170212765928
+          ],
+          "recall_any": 0.4,
+          "retention_any": 0.4,
+          "recall_single": 0.25287356321839083,
+          "retention_single": 0.25287356321839083
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.0
+          ],
+          "retention": 0.05106382978723404,
+          "retention_ci95": [
+            0.031914893617021274,
+            0.07021276595744681
+          ],
+          "recall_any": 0.01276595744680851,
+          "retention_any": 0.22340425531914893,
+          "recall_single": 0.0,
+          "retention_single": 0.08620689655172414
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 0.05106382978723404,
+          "retention_ci95": [
+            0.031914893617021274,
+            0.07021276595744681
+          ],
+          "recall_any": 0.010638297872340425,
+          "retention_any": 0.22340425531914893,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 0.08620689655172414
+        },
+        "jaccard": {
+          "recall": 0.029787234042553193,
+          "recall_ci95": [
+            0.014893617021276596,
+            0.04680851063829787
+          ],
+          "retention": 0.05106382978723404,
+          "retention_ci95": [
+            0.031914893617021274,
+            0.07021276595744681
+          ],
+          "recall_any": 0.1148936170212766,
+          "retention_any": 0.22340425531914893,
+          "recall_single": 0.05747126436781609,
+          "retention_single": 0.08620689655172414
+        },
+        "dense": {
+          "recall": 0.04042553191489362,
+          "recall_ci95": [
+            0.023404255319148935,
+            0.0574468085106383
+          ],
+          "retention": 0.05106382978723404,
+          "retention_ci95": [
+            0.031914893617021274,
+            0.07021276595744681
+          ],
+          "recall_any": 0.1723404255319149,
+          "retention_any": 0.22340425531914893,
+          "recall_single": 0.07471264367816093,
+          "retention_single": 0.08620689655172414
+        },
+        "oracle": {
+          "recall": 0.05106382978723404,
+          "recall_ci95": [
+            0.031914893617021274,
+            0.07021276595744681
+          ],
+          "retention": 0.05106382978723404,
+          "retention_ci95": [
+            0.031914893617021274,
+            0.07021276595744681
+          ],
+          "recall_any": 0.22340425531914893,
+          "retention_any": 0.22340425531914893,
+          "recall_single": 0.08620689655172414,
+          "retention_single": 0.08620689655172414
+        }
+      },
+      "future_oracle": {
+        "random": {
+          "recall": 0.014893617021276596,
+          "recall_ci95": [
+            0.00425531914893617,
+            0.02553191489361702
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.06595744680851064,
+          "retention_any": 1.0,
+          "recall_single": 0.040229885057471264,
+          "retention_single": 1.0
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 1.0
+        },
+        "jaccard": {
+          "recall": 0.5255319148936171,
+          "recall_ci95": [
+            0.4808510638297872,
+            0.5702127659574469
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.7446808510638298,
+          "retention_any": 1.0,
+          "recall_single": 0.6091954022988506,
+          "retention_single": 1.0
+        },
+        "dense": {
+          "recall": 0.6382978723404256,
+          "recall_ci95": [
+            0.597872340425532,
+            0.6787765957446806
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.8680851063829788,
+          "retention_any": 1.0,
+          "recall_single": 0.8333333333333334,
+          "retention_single": 1.0
+        },
+        "oracle": {
+          "recall": 0.9872340425531915,
+          "recall_ci95": [
+            0.9765957446808511,
+            0.9957446808510638
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 1.0,
+          "retention_any": 1.0,
+          "recall_single": 1.0,
+          "retention_single": 1.0
+        }
+      }
+    },
+    "200": {
+      "keep_all": {
+        "random": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.02127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 1.0
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 1.0
+        },
+        "jaccard": {
+          "recall": 0.2978723404255319,
+          "recall_ci95": [
+            0.25739361702127656,
+            0.3404255319148936
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.5148936170212766,
+          "retention_any": 1.0,
+          "recall_single": 0.367816091954023,
+          "retention_single": 1.0
+        },
+        "dense": {
+          "recall": 0.33404255319148934,
+          "recall_ci95": [
+            0.29148936170212764,
+            0.37659574468085105
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.648936170212766,
+          "retention_any": 1.0,
+          "recall_single": 0.6839080459770115,
+          "retention_single": 1.0
+        },
+        "oracle": {
+          "recall": 0.9872340425531915,
+          "recall_ci95": [
+            0.9765957446808511,
+            0.9957446808510638
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 1.0,
+          "retention_any": 1.0,
+          "recall_single": 1.0,
+          "retention_single": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.006382978723404255,
+          "recall_ci95": [
+            0.0,
+            0.014893617021276596
+          ],
+          "retention": 0.3,
+          "retention_ci95": [
+            0.2574468085106383,
+            0.3425531914893617
+          ],
+          "recall_any": 0.019148936170212766,
+          "retention_any": 0.6978723404255319,
+          "recall_single": 0.017241379310344827,
+          "retention_single": 0.5574712643678161
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 0.3,
+          "retention_ci95": [
+            0.2574468085106383,
+            0.3425531914893617
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 0.6978723404255319,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 0.5574712643678161
+        },
+        "jaccard": {
+          "recall": 0.11914893617021277,
+          "recall_ci95": [
+            0.08936170212765958,
+            0.15106382978723404
+          ],
+          "retention": 0.3,
+          "retention_ci95": [
+            0.2574468085106383,
+            0.3425531914893617
+          ],
+          "recall_any": 0.4,
+          "retention_any": 0.6978723404255319,
+          "recall_single": 0.2413793103448276,
+          "retention_single": 0.5574712643678161
+        },
+        "dense": {
+          "recall": 0.16382978723404254,
+          "recall_ci95": [
+            0.12978723404255318,
+            0.19787234042553192
+          ],
+          "retention": 0.3,
+          "retention_ci95": [
+            0.2574468085106383,
+            0.3425531914893617
+          ],
+          "recall_any": 0.451063829787234,
+          "retention_any": 0.6978723404255319,
+          "recall_single": 0.39080459770114945,
+          "retention_single": 0.5574712643678161
+        },
+        "oracle": {
+          "recall": 0.3,
+          "recall_ci95": [
+            0.2574468085106383,
+            0.3425531914893617
+          ],
+          "retention": 0.3,
+          "retention_ci95": [
+            0.2574468085106383,
+            0.3425531914893617
+          ],
+          "recall_any": 0.6978723404255319,
+          "retention_any": 0.6978723404255319,
+          "recall_single": 0.5574712643678161,
+          "retention_single": 0.5574712643678161
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.00851063829787234,
+          "recall_ci95": [
+            0.002127659574468085,
+            0.01702127659574468
+          ],
+          "retention": 0.23617021276595745,
+          "retention_ci95": [
+            0.1999468085106383,
+            0.274468085106383
+          ],
+          "recall_any": 0.02553191489361702,
+          "retention_any": 0.5829787234042553,
+          "recall_single": 0.022988505747126436,
+          "retention_single": 0.41954022988505746
+        },
+        "recency": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.2297872340425532,
+          "retention_ci95": [
+            0.19148936170212766,
+            0.2680851063829787
+          ],
+          "recall_any": 0.00851063829787234,
+          "retention_any": 0.5872340425531914,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.3620689655172414
+        },
+        "jaccard": {
+          "recall": 0.10851063829787234,
+          "recall_ci95": [
+            0.08085106382978724,
+            0.13617021276595745
+          ],
+          "retention": 0.2297872340425532,
+          "retention_ci95": [
+            0.19148936170212766,
+            0.2680851063829787
+          ],
+          "recall_any": 0.33404255319148934,
+          "retention_any": 0.5872340425531914,
+          "recall_single": 0.1839080459770115,
+          "retention_single": 0.3620689655172414
+        },
+        "dense": {
+          "recall": 0.14042553191489363,
+          "recall_ci95": [
+            0.11063829787234042,
+            0.1702127659574468
+          ],
+          "retention": 0.2297872340425532,
+          "retention_ci95": [
+            0.19148936170212766,
+            0.2680851063829787
+          ],
+          "recall_any": 0.4148936170212766,
+          "retention_any": 0.5872340425531914,
+          "recall_single": 0.3045977011494253,
+          "retention_single": 0.3620689655172414
+        },
+        "oracle": {
+          "recall": 0.2297872340425532,
+          "recall_ci95": [
+            0.19148936170212766,
+            0.2680851063829787
+          ],
+          "retention": 0.2297872340425532,
+          "retention_ci95": [
+            0.19148936170212766,
+            0.2680851063829787
+          ],
+          "recall_any": 0.5872340425531914,
+          "retention_any": 0.5872340425531914,
+          "recall_single": 0.3620689655172414,
+          "retention_single": 0.3620689655172414
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.006382978723404255,
+          "recall_ci95": [
+            0.0,
+            0.014893617021276596
+          ],
+          "retention": 0.4765957446808511,
+          "retention_ci95": [
+            0.4319148936170213,
+            0.5191489361702127
+          ],
+          "recall_any": 0.027659574468085105,
+          "retention_any": 0.7404255319148936,
+          "recall_single": 0.017241379310344827,
+          "retention_single": 0.4367816091954023
+        },
+        "recency": {
+          "recall": 0.00425531914893617,
+          "recall_ci95": [
+            0.0,
+            0.010638297872340425
+          ],
+          "retention": 0.4765957446808511,
+          "retention_ci95": [
+            0.4319148936170213,
+            0.5191489361702127
+          ],
+          "recall_any": 0.02127659574468085,
+          "retention_any": 0.7404255319148936,
+          "recall_single": 0.011494252873563218,
+          "retention_single": 0.4367816091954023
+        },
+        "jaccard": {
+          "recall": 0.1829787234042553,
+          "recall_ci95": [
+            0.14893617021276595,
+            0.21914893617021278
+          ],
+          "retention": 0.4765957446808511,
+          "retention_ci95": [
+            0.4319148936170213,
+            0.5191489361702127
+          ],
+          "recall_any": 0.4,
+          "retention_any": 0.7404255319148936,
+          "recall_single": 0.19540229885057472,
+          "retention_single": 0.4367816091954023
+        },
+        "dense": {
+          "recall": 0.2276595744680851,
+          "recall_ci95": [
+            0.18936170212765957,
+            0.26595744680851063
+          ],
+          "retention": 0.4765957446808511,
+          "retention_ci95": [
+            0.4319148936170213,
+            0.5191489361702127
+          ],
+          "recall_any": 0.5574468085106383,
+          "retention_any": 0.7404255319148936,
+          "recall_single": 0.3333333333333333,
+          "retention_single": 0.4367816091954023
+        },
+        "oracle": {
+          "recall": 0.4765957446808511,
+          "recall_ci95": [
+            0.4319148936170213,
+            0.5191489361702127
+          ],
+          "retention": 0.4765957446808511,
+          "retention_ci95": [
+            0.4319148936170213,
+            0.5191489361702127
+          ],
+          "recall_any": 0.7404255319148936,
+          "retention_any": 0.7404255319148936,
+          "recall_single": 0.4367816091954023,
+          "retention_single": 0.4367816091954023
+        }
+      },
+      "future_oracle": {
+        "random": {
+          "recall": 0.010638297872340425,
+          "recall_ci95": [
+            0.002127659574468085,
+            0.02127659574468085
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.0425531914893617,
+          "retention_any": 1.0,
+          "recall_single": 0.028735632183908046,
+          "retention_single": 1.0
+        },
+        "recency": {
+          "recall": 0.002127659574468085,
+          "recall_ci95": [
+            0.0,
+            0.006382978723404255
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.002127659574468085,
+          "retention_any": 1.0,
+          "recall_single": 0.005747126436781609,
+          "retention_single": 1.0
+        },
+        "jaccard": {
+          "recall": 0.4276595744680851,
+          "recall_ci95": [
+            0.3829255319148936,
+            0.4723404255319149
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.6319148936170212,
+          "retention_any": 1.0,
+          "recall_single": 0.4827586206896552,
+          "retention_single": 1.0
+        },
+        "dense": {
+          "recall": 0.5106382978723404,
+          "recall_ci95": [
+            0.46595744680851064,
+            0.5553191489361702
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 0.7957446808510639,
+          "retention_any": 1.0,
+          "recall_single": 0.7873563218390804,
+          "retention_single": 1.0
+        },
+        "oracle": {
+          "recall": 0.9872340425531915,
+          "recall_ci95": [
+            0.9765957446808511,
+            0.9957446808510638
+          ],
+          "retention": 1.0,
+          "retention_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall_any": 1.0,
+          "retention_any": 1.0,
+          "recall_single": 1.0,
+          "retention_single": 1.0
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "25": {
+      "all": {
+        "mixed_keepall_dense_vs_recency_recency": {
+          "diff": 0.33191489361702126,
+          "ci95": [
+            0.28936170212765955,
+            0.37446808510638296
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.31063829787234043,
+            "ci95": [
+              0.26595744680851063,
+              0.35319148936170214
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.02127659574468085,
+            "ci95": [
+              0.00851063829787234,
+              0.036170212765957444
+            ]
+          }
+        },
+        "reverse_order": {
+          "access": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.33191489361702126,
+            "ci95": [
+              0.28936170212765955,
+              0.37446808510638296
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.15531914893617021,
+          "query_awareness": 0.17659574468085104
+        },
+        "dense_vs_jaccard_keep_all": {
+          "diff": 0.036170212765957444,
+          "ci95": [
+            -0.019148936170212766,
+            0.08936170212765958
+          ]
+        },
+        "dense_vs_oracle_keep_all": {
+          "diff": -0.6531914893617021,
+          "ci95": [
+            -0.6936702127659574,
+            -0.6106382978723405
+          ]
+        },
+        "dense_vs_oracle_recency": {
+          "diff": -0.01276595744680851,
+          "ci95": [
+            -0.023404255319148935,
+            -0.00425531914893617
+          ]
+        },
+        "future_oracle_minus_best_online_retention": 0.9638297872340426
+      },
+      "single_evidence": {
+        "mixed_keepall_dense_vs_recency_recency": {
+          "diff": 0.6781609195402298,
+          "ci95": [
+            0.6091954022988506,
+            0.7471264367816092
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.632183908045977,
+            "ci95": [
+              0.5574712643678161,
+              0.7068965517241379
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.04597701149425287,
+            "ci95": [
+              0.011494252873563218,
+              0.08620689655172414
+            ]
+          }
+        },
+        "reverse_order": {
+          "access": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.6781609195402298,
+            "ci95": [
+              0.6091954022988506,
+              0.7471264367816092
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.3160919540229885,
+          "query_awareness": 0.3620689655172413
+        },
+        "dense_vs_jaccard_keep_all": {
+          "diff": 0.3160919540229885,
+          "ci95": [
+            0.22413793103448276,
+            0.39655172413793105
+          ]
+        },
+        "dense_vs_oracle_keep_all": {
+          "diff": -0.3160919540229885,
+          "ci95": [
+            -0.3850574712643678,
+            -0.2471264367816092
+          ]
+        },
+        "dense_vs_oracle_recency": {
+          "diff": -0.034482758620689655,
+          "ci95": [
+            -0.06321839080459771,
+            -0.011494252873563218
+          ]
+        },
+        "future_oracle_minus_best_online_retention": 0.9137931034482758
+      }
+    },
+    "50": {
+      "all": {
+        "mixed_keepall_dense_vs_recency_recency": {
+          "diff": 0.33191489361702126,
+          "ci95": [
+            0.28936170212765955,
+            0.37446808510638296
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.29148936170212764,
+            "ci95": [
+              0.24893617021276596,
+              0.33196808510638265
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.04042553191489362,
+            "ci95": [
+              0.023404255319148935,
+              0.059574468085106386
+            ]
+          }
+        },
+        "reverse_order": {
+          "access": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.33191489361702126,
+            "ci95": [
+              0.28936170212765955,
+              0.37446808510638296
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.14574468085106382,
+          "query_awareness": 0.18617021276595744
+        },
+        "dense_vs_jaccard_keep_all": {
+          "diff": 0.036170212765957444,
+          "ci95": [
+            -0.019148936170212766,
+            0.08936170212765958
+          ]
+        },
+        "dense_vs_oracle_keep_all": {
+          "diff": -0.6531914893617021,
+          "ci95": [
+            -0.6936702127659574,
+            -0.6106382978723405
+          ]
+        },
+        "dense_vs_oracle_recency": {
+          "diff": -0.02127659574468085,
+          "ci95": [
+            -0.036170212765957444,
+            -0.00851063829787234
+          ]
+        },
+        "future_oracle_minus_best_online_retention": 0.9361702127659575
+      },
+      "single_evidence": {
+        "mixed_keepall_dense_vs_recency_recency": {
+          "diff": 0.6781609195402298,
+          "ci95": [
+            0.6091954022988506,
+            0.7471264367816092
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.5804597701149425,
+            "ci95": [
+              0.5057471264367817,
+              0.6609195402298851
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.09770114942528736,
+            "ci95": [
+              0.05172413793103448,
+              0.14367816091954022
+            ]
+          }
+        },
+        "reverse_order": {
+          "access": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.6781609195402298,
+            "ci95": [
+              0.6091954022988506,
+              0.7471264367816092
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.29022988505747127,
+          "query_awareness": 0.3879310344827586
+        },
+        "dense_vs_jaccard_keep_all": {
+          "diff": 0.3160919540229885,
+          "ci95": [
+            0.22413793103448276,
+            0.39655172413793105
+          ]
+        },
+        "dense_vs_oracle_keep_all": {
+          "diff": -0.3160919540229885,
+          "ci95": [
+            -0.3850574712643678,
+            -0.2471264367816092
+          ]
+        },
+        "dense_vs_oracle_recency": {
+          "diff": -0.04597701149425287,
+          "ci95": [
+            -0.08045977011494253,
+            -0.017241379310344827
+          ]
+        },
+        "future_oracle_minus_best_online_retention": 0.8390804597701149
+      }
+    },
+    "100": {
+      "all": {
+        "mixed_keepall_dense_vs_recency_recency": {
+          "diff": 0.33191489361702126,
+          "ci95": [
+            0.28936170212765955,
+            0.37446808510638296
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.24893617021276596,
+            "ci95": [
+              0.20851063829787234,
+              0.29148936170212764
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.08297872340425531,
+            "ci95": [
+              0.059574468085106386,
+              0.11063829787234042
+            ]
+          }
+        },
+        "reverse_order": {
+          "access": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.33191489361702126,
+            "ci95": [
+              0.28936170212765955,
+              0.37446808510638296
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.12446808510638298,
+          "query_awareness": 0.2074468085106383
+        },
+        "dense_vs_jaccard_keep_all": {
+          "diff": 0.036170212765957444,
+          "ci95": [
+            -0.019148936170212766,
+            0.08936170212765958
+          ]
+        },
+        "dense_vs_oracle_keep_all": {
+          "diff": -0.6531914893617021,
+          "ci95": [
+            -0.6936702127659574,
+            -0.6106382978723405
+          ]
+        },
+        "dense_vs_oracle_recency": {
+          "diff": -0.06382978723404255,
+          "ci95": [
+            -0.08723404255319149,
+            -0.0425531914893617
+          ]
+        },
+        "future_oracle_minus_best_online_retention": 0.851063829787234
+      },
+      "single_evidence": {
+        "mixed_keepall_dense_vs_recency_recency": {
+          "diff": 0.6781609195402298,
+          "ci95": [
+            0.6091954022988506,
+            0.7471264367816092
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.45977011494252873,
+            "ci95": [
+              0.3793103448275862,
+              0.5459770114942529
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.21839080459770116,
+            "ci95": [
+              0.15517241379310345,
+              0.28160919540229884
+            ]
+          }
+        },
+        "reverse_order": {
+          "access": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.6781609195402298,
+            "ci95": [
+              0.6091954022988506,
+              0.7471264367816092
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.22988505747126436,
+          "query_awareness": 0.4482758620689655
+        },
+        "dense_vs_jaccard_keep_all": {
+          "diff": 0.3160919540229885,
+          "ci95": [
+            0.22413793103448276,
+            0.39655172413793105
+          ]
+        },
+        "dense_vs_oracle_keep_all": {
+          "diff": -0.3160919540229885,
+          "ci95": [
+            -0.3850574712643678,
+            -0.2471264367816092
+          ]
+        },
+        "dense_vs_oracle_recency": {
+          "diff": -0.10919540229885058,
+          "ci95": [
+            -0.15517241379310345,
+            -0.06321839080459771
+          ]
+        },
+        "future_oracle_minus_best_online_retention": 0.6666666666666667
+      }
+    },
+    "200": {
+      "all": {
+        "mixed_keepall_dense_vs_recency_recency": {
+          "diff": 0.33191489361702126,
+          "ci95": [
+            0.28936170212765955,
+            0.37446808510638296
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.1702127659574468,
+            "ci95": [
+              0.13617021276595745,
+              0.20638297872340425
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.16170212765957448,
+            "ci95": [
+              0.1276595744680851,
+              0.19574468085106383
+            ]
+          }
+        },
+        "reverse_order": {
+          "access": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.33191489361702126,
+            "ci95": [
+              0.28936170212765955,
+              0.37446808510638296
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.0851063829787234,
+          "query_awareness": 0.24680851063829787
+        },
+        "dense_vs_jaccard_keep_all": {
+          "diff": 0.036170212765957444,
+          "ci95": [
+            -0.019148936170212766,
+            0.08936170212765958
+          ]
+        },
+        "dense_vs_oracle_keep_all": {
+          "diff": -0.6531914893617021,
+          "ci95": [
+            -0.6936702127659574,
+            -0.6106382978723405
+          ]
+        },
+        "dense_vs_oracle_recency": {
+          "diff": -0.13617021276595745,
+          "ci95": [
+            -0.16595744680851063,
+            -0.10638297872340426
+          ]
+        },
+        "future_oracle_minus_best_online_retention": 0.5234042553191489
+      },
+      "single_evidence": {
+        "mixed_keepall_dense_vs_recency_recency": {
+          "diff": 0.6781609195402298,
+          "ci95": [
+            0.6091954022988506,
+            0.7471264367816092
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.29310344827586204,
+            "ci95": [
+              0.21839080459770116,
+              0.367816091954023
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.3850574712643678,
+            "ci95": [
+              0.3103448275862069,
+              0.4540229885057471
+            ]
+          }
+        },
+        "reverse_order": {
+          "access": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.6781609195402298,
+            "ci95": [
+              0.6091954022988506,
+              0.7471264367816092
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.14655172413793102,
+          "query_awareness": 0.5316091954022988
+        },
+        "dense_vs_jaccard_keep_all": {
+          "diff": 0.3160919540229885,
+          "ci95": [
+            0.22413793103448276,
+            0.39655172413793105
+          ]
+        },
+        "dense_vs_oracle_keep_all": {
+          "diff": -0.3160919540229885,
+          "ci95": [
+            -0.3850574712643678,
+            -0.2471264367816092
+          ]
+        },
+        "dense_vs_oracle_recency": {
+          "diff": -0.16666666666666666,
+          "ci95": [
+            -0.22413793103448276,
+            -0.11494252873563218
+          ]
+        },
+        "future_oracle_minus_best_online_retention": 0.44252873563218387
+      }
+    }
+  },
+  "by_type_headline": {
+    "knowledge-update": {
+      "n": 72,
+      "recency+dense": {
+        "recall": 0.0,
+        "retention": 0.013888888888888888
+      },
+      "recency+recency": {
+        "recall": 0.0,
+        "retention": 0.013888888888888888
+      },
+      "keep_all+dense": {
+        "recall": 0.16666666666666666,
+        "retention": 1.0
+      }
+    },
+    "multi-session": {
+      "n": 121,
+      "recency+dense": {
+        "recall": 0.0,
+        "retention": 0.008264462809917356
+      },
+      "recency+recency": {
+        "recall": 0.0,
+        "retention": 0.008264462809917356
+      },
+      "keep_all+dense": {
+        "recall": 0.09917355371900827,
+        "retention": 1.0
+      }
+    },
+    "single-session-assistant": {
+      "n": 56,
+      "recency+dense": {
+        "recall": 0.125,
+        "retention": 0.125
+      },
+      "recency+recency": {
+        "recall": 0.0,
+        "retention": 0.125
+      },
+      "keep_all+dense": {
+        "recall": 0.8928571428571429,
+        "retention": 1.0
+      }
+    },
+    "single-session-preference": {
+      "n": 30,
+      "recency+dense": {
+        "recall": 0.1,
+        "retention": 0.1
+      },
+      "recency+recency": {
+        "recall": 0.0,
+        "retention": 0.1
+      },
+      "keep_all+dense": {
+        "recall": 0.5666666666666667,
+        "retention": 1.0
+      }
+    },
+    "single-session-user": {
+      "n": 64,
+      "recency+dense": {
+        "recall": 0.09375,
+        "retention": 0.140625
+      },
+      "recency+recency": {
+        "recall": 0.015625,
+        "retention": 0.140625
+      },
+      "keep_all+dense": {
+        "recall": 0.71875,
+        "retention": 1.0
+      }
+    },
+    "temporal-reasoning": {
+      "n": 127,
+      "recency+dense": {
+        "recall": 0.031496062992125984,
+        "retention": 0.07086614173228346
+      },
+      "recency+recency": {
+        "recall": 0.0,
+        "retention": 0.07086614173228346
+      },
+      "keep_all+dense": {
+        "recall": 0.15748031496062992,
+        "retention": 1.0
+      }
+    }
+  },
+  "ceiling_check": {
+    "n_cells": 100,
+    "violations": []
+  }
+}
