@@ -94,8 +94,8 @@ from selection, and from unequal access?} We model bounded memory as a pair of r
 elementary bound that recall cannot exceed the retention rate, and cross five retention rules with
 five selection rules on identical seeded streams (Figure~\ref{fig:schematic}). Items are discrete on
 purpose, so whether a fact survived retention is observed, not inferred. On a controlled benchmark
-we ask how much of an apparent query-aware advantage remains at matched access (RQ1), whether a
-better retriever can compensate for memory pressure (RQ2), whether benchmark properties create gains
+we ask how much of an apparent query-aware advantage remains at matched access (RQ1), whether
+selection loses ground as memory pressure rises (RQ2), whether benchmark properties create gains
 without query signal (RQ3), whether recall predicts reader accuracy (RQ4), and which failures remain
 (RQ5). We then ask whether the answers hold on natural text and dialogue, and how much a retention
 rule that knew the future questions could add.
@@ -229,7 +229,8 @@ The inequality holds query by query because $E \subseteq M_T$; it is elementary,
 that no selection rule, however strong, can recover an evicted fact. It assumes that memory stores
 observations as discrete items and that recall credits only a retained item. A memory that
 summarizes, infers, or reconstructs information has a different bound: whether the required
-information survives into the store. Section~\ref{sec:locomo} measures that bound through provenance. Equality holds exactly when
+information survives into the store. Item survival is undefined for such memories, so rather than run them
+end to end we measure that bound by provenance and answer containment (Section~\ref{sec:locomo}). Equality holds exactly when
 selection never displaces a retained target. The \emph{unbounded} rule $R_\infty$ sets
 $M_T = \{x_1,\dots,x_T\}$.
 
@@ -270,8 +271,9 @@ admits only non-distractors. It reads the generator's ground-truth label and is 
 tokens with a recency tie-break; \textsc{dense} ranks by cosine similarity
 $\langle \mathbf{e}(q), \mathbf{e}(x)\rangle$ of L2-normalized 768-d sentence embeddings
 $\mathbf{e}(\cdot)$ from \texttt{all-mpnet-base-v2} \citep{song2020mpnet,reimers-gurevych-2019-sentence};
-\textsc{oracle} exposes the target whenever it was retained. We call the Jaccard rule
-\emph{query-similarity}; \textsc{dense} is the only rule that uses learned representations. Because
+\textsc{oracle} exposes the target whenever it was retained. \textsc{dense} is the only learned rule;
+we use a standard encoder, not the strongest available, because Eq.~\ref{eq:ceiling} binds any
+selector, so a stronger one could only move recall toward the same ceiling. Because
 the vocabularies are closed, all 353 realizable strings were embedded once, making \textsc{dense}
 exactly deterministic.
 
@@ -338,11 +340,11 @@ recency selector).}
 \label{fig:main}
 \end{figure*}
 
-\subsection{RQ2: Can a better retriever compensate for memory pressure?}
+\subsection{RQ2: As memory pressure rises, does selection lose ground, or only retention?}
 \label{sec:pressure}
 
-If selection could compensate for retention, query-aware recall would degrade more slowly than the
-retention rate as pressure rises. We varied budget, delay, and distractor density
+If selection lost ground under pressure, query-aware recall would fall below the retention rate; if
+only retention did, the two would fall together. We varied budget, delay, and distractor density
 (Tables~\ref{tab:budget}--\ref{tab:density} in Appendix~\ref{app:tables}).
 
 \paragraph{Budget.} Under recency retention with query-aware selection, recall rose
@@ -357,8 +359,9 @@ $0$--$2$, $3$--$5$, and $6$--$9$ facts. Type-oracle retention yielded $100\% \to
 unbounded retention stayed at $100\%$. Selection is oracle-equivalent in every one of these rows, so
 the decline is not a retrieval failure. By the time the query arrives, the fact is gone, and no scorer
 can rank an item that is no longer stored. Filtering distractors with the privileged type-oracle
-delays the drop but does not remove it. Higher distractor density mainly helps the privileged rule
-(Appendix~\ref{app:tables}).
+delays the drop but does not remove it. In every bounded cell of the budget, delay, and density
+sweeps, query-aware recall equals the retention rate (Appendix~\ref{app:tables}): selection never
+loses ground; only retention does.
 
 \subsection{RQ3: Can benchmark properties produce query-aware gains without query signal?}
 \label{sec:artifacts}
@@ -687,7 +690,8 @@ system message ``Reply with only the answer: a single word or short phrase, no e
 first non-empty line of the reply is scored. The system message and line rule were fixed before
 any result was inspected, because a chat model otherwise answers in full sentences that exact match
 would score as wrong regardless of content.
-No model was trained. All runs used one Apple-silicon laptop: FLAN-T5 on the MPS backend and
+No model was trained. Qwen3.5-9B ran as the 4-bit build that Ollama serves by default, which fits in
+a laptop's memory. All runs used one Apple-silicon laptop: FLAN-T5 on the MPS backend and
 Qwen3.5-9B through Ollama (about 10 minutes for all 1{,}500 queries).
 
 \paragraph{Formatting failures.} One cell of Table~\ref{tab:llm} departs from the pattern of accuracy
@@ -794,7 +798,7 @@ has 149 judged questions (one malformed judge response).}
 whose items are not observations, whether the required information survives must be measured with a
 matching rule, and the rule matters. Crediting an observation by the turn it cites, 81.7\%
 $[79.3, 84.4]$ of evidence turns are covered. We also asked a blinded LLM judge (Gemini 2.5 Flash Lite,
-temperature 0) which observations of the evidence session state enough to reach the gold answer. By
+temperature 0; a model family different from our readers and from the audit model below) which observations of the evidence session state enough to reach the gold answer. By
 that rule, 74.3\% $[69.9, 77.7]$ of 1{,}121 questions are covered. The judge's response for one
 further question was malformed; counting it either way gives 74.2\% or 74.3\%. The two rules disagree on
 individual questions. Because neither had been validated, a second model (Claude Opus 5.5), blinded
