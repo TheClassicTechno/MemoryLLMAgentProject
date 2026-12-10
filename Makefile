@@ -30,6 +30,7 @@ test:
 tables:
 	$(PYTHON) neurips_experiments/make_naacl_llm_table.py
 	$(PYTHON) neurips_experiments/make_tables.py
+	$(PYTHON) neurips_experiments/make_summary_table.py
 
 # Parses every number in the nine hand-laid NAACL tables (and the numbers quoted in their
 # captions) and checks each against the result JSONs at the printed precision. Read-only:

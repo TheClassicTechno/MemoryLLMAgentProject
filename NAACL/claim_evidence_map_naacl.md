@@ -147,3 +147,11 @@ post hoc: `results/extensions/locomo_notes_posthoc_control_by_category.json` (`l
 | E4 | Control 8.7, highest of bounded memories | 8.7 vs 2.0/2.0/4.2 | `control.*` |
 | E5 | Temporal: notes 49.6 own, 23.2 control (**post hoc**) | | posthoc `by_category.2.N` |
 | E6 | Non-temporal: notes 29.6 vs raw 12.6, +17.0 [+13.9,+19.8], control 3.9; summaries 18.5, observations 26.4 | | `excluding_category_2.*`, `excluding_category_2.N_minus_R`; posthoc `excluding_category_2.N.control` |
+
+## Figure: decomposition terms vs K (added 2026-12-09)
+Script: `neurips_experiments/fig_decomposition_k.py` -> `NAACL/submission/fig_decomp_k.pdf`. Every plotted value is written to `results/extensions/fig_decomp_k_values.json`. The script reads the JSONs directly, so no value is transcribed by hand.
+
+| # | Claim | Value | JSON field |
+|---|---|---|---|
+| G1 | LoCoMo access / query awareness per K (25, 50, 100, 200) | +48.3/+2.7, +44.0/+7.0, +38.3/+12.7, +27.8/+23.2 | `locomo_stream_results.json` -> `contrasts.K.{access_keepall_dense_vs_recency_dense, query_awareness_recency_dense_vs_recency_recency}` (equal to Table tab:locomo, checked 2026-12-09) |
+| G2 | LongMemEval access / query awareness per K | +31.1/+2.1, +29.1/+4.0, +24.9/+8.3, +17.0/+16.2 | `longmemeval_stream_results.json` -> `contrasts.K.all.paper_order` (equal to row M3) |
