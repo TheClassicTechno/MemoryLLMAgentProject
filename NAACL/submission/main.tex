@@ -108,7 +108,7 @@ condition of every comparison and report recall beside the retention rate that b
 \item Evidence that \textbf{mixed comparisons mislead}: $+33.2$ pp falls to $+4.0$ pp at matched
 access on LongMemEval and $+68.7$ to $+15.5$ pp on the controlled benchmark, with the same pattern on
 SQuAD and LoCoMo. Any split between the two depends on the attribution order and the budget
-(Sections~\ref{sec:results}--\ref{sec:squad}).
+(Sections~\ref{sec:results}--\ref{sec:transfer}).
 \item Evidence that \textbf{the headroom lies in retention}: under recency retention, recall falls to
 $0\%$ for old targets, and on LoCoMo a rule that knows the future questions retains evidence for
 $53.4$ pp more questions than the best query-blind rule (Section~\ref{sec:discussion}).
@@ -323,7 +323,7 @@ retriever changes recall by $+0.00$ pp $[+0.00, +0.00]$ relative to both the lex
 oracle selector, under bounded and unbounded retention alike. Across all 50 cells (both query
 types), no selection rule exceeded its row's retention rate. The \emph{saturation} of selection is a
 property of this generator, in which an informative query token-matches its target. The
-\emph{ceiling} is not: Section~\ref{sec:squad} shows that on natural text a dense retriever does
+\emph{ceiling} is not: Section~\ref{sec:transfer} shows that on natural text a dense retriever does
 improve selection yet still never passes the retention rate.
 
 \begin{figure*}[t]
@@ -431,7 +431,7 @@ answering errors but not memory failures.
 
 % ------------------------------------------------------------------------------------------------
 \section{Do the Findings Hold on Natural Text and Dialogue?}
-\label{sec:squad}
+\label{sec:transfer}
 % ------------------------------------------------------------------------------------------------
 
 \subsection{Natural text: SQuAD}
@@ -442,8 +442,7 @@ therefore reran the identical grid on SQuAD v1.1 development questions
 the target paragraph was split into sentences; the sentence containing the answer span is the
 required fact, and the stream is padded to ten sentences with sentences drawn from unrelated
 paragraphs (Appendix~\ref{app:squad}). The distractors are ordinary English on other topics, so
-nothing marks them, and the query is the real SQuAD question rather than a template. The retention
-rules, selection rules, metric, and bootstrap were imported and called unmodified.
+nothing marks them, and the query is the real SQuAD question rather than a template. All rules, the metric, and the bootstrap were reused unmodified.
 
 \input{tables/tab_squad}
 
@@ -504,17 +503,20 @@ for 51.2\% of questions $[46.4, 56.4]$, $+26.6$ pp over lexical overlap, and und
 buffer it falls $1.9$ pp $[1.2, 2.6]$ below the oracle. On conversational queries, then, both stages
 fail measurably, and the decomposition separates them.
 
-\paragraph{Extracted memory trades coverage for density.} LoCoMo also releases per-session
-\emph{observations}: facts extracted from the dialogue, each citing its source turns. Whether such a
-store retains the needed information depends on the matching rule: 81.7\% $[79.3, 84.4]$ of
-evidence turns are covered by citation, 74.3\% $[69.9, 77.7]$ of questions by a blinded LLM judge,
-and 52.9\% $[39.4, 65.6]$ by a second-model audit of 80 questions, under which both automatic rules
-over-credit (Appendix~\ref{app:locomo-conv}). At a matched token budget the extracted store still
-holds more evidence by both automatic rules, 26.1\% (citation) or 23.9\% $[20.1, 27.9]$ (judge)
-against 9.0\% for raw turns at $K{=}50$; this advantage is untested under the audited criterion.
-Summaries at the same budget also hold more answers: on non-temporal questions, released session
-summaries contain 18.5\% and notes from our own query-blind summarizer 29.6\%, against 12.6\% for raw
-turns (answer containment; pre-registered; Appendix~\ref{app:summaries}).
+% Source: observation coverage and matched-budget numbers: results/naacl/locomo_stream_results.json
+% (compressed.*) and the audit result files (claim map L8-L9, D-rows); summaries and notes:
+% results/extensions/locomo_released_summary_results.json and locomo_notes_results.json (claim map D, E rows).
+\paragraph{Derived memories hold more per token.} LoCoMo also releases memories derived from the
+dialogue: per-session \emph{observations}, extracted facts that cite their source turns, and session
+summaries. Whether such a store keeps an answer depends on the matching rule: an unbounded
+observation store covers 81.7\% $[79.3, 84.4]$ of evidence turns by citation, 74.3\% $[69.9, 77.7]$
+of questions by an LLM judge, and 52.9\% $[39.4, 65.6]$ by a second-model audit of 80 questions
+(Appendix~\ref{app:locomo-conv}). In the space of 50 raw turns, derived memories still hold more:
+observations cover 26.1\% of evidence by citation against 9.0\% for raw turns; on non-temporal
+questions, released summaries contain the answer for 18.5\% and our query-blind notes for 29.6\%,
+against 12.6\% for raw turns (answer containment; pre-registered against raw turns, exploratory
+between summaries and notes; Appendix~\ref{app:summaries}). Consolidation likewise pays under tight
+budgets in \citet{kang2026retain}. The observation advantage is untested under the audited criterion.
 
 \subsection{Long chat histories: LongMemEval}
 \label{sec:lme}
@@ -579,7 +581,7 @@ retriever recovers what was evicted.
 
 \textbf{Benchmark realism.} The main environment is synthetic and small (10 facts, 2 queries per
 episode) and is built so that selection is exactly solvable under informative queries; the 100\%
-entries are construction ceilings. Section~\ref{sec:squad} answers the strongest form of this
+entries are construction ceilings. Section~\ref{sec:transfer} answers the strongest form of this
 objection. LoCoMo (Section~\ref{sec:locomo}) adds multi-session dialogue, but with only ten
 conversations, so its intervals rest on ten independent units, and all its questions are asked at
 the end of the conversation. Our numbers therefore \emph{bound} what selection contributes rather than estimating it on a
