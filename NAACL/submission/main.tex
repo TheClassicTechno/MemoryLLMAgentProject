@@ -476,12 +476,22 @@ unmodified (type-oracle needs distractor labels, which LoCoMo lacks), with $k{=}
 $K \in \{25, 50, 100, 200\}$ turns; $K{=}50$ was fixed in advance as the headline budget.
 Intervals bootstrap over the ten conversations.
 
-\input{tables/tab_locomo}
+% Source: neurips_experiments/fig_decomposition_k.py -> fig_decomp_k.pdf; plotted values in
+% results/extensions/fig_decomp_k_values.json (read from locomo_stream_results.json and
+% longmemeval_stream_results.json contrasts; identical to Tables tab:locomo and tab:lme).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_decomp_k.pdf}
+\caption{Access and query-awareness terms of the mixed comparison (Eq.~\ref{eq:decomp}) against
+buffer size $K$, with 95\% bootstrap intervals. Access dominates small buffers.}
+\label{fig:decompk}
+\end{figure}
 
 \paragraph{The ceiling holds and the mixed comparison overstates the matched-budget gain.} Recall never exceeded the
 retention rate in any of the 80 cells. At $K{=}50$ the mixed contrast of Eq.~\ref{eq:decomp},
 $+51.0$ pp $[+46.3, +56.3]$, splits into $+44.0$ pp $[+39.4, +49.3]$ of access and $+7.0$ pp
-$[+5.5, +8.4]$ of query awareness at matched access (Table~\ref{tab:locomo}). In the reverse order access
+$[+5.5, +8.4]$ of query awareness at matched access (Figure~\ref{fig:decompk}; Table~\ref{tab:locomo} in
+Appendix~\ref{app:locomo-conv}). In the reverse order access
 contributes nothing at any $K$, because a recency selector reads the most recent turns either way;
 the Shapley average at $K{=}50$ is $+22.0$ pp access and $+29.0$ pp query awareness. Access exceeds query awareness in each of the ten conversations
 (Appendix~\ref{app:locomo-conv}). The split depends on
@@ -522,9 +532,9 @@ budget; intervals bootstrap over questions. Design and predictions were committe
 \paragraph{Access again dominates the mixed gap.} The ceiling held in all 100 cells. At $K{=}50$ a
 recency buffer retained all evidence for 6.4\% $[4.3, 8.7]$ of questions, and the mixed contrast,
 $+33.2$ pp $[+28.9, +37.4]$, splits into $+29.1$ pp $[+24.9, +33.2]$ of access and $+4.0$ pp
-$[+2.3, +6.0]$ of query awareness at matched access (Table~\ref{tab:lme} in Appendix~\ref{app:lme}); the Shapley average is
-$+14.6$ pp access and $+18.6$ pp query awareness. As on LoCoMo, the query-awareness term grows with the budget, reaching
-$+16.2$ pp at $K{=}200$. Retrieval is far from saturated: with the full history, dense
+$[+2.3, +6.0]$ of query awareness at matched access (Figure~\ref{fig:decompk}; Table~\ref{tab:lme}); the Shapley average is
+$+14.6$ pp access and $+18.6$ pp query awareness; as on LoCoMo, query awareness grows with $K$.
+Retrieval is far from saturated: with the full history, dense
 retrieval exposes every evidence turn for only 33.4\% $[29.1, 37.7]$ of questions, not distinguishably
 more than lexical overlap ($+3.6$ pp
 $[-1.9, +8.9]$).
@@ -756,6 +766,8 @@ $K = 25, 50, 100, 200$, and the online rules reproduce the committed LoCoMo rete
 
 \section{LoCoMo: Per-Conversation Results and Retention Audit}
 \label{app:locomo-conv}
+
+\input{tables/tab_locomo}
 
 \paragraph{Per conversation.} Table~\ref{tab:locomo-conv} gives the $K{=}50$ quantities of
 Section~\ref{sec:locomo} for each conversation, recomputed with the unchanged study code (the pooled
