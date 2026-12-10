@@ -68,53 +68,53 @@ consolidate salient facts \citep{chhikara2025mem0,xu2025amem}. Benchmarks for su
 report end-to-end question-answering accuracy over long interactions
 \citep{maharana-etal-2024-evaluating,wu2025longmemeval,hu2025memoryagentbench}.
 
+% Source: +33.2 and +4.0 from results/extensions/longmemeval_stream_results.json
+% (contrasts.50.all.mixed_keepall_dense_vs_recency_recency.diff = 0.3319;
+%  contrasts.50.all.paper_order.query_awareness.diff = 0.0404); +68.7/+15.5 from
+% results/neurips/study_results.json; 53.4 from results/extensions/future_oracle_results.json
+% (locomo.50.headroom_vs_best_online.diff = 0.5339); 127--26,031 tokens: ACL/lit_search.txt (Mem0 table).
 Under a memory budget, these systems make two separate decisions. \textbf{Retention} decides, as
-each observation arrives, which items stay in a store of fixed size. It cannot see the future query.
-\textbf{Selection} decides, once a query arrives, which stored items to pass to the reader. It can
-use the query. One system can beat another because it retains better, because it selects better, or
-because it was allowed to read history that its competitor had to discard. A single end-to-end score
-does not say which. The distinction matters in practice: a practitioner who picks a retriever on the
-strength of a comparison in which it read the full history can lose the gain once the store is
-bounded in deployment.
+each observation arrives, which items stay in a store of fixed size; it cannot see the future query.
+\textbf{Selection} decides, once a query arrives, which stored items reach the reader; it can use
+the query. One system can beat another because it retains better, because it selects better, or
+because it read history that its competitor had to discard, and a single end-to-end score does not
+say which. Published rankings do place systems whose per-query context differs by two orders of
+magnitude side by side (Section~\ref{sec:related}), and the gap matters. On LongMemEval, a query-aware
+retriever that reads the full history beats a bounded recency baseline by $+33.2$ pp of evidence
+recall; given the same 50-turn store, its gain is $+4.0$ pp (Section~\ref{sec:lme}). Chosen on the
+first comparison, it would lose most of its gain once memory is bounded. An earlier
+version of the present benchmark shows how easily this happens: its strongest methods re-ranked the
+complete history while its weakest saw only a bounded buffer, and two generator defects
+(Section~\ref{sec:artifacts}) did the rest.
 
-We found this confound in practice. An earlier open-source version of the present benchmark ranked
-five memory heuristics; its strongest methods re-ranked the complete history while its weakest saw
-only a bounded buffer, and two generator defects, a query template that dropped the identifying
-token and a literal distractor marker (Section~\ref{sec:artifacts}), did the rest. The large,
-stable ranking measured the evaluation rather than the methods.
+Recent work locates memory losses by stage, mainly through a reader's accuracy
+\citep{yu2026whenloss,huang2026contextfact}. We ask the question at the level of items:
+\emph{when one memory method beats another under a budget, how much of the gap comes from retention,
+from selection, and from unequal access?} We model bounded memory as a pair of rules, note the
+elementary bound that recall cannot exceed the retention rate, and cross five retention rules with
+five selection rules on identical seeded streams (Figure~\ref{fig:schematic}). Items are discrete on
+purpose, so whether a fact survived retention is observed, not inferred. On a controlled benchmark
+we ask how much of an apparent query-aware advantage remains at matched access (RQ1), whether a
+better retriever can compensate for memory pressure (RQ2), whether benchmark properties create gains
+without query signal (RQ3), whether recall predicts reader accuracy (RQ4), and which failures remain
+(RQ5). We then ask whether the answers hold on natural text and dialogue, and how much a retention
+rule that knew the future questions could add.
 
-We ask: \emph{when one memory method appears to beat another under a budget, how much of the gap
-comes from retention, from selection, and from unequal access?} We model bounded memory as a pair of
-rules, state the elementary bound that recall cannot exceed the retention rate, and build a factorial
-benchmark that crosses retention with selection on identical seeded episodes
-(Figure~\ref{fig:schematic}). The benchmark stores discrete facts on purpose. With discrete items,
-whether a fact survived retention is observable exactly, so every retention failure can be
-separated from every selection failure. Summarizing and extracting memories fit the same formalism,
-as retention rules whose stored items are functions of the stream (Section~\ref{sec:discussion}), and
-we test one such memory on LoCoMo (Section~\ref{sec:locomo}). We then test the conclusions on natural
-text (SQuAD) and on two long-conversation benchmarks (LoCoMo, LongMemEval), and check whether recall
-predicts the answer accuracy of language-model readers. The
-general lesson is simple: a reported memory advantage is interpretable only together with the access
-condition under which it was measured and the retention rate that bounds it.
-
-Our core contributions are:
+Our contributions are:
 \begin{itemize}\itemsep1pt \parskip0pt \parsep0pt
-\item A \textbf{retention $\times$ selection benchmark} that crosses five retention rules with five
-selection rules on identical episodes, and a reporting protocol: state the access condition of every
-comparison and report recall beside the retention rate that bounds it (Section~\ref{sec:method}).
-\item Evidence that \textbf{mixed comparisons mislead}: a $+68.7$ pp apparent advantage falls to
-$+15.5$ pp at matched bounded access. Access and selection interact (full-history access helps a
-query-aware selector by $+53.2$ pp and a recency selector by $0$), so any split between them depends
-on the order of attribution. Under bounded retention, no selection rule
-(including a 768-d dense retriever) exceeds the retention rate, and recall falls to $0\%$ as the
-target recedes (Section~\ref{sec:results}).
-\item Replications on \textbf{SQuAD}, \textbf{LoCoMo}, and \textbf{LongMemEval}: the retention
-ceiling holds in every cell and access dominates the mixed gap at the headline budget, but the
-synthetic dense-equals-lexical result does not transfer, and any access/selection split depends on
-the budget and on the attribution order. A privileged future oracle shows how much a better
-retention rule could add. We also identify two \textbf{benchmark artifacts} that create spurious
-query-aware gains, and show with two LLM readers that recall predicts answer accuracy
-(Sections~\ref{sec:artifacts}--\ref{sec:discussion}).
+\item A \textbf{retention $\times$ selection benchmark} and a reporting protocol: state the access
+condition of every comparison and report recall beside the retention rate that bounds it
+(Section~\ref{sec:method}).
+\item Evidence that \textbf{mixed comparisons mislead}: $+33.2$ pp falls to $+4.0$ pp at matched
+access on LongMemEval and $+68.7$ to $+15.5$ pp on the controlled benchmark, with the same pattern on
+SQuAD and LoCoMo. Any split between the two depends on the attribution order and the budget
+(Sections~\ref{sec:results}--\ref{sec:squad}).
+\item Evidence that \textbf{the headroom lies in retention}: under recency retention, recall falls to
+$0\%$ for old targets, and on LoCoMo a rule that knows the future questions retains evidence for
+$53.4$ pp more questions than the best query-blind rule (Section~\ref{sec:discussion}).
+\item Two \textbf{benchmark artifacts} that create query-aware gains without query signal, and a
+check with two LLM readers that recall predicts answer accuracy
+(Sections~\ref{sec:artifacts}--\ref{sec:llm}).
 \end{itemize}
 
 % ------------------------------------------------------------------------------------------------
@@ -142,9 +142,8 @@ decisions (what to write, how to compress, what to evict, what to retrieve), and
 end to end. Headline comparisons on LoCoMo rank systems that answer from very different amounts of
 history: per-query context ranges from 127 to 26{,}031 tokens in one table
 \citep{chhikara2025mem0} and from 432 to 16{,}977 in another (its GPT-4o-mini rows; \citealp{xu2025amem}).
-Both papers report these counts, but their headline rankings do not hold the budget fixed. Rather
-than propose another system, we treat each mechanism as a retention rule followed by a selection rule
-(Section~\ref{sec:discussion}).
+Both papers report these counts, but their headline rankings do not hold the budget fixed. We treat
+each mechanism as a retention rule followed by a selection rule (Section~\ref{sec:discussion}).
 
 \paragraph{Evaluating long-term memory.} LoCoMo \citep{maharana-etal-2024-evaluating} evaluates
 question answering, summarization, and generation over very long dialogues; MemoryAgentBench
