@@ -547,16 +547,15 @@ $[-1.9, +8.9]$).
 
 \paragraph{Beyond fact buffers.} Memories that summarize, extract, or rewrite observations
 \citep{wang2023recursively,chhikara2025mem0,xu2025amem} are retention rules with derived items,
-bounded by whether the needed information survives into the store. On LoCoMo that is 82\%, 74\%, or
-53\% by matching rule (Section~\ref{sec:locomo}), so the rule must be reported.
+bounded by whether the needed information survives into the store; since that depends on the
+matching rule (Section~\ref{sec:locomo}), the rule must be reported.
 
 \paragraph{How much could better retention add?} A privileged \emph{future oracle} that knows every
 question to be asked and keeps the $K$ items completing the most of them (Belady's offline policy;
 Appendix~\ref{app:lme}) bounds the headroom. With one or two questions per stream it keeps every
 target at our budgets by construction. On LoCoMo, where about 112 questions share each buffer, it retains the
 evidence turn for 62.6\% $[58.6, 67.7]$ of questions at $K{=}50$, $+53.4$ pp $[+49.8, +57.8]$ above
-the best query-blind rule (random admission, 9.2\%). That gap, not the
-choice of retriever, is where a better answer to our title question would pay off.
+the best query-blind rule (random admission, 9.2\%).
 
 \paragraph{Availability is not accuracy.} Our access terms measure whether evidence reaches the
 reader, not whether answers improve: readers can do worse with a long context than with a short,
@@ -571,9 +570,10 @@ accuracy, to show whether a gap arises at retention or at selection. (iii) Strat
 recall by delay, where retention failures concentrate. (iv) Test for query-free shortcuts by scoring
 methods under uninformative queries.
 
-\paragraph{Conclusion.} Retention and selection are different decisions, and one accuracy number
-cannot tell them apart. At matched access, retention capped recall on all four datasets; no
-retriever recovers what was evicted.
+% Source: matched-access gains +4.0 (LongMemEval), +7.0 (LoCoMo), +15.5 (synthetic) vs mixed +33.2,
+% +51.0, +68.7 (Sections 4-5); retention headroom +53.4 vs dense-below-oracle 1.9 pp at K=50 (LoCoMo).
+\paragraph{Conclusion.} Held to the same store, query-aware retrieval gains far less than mixed
+comparisons suggest, and the larger headroom lies in what an agent keeps, not in how it retrieves.
 
 % ------------------------------------------------------------------------------------------------
 \section*{Limitations}
