@@ -338,4 +338,5 @@ The new rules change only which retained notes are selected; retention is unchan
    - How I read "some": the gap narrows by a measurable amount but stays clearly above zero.
    - LoCoMo, all turns kept: gap 48.8 → 35.9 pp. LoCoMo, K=50, recency: 1.9 → 1.2 pp [0.7, 1.6].
    - Not applicable where dense had no gap (synthetic with informative queries; SQuAD with recency retention).
+   - Not held on synthetic data with uninformative queries: the gaps are large and neither new rule narrows them. Under recency retention both score below dense (BM25 31.3, dense_rerank 35.3, dense 35.8; point estimates, no paired interval).
 4. Largest gain on LoCoMo: held. The stated reason (rewording and dates) was not tested, because there is no breakdown by question category.
