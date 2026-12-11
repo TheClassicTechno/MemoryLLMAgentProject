@@ -99,10 +99,11 @@ Run everything from the repo root. Each command lists where its output goes.
 
 | Study | Command | Writes |
 |---|---|---|
-| Synthetic grid (main harness) | `python neurips_experiments/study.py` | `results/neurips/study_results.json`, `per_question_records.jsonl` |
+| Synthetic grid (main harness) | `python neurips_experiments/study.py` | `results/neurips/study_results_task3.json`, `per_question_records_task3.jsonl` |
+| Task 3 grids (`bm25`, `dense_rerank`) | `python neurips_experiments/study.py`, `python neurips_experiments/squad_stream_study.py`, `python neurips_experiments/locomo_stream_study.py` | `results/neurips/study_results_task3.json`, `per_question_records_task3.jsonl`, `squad_stream_results_task3.json`, `results/naacl/locomo_stream_results_task3.json` |
 | Dense-embedding cache (only if rebuilding) | `python neurips_experiments/embed_cache.py` | `results/neurips/embeddings.npz`, `embeddings_meta.json` |
-| SQuAD replication | `python neurips_experiments/squad_stream_study.py` | `results/neurips/squad_stream_results.json` |
-| LoCoMo grid | `python neurips_experiments/locomo_stream_study.py` | `results/naacl/locomo_stream_results.json` |
+| SQuAD replication | `python neurips_experiments/squad_stream_study.py` | `results/neurips/squad_stream_results_task3.json` |
+| LoCoMo grid | `python neurips_experiments/locomo_stream_study.py` | `results/naacl/locomo_stream_results_task3.json` |
 | LoCoMo provenance (Gemini judge) | `python neurips_experiments/locomo_provenance_validation.py` | `results/naacl/locomo_provenance_validation.json`, `locomo_provenance_raw.jsonl` |
 | LoCoMo matched-budget re-score | `python neurips_experiments/locomo_provenance_budget.py` | `results/naacl/locomo_provenance_budget.json` |
 | LoCoMo per-conversation sensitivity | `python neurips_experiments/locomo_per_conversation.py` | `results/naacl/locomo_per_conversation.json` |
@@ -114,13 +115,12 @@ Run everything from the repo root. Each command lists where its output goes.
 
 Notes:
 
-- `study.py` overwrites its committed outputs. Because the results are tracked,
-  `git diff --stat results/` after a rerun shows whether anything changed. A correct
-  rerun changes nothing.
-- The LoCoMo scripts (`locomo_stream_study.py`, `locomo_per_conversation.py`) refuse to
-  overwrite an existing output file, and `locomo_provenance_validation.py` resumes from
-  its existing raw file. To rerun one from scratch, move the old output aside first and
-  compare.
+- `study.py`, `squad_stream_study.py` and `locomo_stream_study.py` write the `*_task3`
+  files and refuse to overwrite them. The original result files stay committed and are not
+  rewritten. To rerun one of these scripts, move its `*_task3` output aside first and compare.
+- `locomo_per_conversation.py` also refuses to overwrite an existing output file, and
+  `locomo_provenance_validation.py` resumes from its existing raw file. To rerun one from
+  scratch, move the old output aside first and compare.
 - `locomo_judge_audit.py` has two modes (`make`, `score`). The audit items and labels in
   `results/naacl/judge_audit/` are a blinded evaluation; do not open `key.json`,
   `annotations.json` or `results/naacl/locomo_judge_audit.json` if you are producing

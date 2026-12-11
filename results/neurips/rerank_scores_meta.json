@@ -1,0 +1,18 @@
+{
+  "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "rerank_candidates": 20,
+  "score": "raw relevance logit (activation_fn=Identity), float32",
+  "device": "cpu",
+  "batch_size": 64,
+  "max_length": 512,
+  "sentence_transformers": "5.1.2",
+  "transformers": "4.57.6",
+  "torch": "2.8.0",
+  "python": "3.9.6",
+  "machine": "arm64",
+  "n_queries": 33,
+  "n_texts": 320,
+  "n_pairs": 10560,
+  "note": "scores[i, j] is the score of (queries[i], texts[j])"
+}

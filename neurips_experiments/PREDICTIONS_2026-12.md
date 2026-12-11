@@ -308,3 +308,35 @@ absolute dates: a date answer often matches a date that belongs to another event
 **This corrects the Study D post-hoc reading above** ("summaries state absolute dates"): much of L's
 category-2 advantage may be spurious. Excluding category 2, the controls are 2.5 (R), 2.6 (O), 2.6 (L)
 and 3.9 (N), and N's own coverage is 29.6. The E5 contrast (+17.0 pp) is therefore the figure to rely on.
+
+---
+
+# Task 3: BM25 and dense + cross-encoder selection (Nick, written 2026-12-09, before any runs)
+
+## Predictions
+- **BM25 vs existing rules:** BM25 will beat Jaccard but stay below dense.
+- **Dense + cross-encoder vs dense:** a small gain (a few points of recall), not a large one.
+- **Gap to the retention ceiling:** the new rules will close some of the gap between recall and
+  retention, but a clear gap will remain.
+- **Where the gain is largest:** LoCoMo. Its questions often reword what was said and hinge on
+  dates, which is where word overlap (Jaccard) and plain similarity (dense) struggle most.
+  Re-ranking each candidate together with the question should help most there. SQuAD may also
+  improve, but its questions reuse the passage's wording, so the existing rules already do well
+  and there is less room to gain.
+
+The new rules change only which retained notes are selected; retention is unchanged by design.
+
+### Outcomes (added 2026-12-11, after the runs)
+
+1. BM25 beats Jaccard but stays below dense: partly held, partly failed.
+   - Held: BM25 beats Jaccard on LoCoMo (+28.8 pp, all turns kept) and SQuAD (+4.0 pp, all turns kept). It is at or below dense in every limited-memory LoCoMo setting, and on SQuAD in every retention rule except random.
+   - Failed: on LoCoMo with all turns kept, BM25 scores 53.3 vs dense 51.2 (point estimate; no paired interval). On SQuAD with random retention it is 40.0 vs 39.7 (point estimate; no paired interval).
+2. The reranker gives only a small gain over dense: failed in one setting.
+   - Held with limited memory on LoCoMo (+0.5 to +4.5 pp with recency retention; 0.0 to +5.8 pp across all retention rules) and on SQuAD (+0.3 with all turns kept, −0.3 with recency retention).
+   - Failed on LoCoMo with all turns kept: +12.9 pp [+9.8, +16.0], recall 51.2% → 64.1%.
+3. The new rules close some of the gap to the retention ceiling, but a clear gap remains: held.
+   - How I read "some": the gap narrows by a measurable amount but stays clearly above zero.
+   - LoCoMo, all turns kept: gap 48.8 → 35.9 pp. LoCoMo, K=50, recency: 1.9 → 1.2 pp [0.7, 1.6].
+   - Not applicable where dense had no gap (synthetic with informative queries; SQuAD with recency retention).
+   - Not held on synthetic data with uninformative queries: the gaps are large and the new rules do not consistently narrow them. Under recency retention both score below dense (BM25 31.3, dense_rerank 35.3, dense 35.8; point estimates, no paired interval).
+4. Largest gain on LoCoMo: held. The stated reason (rewording and dates) was not tested, because there is no breakdown by question category.

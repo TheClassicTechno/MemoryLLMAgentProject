@@ -66,11 +66,74 @@ def _embeddings():
     return _EMB
 
 
+# dense_rerank selection rule: the dense rule's top RERANK_CANDIDATES items, reordered
+# by a cross-encoder. The pool size is fixed here, before any grid is run with this
+# rule, and is the same for every dataset and budget. The model is pinned to an exact
+# Hub commit; `rerank_cache.py` computes the scores and records the revision.
+RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+RERANK_REVISION = "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+RERANK_CANDIDATES = 20
+
+_RERANK: dict[tuple[str, str], float] | None = None
+
+
+def _rerank_scores() -> dict[tuple[str, str], float]:
+    """Lazily load the precomputed cross-encoder scores, keyed by (query, text).
+
+    Built by `rerank_cache.py` for every (query, fact) pair the synthetic environment
+    can emit, mirroring `_embeddings()`: with the scores in a cache file the
+    dense_rerank rule is deterministic and needs only numpy at evaluation time. The
+    SQuAD and LoCoMo scripts fill `_RERANK` themselves, as they do `_EMB`.
+
+    Unlike the dense cache, a missing or mismatched file is an error rather than a
+    reason to skip the rule: scores from another model revision must not be mixed in.
+    """
+    global _RERANK
+    if _RERANK is None:
+        path = RESULTS_DIR / "rerank_scores.npz"
+        meta_path = RESULTS_DIR / "rerank_scores_meta.json"
+        if not path.exists() or not meta_path.exists():
+            raise FileNotFoundError(
+                f"{path} or its meta file is missing; build it with "
+                "neurips_experiments/rerank_cache.py"
+            )
+        meta = json.loads(meta_path.read_text())
+        if (meta.get("model"), meta.get("revision")) != (RERANK_MODEL, RERANK_REVISION):
+            raise RuntimeError(
+                f"{path} was built with {meta.get('model')}@{meta.get('revision')}, "
+                f"but study.py pins {RERANK_MODEL}@{RERANK_REVISION}"
+            )
+        import numpy as np
+
+        z = np.load(path)
+        # Read each array once: indexing `z[...]` decompresses the member every time.
+        queries, texts, table = z["queries"], z["texts"], z["scores"]
+        assert table.shape == (len(queries), len(texts)), table.shape
+        _RERANK = {
+            (str(q), str(t)): float(table[i, j])
+            for i, q in enumerate(queries)
+            for j, t in enumerate(texts)
+        }
+    return _RERANK
+
+
 def tokenize(text: str) -> set[str]:
     """Lowercase alphanumeric tokenization, shared by the environment, the
     selection rules and the metrics so that no rule benefits from a punctuation
     artifact."""
     return set(TOKEN_RE.findall(text.lower()))
+
+
+def token_list(text: str) -> list[str]:
+    """The same tokens as `tokenize`, in order and with repeats kept. BM25 scores term
+    frequency, which a set would discard; the token definition itself is identical."""
+    return TOKEN_RE.findall(text.lower())
+
+
+# BM25 selection rule: rank_bm25.BM25Okapi with the library's default parameters,
+# passed explicitly so a change of defaults cannot move a result. Version pinned in
+# requirements.txt.
+BM25_PARAMS = {"k1": 1.5, "b": 0.75, "epsilon": 0.25}
 
 
 # --------------------------------------------------------------------------
@@ -266,6 +329,13 @@ def retain(rule: str, facts: list[Fact], k: int, rng: random.Random) -> list[Fac
 # Selection rules (query-time, pick top-k from retained candidates)
 # --------------------------------------------------------------------------
 
+def rerank_pool(candidates: list[Fact], query: str) -> list[Fact]:
+    """The items the dense_rerank rule hands to the cross-encoder: the dense rule's
+    top RERANK_CANDIDATES (all candidates if there are fewer). Exposed so that a script
+    precomputing cross-encoder scores scores exactly the pairs the rule will look up."""
+    return select("dense", candidates, query, RERANK_CANDIDATES, -1, random.Random(0))
+
+
 def select(
     rule: str,
     candidates: list[Fact],
@@ -299,6 +369,46 @@ def select(
             return (float(qv @ emb[f.content]), f.timestamp)
 
         ranked = sorted(candidates, key=cos, reverse=True)
+    elif rule == "bm25":
+        # Okapi BM25 over the retained candidates only: document frequencies and the
+        # average length come from the buffer, never from evicted items, so the rule
+        # sees exactly what the other selection rules see. Ties (including the
+        # all-zero case of a query with no lexical overlap) go to the most recent
+        # item, as in the Jaccard rule.
+        # Two properties of rank_bm25 0.2.2 worth knowing when reading results: a
+        # term present in more than half of the candidates gets a floored weight of
+        # epsilon * (mean IDF) instead of its negative IDF, and with only two
+        # candidates every IDF is <= 0, so the ranking is uninformative (harmless
+        # in the grids here, where the retrieval budget then covers the buffer).
+        from rank_bm25 import BM25Okapi
+
+        scores = BM25Okapi(
+            [token_list(f.content) for f in candidates], **BM25_PARAMS
+        ).get_scores(token_list(query))
+        scores = [float(x) for x in scores]
+        assert all(x == x and abs(x) != float("inf") for x in scores), (
+            "BM25 produced a non-finite score (a candidate with no tokens?)"
+        )
+        order = sorted(
+            range(len(candidates)),
+            key=lambda i: (scores[i], candidates[i].timestamp),
+            reverse=True,
+        )
+        ranked = [candidates[i] for i in order]
+    elif rule == "dense_rerank":
+        # Two stages. First the dense rule, unchanged, picks its top
+        # RERANK_CANDIDATES; then a cross-encoder scores each (query, item) pair and
+        # the pool is reordered by that score alone (the dense score is discarded).
+        # Ties go to the most recent item. An item outside the pool cannot be
+        # returned, so this rule is capped by the dense rule's recall at
+        # RERANK_CANDIDATES as well as by retention.
+        assert k <= RERANK_CANDIDATES, "retrieval budget exceeds the rerank pool"
+        scores = _rerank_scores()
+        ranked = sorted(
+            rerank_pool(candidates, query),
+            key=lambda f: (scores[(query, f.content)], f.timestamp),
+            reverse=True,
+        )
     elif rule == "oracle":
         ranked = sorted(
             candidates, key=lambda f: (f.fact_id == required_fact_id, f.timestamp), reverse=True
@@ -320,6 +430,39 @@ SELECTION_RULES = ["random", "recency", "jaccard", "dense", "oracle"]
 
 if not (RESULTS_DIR / "embeddings.npz").exists():  # dense rule is optional
     SELECTION_RULES = [r for r in SELECTION_RULES if r != "dense"]
+
+# The two Task 3 rules (design/prespec_task3_selection.md). Kept out of SELECTION_RULES,
+# which other scripts and the invariant tests read as the committed 5-rule grid; the Task 3
+# grids append these as extra columns. Every cell seeds its own generator, so the extra
+# columns do not move any existing cell.
+TASK3_SELECTION_RULES = ["bm25", "dense_rerank"]
+
+# Task 3 contrasts, as (name, (retention, selection), (retention, selection)): a - b.
+TASK3_CONTRASTS = [
+    ("bm25_vs_jaccard_given_keep_all", ("keep_all", "bm25"), ("keep_all", "jaccard")),
+    ("bm25_vs_jaccard_given_recency_buffer", ("recency", "bm25"), ("recency", "jaccard")),
+    ("dense_rerank_vs_dense_given_keep_all", ("keep_all", "dense_rerank"), ("keep_all", "dense")),
+    ("dense_rerank_vs_dense_given_recency_buffer", ("recency", "dense_rerank"), ("recency", "dense")),
+]
+
+
+def task3_settings() -> dict:
+    """The Task 3 rule settings and library versions, recorded in each output file."""
+    import importlib.metadata as md
+
+    return {
+        "prespec": "design/prespec_task3_selection.md",
+        "predictions": "neurips_experiments/PREDICTIONS_2026-12.md (Task 3 section)",
+        "new_selection_rules": TASK3_SELECTION_RULES,
+        "bm25": dict(BM25_PARAMS, library="rank_bm25.BM25Okapi",
+                     rank_bm25=md.version("rank-bm25"),
+                     corpus="retained candidates only", tie_break="most recent item"),
+        "dense_rerank": {"cross_encoder": RERANK_MODEL, "revision": RERANK_REVISION,
+                         "rerank_candidates": RERANK_CANDIDATES,
+                         "first_stage": "dense (all-mpnet-base-v2 cosine)",
+                         "tie_break": "most recent item"},
+        "numpy": md.version("numpy"),
+    }
 
 
 @dataclass
@@ -475,8 +618,18 @@ CONFIG = {
 }
 
 
+# Output of the Task 3 rerun. The committed study_results.json / per_question_records.jsonl
+# came from the 5-rule grid and are never overwritten: files are opened with mode "x".
+OUT_SUMMARY = RESULTS_DIR / "study_results_task3.json"
+OUT_RECORDS = RESULTS_DIR / "per_question_records_task3.jsonl"
+
+
 def main() -> None:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    for path in (OUT_SUMMARY, OUT_RECORDS):
+        if path.exists():
+            raise SystemExit(f"refusing to overwrite {path}")
+    selections = SELECTION_RULES + TASK3_SELECTION_RULES
     episodes = generate_episode_set(
         N_EPISODES, SEED, distractor_density=DISTRACTOR_DENSITY
     )
@@ -490,7 +643,7 @@ def main() -> None:
         matrix[key] = {}
         for ret in RETENTION_RULES:
             matrix[key][ret] = {}
-            for sel in SELECTION_RULES:
+            for sel in selections:
                 recs = run_cell(
                     episodes, ret, sel, informative, K_MEMORY, K_RETRIEVAL,
                     DISTRACTOR_DENSITY, SEED,
@@ -550,9 +703,23 @@ def main() -> None:
             "dense_informative_vs_uninformative_keep_all": paired_bootstrap_diff(
                 cell("keep_all", "dense", True), cell("keep_all", "dense", False)),
         })
+    for name, a, b in TASK3_CONTRASTS:
+        contrasts[name] = paired_bootstrap_diff(cell(*a), cell(*b))
     out["contrasts"] = {
         k: {"diff": d, "ci95": [lo, hi]} for k, (d, lo, hi) in contrasts.items()
     }
+
+    # --- Task 3: gap to oracle, oracle minus each selector, informative queries, K=5.
+    gaps: dict = {}
+    for ret in RETENTION_RULES:
+        gaps[ret] = {}
+        for sel in selections:
+            if sel == "oracle":
+                continue
+            d, lo, hi = paired_bootstrap_diff(cell(ret, "oracle"), cell(ret, sel))
+            gaps[ret][sel] = {"gap": d, "ci95": [lo, hi]}
+    out["gap_to_oracle"] = gaps
+    out["task3"] = task3_settings()
 
     # --- Ceiling check: recall can never exceed the retention rate. Verified
     # --- empirically across every cell rather than merely asserted in prose.
@@ -576,7 +743,7 @@ def main() -> None:
         budget[k_mem] = {}
         for ret in RETENTION_RULES:
             budget[k_mem][ret] = {}
-            for sel in SELECTION_RULES:
+            for sel in selections:
                 recs = run_cell(
                     episodes, ret, sel, True, k_mem, K_RETRIEVAL,
                     DISTRACTOR_DENSITY, SEED,
@@ -596,7 +763,7 @@ def main() -> None:
         density[dens] = {}
         for ret in RETENTION_RULES:
             density[dens][ret] = {}
-            for sel in SELECTION_RULES:
+            for sel in selections:
                 recs = run_cell(
                     eps, ret, sel, True, K_MEMORY, K_RETRIEVAL, dens, SEED
                 )
@@ -612,7 +779,7 @@ def main() -> None:
     delay: dict = {}
     for ret in RETENTION_RULES:
         delay[ret] = {}
-        for sel in SELECTION_RULES:
+        for sel in selections:
             recs = [
                 r for r in all_records
                 if r.retention == ret and r.selection == sel
@@ -671,15 +838,15 @@ def main() -> None:
         )
         out["marking_artifact_contrast"][ret] = {"diff": d, "ci95": [lo, hi]}
 
-    with open(RESULTS_DIR / "study_results.json", "w") as f:
+    with open(OUT_SUMMARY, "x") as f:
         json.dump(out, f, indent=2)
 
-    with open(RESULTS_DIR / "per_question_records.jsonl", "w") as f:
+    with open(OUT_RECORDS, "x") as f:
         for r in all_records:
             f.write(json.dumps(asdict(r)) + "\n")
 
-    print(f"wrote {RESULTS_DIR/'study_results.json'}")
-    print(f"wrote {RESULTS_DIR/'per_question_records.jsonl'} ({len(all_records)} records)")
+    print(f"wrote {OUT_SUMMARY}")
+    print(f"wrote {OUT_RECORDS} ({len(all_records)} records)")
 
 
 if __name__ == "__main__":
