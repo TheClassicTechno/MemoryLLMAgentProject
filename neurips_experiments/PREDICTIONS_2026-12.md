@@ -325,3 +325,17 @@ and 3.9 (N), and N's own coverage is 29.6. The E5 contrast (+17.0 pp) is therefo
   and there is less room to gain.
 
 The new rules change only which retained notes are selected; retention is unchanged by design.
+
+### Outcomes (added 2026-12-11, after the runs)
+
+1. BM25 beats Jaccard but stays below dense: partly held, partly failed.
+   - Held: BM25 beats Jaccard on LoCoMo (+28.8 pp, all turns kept) and SQuAD (+4.0 pp, all turns kept). It is at or below dense in every limited-memory LoCoMo setting, and on SQuAD in every retention rule except random.
+   - Failed: on LoCoMo with all turns kept, BM25 scores 53.3 vs dense 51.2 (point estimate; no paired interval). On SQuAD with random retention it is 40.0 vs 39.7 (point estimate; no paired interval).
+2. The reranker gives only a small gain over dense: failed in one setting.
+   - Held with limited memory on LoCoMo (+0.5 to +4.5 pp with recency retention; 0.0 to +5.8 pp across all retention rules) and on SQuAD (+0.3 with all turns kept, −0.3 with recency retention).
+   - Failed on LoCoMo with all turns kept: +12.9 pp [+9.8, +16.0], recall 51.2% → 64.1%.
+3. The new rules close some of the gap to the retention ceiling, but a clear gap remains: held.
+   - How I read "some": the gap narrows by a measurable amount but stays clearly above zero.
+   - LoCoMo, all turns kept: gap 48.8 → 35.9 pp. LoCoMo, K=50, recency: 1.9 → 1.2 pp [0.7, 1.6].
+   - Not applicable where dense had no gap (synthetic with informative queries; SQuAD with recency retention).
+4. Largest gain on LoCoMo: held. The stated reason (rewording and dates) was not tested, because there is no breakdown by question category.

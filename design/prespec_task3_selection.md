@@ -204,9 +204,12 @@ Committed separately, before any grid was run: see
 `neurips_experiments/PREDICTIONS_2026-12.md`, section "Task 3: BM25 and dense +
 cross-encoder selection".
 
-## 9. What would change our conclusion
+## 9. What would change our conclusion (written 2026-12-11, after seeing the results)
 
-TODO (Nick)
+Our reading is that better selection narrows the recall gap but does not close it, and that on LoCoMo most of the remaining gap comes from the first dense step never putting the evidence in its top 20.
+- If reranking a much larger candidate pool (e.g. top 100) closed most of the remaining gap, the bottleneck would be candidate-pool size rather than selection itself.
+- If a different cross-encoder gave a much smaller gain on LoCoMo with all turns kept, the +12.9 pp result would be specific to this model.
+- If BM25 beat dense consistently on another long-conversation dataset (e.g. LongMemEval), the BM25-vs-dense ordering we report for limited memory would not generalize.
 
 ## 10. Time on this laptop
 
