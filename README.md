@@ -100,6 +100,7 @@ Run everything from the repo root. Each command lists where its output goes.
 | Study | Command | Writes |
 |---|---|---|
 | Synthetic grid (main harness) | `python neurips_experiments/study.py` | `results/neurips/study_results.json`, `per_question_records.jsonl` |
+| Task 3 grids (`bm25`, `dense_rerank`) | `python neurips_experiments/study.py`, `python neurips_experiments/squad_stream_study.py`, `python neurips_experiments/locomo_stream_study.py` | `results/neurips/study_results_task3.json`, `per_question_records_task3.jsonl`, `squad_stream_results_task3.json`, `results/naacl/locomo_stream_results_task3.json` |
 | Dense-embedding cache (only if rebuilding) | `python neurips_experiments/embed_cache.py` | `results/neurips/embeddings.npz`, `embeddings_meta.json` |
 | SQuAD replication | `python neurips_experiments/squad_stream_study.py` | `results/neurips/squad_stream_results.json` |
 | LoCoMo grid | `python neurips_experiments/locomo_stream_study.py` | `results/naacl/locomo_stream_results.json` |
