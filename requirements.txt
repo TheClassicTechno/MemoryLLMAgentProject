@@ -19,6 +19,10 @@ torch==2.8.0
 # llm_answer_study.py (FLAN-T5-large reader)
 transformers==4.57.6
 
+# study.py, selection rule "bm25" (Task 3). Imported only when that rule is used.
+# Exact version: BM25Okapi's IDF floor is implementation-specific.
+rank-bm25==0.2.2
+
 # TLS certificates for the Gemini API call in locomo_provenance_validation.py
 certifi==2026.11.20
 

@@ -47,7 +47,10 @@ N_QUESTIONS = 300
 NUM_FACTS = 10
 K_MEMORY = 5
 K_RETRIEVAL = 3
-SELECTIONS = ["random", "recency", "jaccard", "dense", "oracle"]
+SELECTIONS = ["random", "recency", "jaccard", "dense", "oracle"] + study.TASK3_SELECTION_RULES
+# Task 3 rerun output. The committed squad_stream_results.json (5 selection rules) is
+# never overwritten: this file is opened with mode "x".
+OUT = RESULTS_DIR / "squad_stream_results_task3.json"
 
 SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
 
@@ -130,6 +133,8 @@ def build_episodes(rng: random.Random):
 
 
 def main() -> None:
+    if OUT.exists():
+        raise SystemExit(f"refusing to overwrite {OUT}")
     rng = random.Random(SEED)
     episodes = build_episodes(rng)
     print(f"built {len(episodes)} SQuAD episodes ({NUM_FACTS} sentences each)")
@@ -145,6 +150,18 @@ def main() -> None:
     vecs = model.encode(texts, normalize_embeddings=True, batch_size=64, show_progress_bar=False)
     study._EMB = {t: np.asarray(v, dtype=np.float32) for t, v in zip(texts, vecs)}
 
+    # dense_rerank: no SQuAD buffer holds more than RERANK_CANDIDATES items, so the pool is
+    # the whole buffer, a subset of the episode's sentences. Score every (question,
+    # sentence) pair of each episode once, with the same model and settings as the
+    # synthetic cache, and hand the scores to study.select through study._RERANK.
+    import rerank_cache
+
+    assert NUM_FACTS <= study.RERANK_CANDIDATES
+    pairs = sorted({(e["question"], f.content) for e in episodes for f in e["facts"]})
+    print(f"scoring {len(pairs)} (question, sentence) pairs with {study.RERANK_MODEL}")
+    scores = rerank_cache.score_pairs(pairs)
+    study._RERANK = {p: float(x) for p, x in zip(pairs, scores)}
+
     out = {
         "config": {
             "environment": "SQuAD v1.1 dev, streaming bounded-memory recall",
@@ -155,6 +172,10 @@ def main() -> None:
             "metric": "recall of the answer-bearing sentence within the selected top-k",
             "independent_unit": "question",
             "note": "distractors are real sentences from unrelated paragraphs; nothing marks them",
+            "selections": SELECTIONS,
+            "dense_model_revision_loaded": rerank_cache.hub_revision(MODEL_NAME),
+            "task3": dict(study.task3_settings(), cross_encoder_settings=rerank_cache.settings(),
+                          n_rerank_pairs_scored=len(pairs)),
         },
         "matrix": {},
     }
@@ -208,9 +229,22 @@ def main() -> None:
     ]:
         d, lo, hi = paired_bootstrap_diff(cells[a], cells[b])
         out["contrasts"][name] = {"diff": d, "ci95": [lo, hi]}
+    for name, a, b in study.TASK3_CONTRASTS:
+        d, lo, hi = paired_bootstrap_diff(cells[a], cells[b])
+        out["contrasts"][name] = {"diff": d, "ci95": [lo, hi]}
+
+    # Task 3: gap to oracle (oracle minus each selector), every retention rule.
+    out["gap_to_oracle"] = {}
+    for ret in RETENTION_RULES:
+        out["gap_to_oracle"][ret] = {}
+        for sel in SELECTIONS:
+            if sel != "oracle":
+                d, lo, hi = paired_bootstrap_diff(cells[(ret, "oracle")], cells[(ret, sel)])
+                out["gap_to_oracle"][ret][sel] = {"gap": d, "ci95": [lo, hi]}
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    (RESULTS_DIR / "squad_stream_results.json").write_text(json.dumps(out, indent=2))
+    with open(OUT, "x") as fh:
+        fh.write(json.dumps(out, indent=2))
 
     print(f"\n{'retention':<12}" + "".join(f"{s:>10}" for s in SELECTIONS) + f"{'ceiling':>10}")
     for ret in RETENTION_RULES:
