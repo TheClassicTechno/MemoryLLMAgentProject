@@ -493,15 +493,19 @@ $[+5.5, +8.4]$ of query awareness at matched access (Figure~\ref{fig:decompk}; T
 Appendix~\ref{app:locomo-conv}). In the reverse order access
 contributes nothing at any $K$, because a recency selector reads the most recent turns either way;
 the Shapley average at $K{=}50$ is $+22.0$ pp access and $+29.0$ pp query awareness. Access exceeds query awareness in each of the ten conversations
-(Appendix~\ref{app:locomo-conv}). The split depends on
-capacity: as the buffer grows, the access term shrinks and the query-awareness term grows, reaching
-$+27.8$ and $+23.2$ pp at $K{=}200$. Any split is therefore specific to a budget and an attribution order, and should be reported with both.
+(Appendix~\ref{app:locomo-conv}). As the buffer grows, the
+access term shrinks and the query-awareness term grows, so any split is specific to a budget and an
+attribution order, and should be reported with both.
 
+% Source: results/naacl/locomo_stream_results_task3.json (grid.50.keep_all, contrasts.50.dense_rerank_vs_dense_given_keep_all,
+% gap_to_oracle.50.recency.dense_rerank, rerank_pool_recall); claim map T8, T11-T13.
 \paragraph{Retrieval is not saturated on dialogue.} Unlike in the synthetic grid and on SQuAD, the
 dense retriever falls short of the ceiling here. With unbounded access it recalls the evidence turn
 for 51.2\% of questions $[46.4, 56.4]$, $+26.6$ pp over lexical overlap, and under the $K{=}50$
-buffer it falls $1.9$ pp $[1.2, 2.6]$ below the oracle. On conversational queries, then, both stages
-fail measurably, and the decomposition separates them.
+buffer it falls $1.9$ pp $[1.2, 2.6]$ below the oracle. A cross-encoder reranking the dense
+top 20, specified before it was run, narrows but does not close this gap (Appendix~\ref{app:selectors}):
+it reaches 64.1\%, $+12.9$ pp $[+9.8, +16.0]$, yet the evidence is not among the 20 for 29.3\% of
+questions, and at $K{=}50$ it is still $1.2$ pp $[0.7, 1.6]$ below the oracle. Both stages thus fail measurably on dialogue.
 
 % Source: observation coverage and matched-budget numbers: results/naacl/locomo_stream_results.json
 % (compressed.*) and the audit result files (claim map L8-L9, D-rows); summaries and notes:
@@ -535,7 +539,7 @@ budget; intervals bootstrap over questions. Design and predictions were committe
 recency buffer retained all evidence for 6.4\% $[4.3, 8.7]$ of questions, and the mixed contrast,
 $+33.2$ pp $[+28.9, +37.4]$, splits into $+29.1$ pp $[+24.9, +33.2]$ of access and $+4.0$ pp
 $[+2.3, +6.0]$ of query awareness at matched access (Figure~\ref{fig:decompk}; Table~\ref{tab:lme}); the Shapley average is
-$+14.6$ pp access and $+18.6$ pp query awareness; as on LoCoMo, query awareness grows with $K$.
+$+14.6$ pp access and $+18.6$ pp query awareness.
 Retrieval is far from saturated: with the full history, dense
 retrieval exposes every evidence turn for only 33.4\% $[29.1, 37.7]$ of questions, not distinguishably
 more than lexical overlap ($+3.6$ pp
@@ -552,8 +556,7 @@ matching rule (Section~\ref{sec:locomo}), the rule must be reported.
 
 \paragraph{How much could better retention add?} A privileged \emph{future oracle} that knows every
 question to be asked and keeps the $K$ items completing the most of them (Belady's offline policy;
-Appendix~\ref{app:lme}) bounds the headroom. With one or two questions per stream it keeps every
-target at our budgets by construction. On LoCoMo, where about 112 questions share each buffer, it retains the
+Appendix~\ref{app:lme}) bounds the headroom. On LoCoMo, where about 112 questions share each buffer, it retains the
 evidence turn for 62.6\% $[58.6, 67.7]$ of questions at $K{=}50$, $+53.4$ pp $[+49.8, +57.8]$ above
 the best query-blind rule (random admission, 9.2\%).
 
@@ -600,9 +603,10 @@ not carry over to such memories. Our summarizer is one model, prompt pair, and s
 merges overran their length limit. Memories without provenance are covered by the formalism but not
 by our experiments. No language-model reader was run on LoCoMo or LongMemEval.
 LongMemEval histories are assembled from sampled sessions rather than one continuous conversation,
-and the dense encoder sees only the first 384 word pieces of a long turn. A
-cross-encoder reranker could behave differently from our two scorers, although the ceiling applies
-to any selector.
+and the dense encoder sees only the first 384 word pieces of a long turn. Our strongest
+selector is one cross-encoder reranking a pool of 20 dense candidates; another reranker or a larger
+pool could recover more of the evidence that the first dense pass misses, though never more than was
+retained.
 \textbf{Readers.} The answer-accuracy check uses two open models with a single prompt and greedy
 decoding (Qwen3.5-9B in a 4-bit quantized build). It shows that recall tracks answer correctness in
 this setting; it does not characterize how a particular agent would behave.
@@ -902,5 +906,43 @@ The first prediction failed in the cited-and-judged-answerable cell (70\%) and h
 other, the second held, the third failed, and weighted judge agreement was 76.9\%
 $[63.3, 89.9]$. Estimates are population-weighted, with intervals from 5{,}000 bootstrap draws
 within cells. A blank sheet with the same 80 items is released for human annotation.
+
+% ------------------------------------------------------------------------------------------------
+\section{Stronger Selection Rules}
+\label{app:selectors}
+% ------------------------------------------------------------------------------------------------
+% Source: design/prespec_task3_selection.md; neurips_experiments/PREDICTIONS_2026-12.md (Task 3 and its outcomes);
+% results/neurips/study_results_task3.json, squad_stream_results_task3.json, results/naacl/locomo_stream_results_task3.json
+% (claim map T1-T14); table via neurips_experiments/make_selector_table.py.
+\input{tables/tab_selectors}
+
+After the main experiments we added two selection rules. Their specification and predicted outcomes
+were committed before any grid was run with them. LoCoMo is not a fresh test set for them, since its
+other cells had been inspected while the paper was written. \textsc{bm25} scores the retained items
+with Okapi BM25 \citep{robertson2009probabilistic} ($k_1{=}1.5$, $b{=}0.75$, statistics computed over
+the retained items only) on the tokenization shared by all rules. \textsc{dense+ce} takes the dense
+rule's top 20 retained items and reorders them by the score of a query--passage cross-encoder
+\citep{nogueira2019passage} (\texttt{ms-marco-MiniLM-L-6-v2}, trained on web search queries). Both
+break ties toward the most recent item. Retention rules, episodes, metric, and bootstrap are
+unchanged, and every previously reported cell reproduces exactly. No cell exceeds retention (70
+synthetic, 35 SQuAD, and 112 LoCoMo cells).
+
+\paragraph{Synthetic and SQuAD.} With informative queries both rules equal the oracle under every
+retention rule, budget, and density, as Jaccard and dense do. With uninformative queries BM25 finds no
+shared term and selects exactly what \textsc{recency} selects; under recency retention neither new
+rule exceeds dense (31.3\% and 35.3\% against 35.8\%). On SQuAD with every sentence retained, BM25
+gains $+4.0$ pp $[+1.3, +6.7]$ over Jaccard and the reranker $+0.3$ pp $[-1.3, +2.0]$ over dense;
+under the recency buffer every selector is within 1.6 pp of the ceiling (Table~\ref{tab:selectors}).
+
+\paragraph{LoCoMo.} We had predicted that BM25 would fall between Jaccard and dense and that the
+reranker would gain a few points. With every turn retained, both predictions failed. BM25 recalls
+53.3\% against 51.2\% for dense (a comparison chosen after the results, without a paired interval),
+and the reranker gains $+12.9$ pp $[+9.8, +16.0]$. Under recency buffers its gain is smaller, from
+$+0.5$ pp $[+0.2, +1.0]$ at $K{=}25$ to $+4.5$ pp $[+3.0, +6.1]$ at $K{=}200$. Of the reranker's
+remaining 35.9 pp $[32.2, 39.6]$ shortfall with every turn retained, 29.3 pp is evidence that the
+dense stage never places among its 20 candidates and 6.6 pp is lost in reranking; at $K{=}50$, 0.8 of
+its 1.2 pp shortfall arises before reranking. With a pool of 20, a better reranker could therefore
+recover at most 6.6 pp. These results concern one cross-encoder trained on web search, applied to
+dialogue turns.
 
 \end{document}
