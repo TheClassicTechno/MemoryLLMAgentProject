@@ -147,3 +147,31 @@ post hoc: `results/extensions/locomo_notes_posthoc_control_by_category.json` (`l
 | E4 | Control 8.7, highest of bounded memories | 8.7 vs 2.0/2.0/4.2 | `control.*` |
 | E5 | Temporal: notes 49.6 own, 23.2 control (**post hoc**) | | posthoc `by_category.2.N` |
 | E6 | Non-temporal: notes 29.6 vs raw 12.6, +17.0 [+13.9,+19.8], control 3.9; summaries 18.5, observations 26.4 | | `excluding_category_2.*`, `excluding_category_2.N_minus_R`; posthoc `excluding_category_2.N.control` |
+
+### Task 3: BM25 and dense + cross-encoder selection (not yet in the paper text)
+Pre-specification: `design/prespec_task3_selection.md`. Predictions: `neurips_experiments/PREDICTIONS_2026-12.md`
+(Task 3 section), committed in 4fc82d2 and pushed 2026-12-09 07:41 UTC, before any grid was run with the new rules.
+Code: b32bf42. Sources (new files; the committed result files are unchanged):
+`results/neurips/study_results_task3.json` and `per_question_records_task3.jsonl` (`study.py`),
+`results/neurips/squad_stream_results_task3.json` (`squad_stream_study.py`),
+`results/naacl/locomo_stream_results_task3.json` (`locomo_stream_study.py`).
+Rules: `bm25` = rank_bm25 0.2.2 BM25Okapi (k1 1.5, b 0.75, epsilon 0.25) over the retained items; `dense_rerank` =
+dense top 20 reordered by cross-encoder/ms-marco-MiniLM-L-6-v2@233902d. all-mpnet-base-v2 loaded at e8c3b32.
+Recall in %, contrasts and gaps in pp; brackets are 95% paired bootstrap CIs (episodes / questions / 10 conversations).
+
+| ID | Claim | Value | Source / field |
+|---|---|---|---|
+| T1 | Every existing cell reproduces exactly: 1,574 synthetic, 152 SQuAD and 527 LoCoMo committed values, 30,000 records line for line; only the cell count changes, by design | 0 mismatches | `neurips_experiments/task3_reproduction_check.py` (prints REPRODUCTION OK) |
+| T2 | Ceiling holds in every cell with the new columns | 0 violations in 70 (synthetic) / 35 (SQuAD) / 112 (LoCoMo) cells | `ceiling_check` in each `*_task3.json` |
+| T3 | Synthetic, informative queries, K = 5: `bm25` and `dense_rerank` equal oracle (= retention) under every retention rule; all four new contrasts are 0.0. Same in the budget and density sweeps | keep_all 100.0, recency 46.8, random 46.8, frequency 45.8, type_oracle 70.3 | `study_results_task3.json` → `retention_selection_matrix.informative.*`, `contrasts.{bm25_vs_jaccard,dense_rerank_vs_dense}_given_*`, `budget_sweep`, `distractor_sweep` |
+| T4 | Synthetic, uninformative queries: `bm25` selects exactly the ids `recency` selects (pipeline check) | 3,000 of 3,000 questions | `per_question_records_task3.jsonl`; `task3_reproduction_check.py` |
+| T5 | SQuAD recall, keep_all / recency buffer: `bm25` 95.7 [93.0, 97.7] / 52.7 [47.0, 58.7]; `dense_rerank` 98.0 [96.3, 99.3] / 53.0 [47.3, 59.0] (Jaccard 91.7 / 51.7, dense 97.7 / 53.3, oracle 100.0 / 53.3) | | `squad_stream_results_task3.json` → `matrix.{keep_all,recency}.*` |
+| T6 | SQuAD: `bm25` − Jaccard +4.0 [+1.3, +6.7] (keep_all), +1.0 [+0.0, +2.3] (recency); `dense_rerank` − dense +0.3 [−1.3, +2.0] (keep_all), −0.3 [−1.0, +0.0] (recency) | | `contrasts.{bm25_vs_jaccard,dense_rerank_vs_dense}_given_{keep_all,recency_buffer}` |
+| T7 | SQuAD gap to oracle, keep_all: Jaccard 8.3 [5.3, 11.3], `bm25` 4.3 [2.3, 7.0], dense 2.3 [1.0, 4.0], `dense_rerank` 2.0 [0.7, 3.7] | | `gap_to_oracle.keep_all.*.gap` |
+| T8 | LoCoMo recall with all turns (keep_all): `bm25` 53.3 [50.1, 56.5], `dense_rerank` 64.1 [60.3, 67.5] (Jaccard 24.5, dense 51.2) | | `locomo_stream_results_task3.json` → `grid.50.keep_all.*` |
+| T9 | LoCoMo recall, recency buffer at K = 50: `bm25` 6.0 [4.3, 7.6], `dense_rerank` 7.8 [6.4, 9.3] (Jaccard 4.5, dense 7.1, oracle = retention 9.0) | | `grid.50.recency.*` |
+| T10 | LoCoMo `bm25` − Jaccard: +28.8 [+25.9, +31.5] with all turns; recency buffer +0.6 [+0.0, +1.3] / +1.5 [+0.7, +2.3] / +4.8 [+3.3, +6.8] / +8.6 [+6.5, +11.1] at K = 25 / 50 / 100 / 200 | | `contrasts.K.bm25_vs_jaccard_given_{keep_all,recency_buffer}` |
+| T11 | LoCoMo `dense_rerank` − dense: +12.9 [+9.8, +16.0] with all turns; recency buffer +0.5 [+0.2, +1.0] / +0.7 [+0.2, +1.2] / +2.5 [+1.1, +3.8] / +4.5 [+3.0, +6.1] at K = 25 / 50 / 100 / 200 | | `contrasts.K.dense_rerank_vs_dense_given_{keep_all,recency_buffer}` |
+| T12 | LoCoMo gap to oracle, the two named cells. All turns: `dense_rerank` 35.9 [32.2, 39.6], dense 48.8 [43.4, 53.7], `bm25` 46.7 [43.3, 49.8], Jaccard 75.5 [73.4, 77.8]. Recency buffer K = 50: `dense_rerank` 1.2 [0.7, 1.6], dense 1.9 [1.2, 2.6], `bm25` 3.0 [2.0, 4.0], Jaccard 4.5 [3.4, 5.8] | | `gap_to_oracle.50.{keep_all,recency}.*.diff` |
+| T13 | LoCoMo pool recall (evidence turn in the dense top 20), all turns: 70.7 [66.4, 74.9]. Of the 35.9 pp `dense_rerank` gap, 29.3 pp is lost before the cross-encoder sees the turn and 6.6 pp in reranking. Recency buffer K = 50: pool 8.2 of 9.0 retained; 0.8 pp lost before, 0.4 pp in reranking | | `rerank_pool_recall.K.ret.{pool_recall, lost_before_reranking, lost_in_reranking}` |
+| T14 | **Post hoc** (comparison chosen after seeing results; not a pre-specified contrast, no paired interval computed): on LoCoMo with all turns, `bm25` (53.3) is above dense (51.2) on point estimates; in every bounded LoCoMo cell `bm25` is at or below dense, and on SQuAD in every retention rule except random (40.0 vs 39.7) | 53.3 vs 51.2 | `grid.*.keep_all.{bm25,dense}.recall`, `grid.K.ret.*`, SQuAD `matrix.*` |
