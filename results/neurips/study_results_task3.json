@@ -1,0 +1,4578 @@
+{
+  "config": {
+    "experiment_name": "memory_selection_under_bounded_capacity",
+    "research_question": "Does query-aware memory selection improve required-fact recall under a bounded memory budget, and how much of any apparent advantage is attributable to query-time access to the full history rather than to query awareness?",
+    "seed": 20260829,
+    "n_episodes": 300,
+    "num_facts": 10,
+    "num_questions": 2,
+    "k_memory": 5,
+    "k_retrieval": 3,
+    "distractor_density": 0.3,
+    "metric": "recall of the required fact within the selected top-k",
+    "independent_unit": "episode",
+    "llm": "none (no model is queried; the metric is purely retrieval-side)"
+  },
+  "retention_selection_matrix": {
+    "informative": {
+      "keep_all": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.27,
+          "ci95": [
+            0.23666666666666666,
+            0.305
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.2783333333333333,
+          "ci95": [
+            0.24333333333333335,
+            0.31666666666666665
+          ],
+          "retention_rate": 0.4033333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.2683333333333333,
+          "ci95": [
+            0.235,
+            0.30333333333333334
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.43666666666666665,
+          "ci95": [
+            0.4,
+            0.47333333333333333
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      }
+    },
+    "uninformative": {
+      "keep_all": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 0.42,
+          "ci95": [
+            0.38,
+            0.4583333333333333
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 0.41333333333333333,
+          "ci95": [
+            0.38,
+            0.44666666666666666
+          ],
+          "retention_rate": 1.0,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.27,
+          "ci95": [
+            0.23666666666666666,
+            0.305
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 0.35833333333333334,
+          "ci95": [
+            0.3233333333333333,
+            0.395
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 0.35333333333333333,
+          "ci95": [
+            0.31833333333333336,
+            0.385
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.2783333333333333,
+          "ci95": [
+            0.24333333333333335,
+            0.31666666666666665
+          ],
+          "retention_rate": 0.4033333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 0.3933333333333333,
+          "ci95": [
+            0.35833333333333334,
+            0.43
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 0.365,
+          "ci95": [
+            0.3283333333333333,
+            0.40166666666666667
+          ],
+          "retention_rate": 0.4683333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.2683333333333333,
+          "ci95": [
+            0.235,
+            0.30333333333333334
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 0.3516666666666667,
+          "ci95": [
+            0.31833333333333336,
+            0.3883333333333333
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 0.3516666666666667,
+          "ci95": [
+            0.31833333333333336,
+            0.38666666666666666
+          ],
+          "retention_rate": 0.4583333333333333,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.43666666666666665,
+          "ci95": [
+            0.4,
+            0.47333333333333333
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "recency": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "jaccard": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense": {
+          "recall": 0.39666666666666667,
+          "ci95": [
+            0.3616666666666667,
+            0.43333333333333335
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "oracle": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "bm25": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        },
+        "dense_rerank": {
+          "recall": 0.415,
+          "ci95": [
+            0.37833333333333335,
+            0.45166666666666666
+          ],
+          "retention_rate": 0.7033333333333334,
+          "n_questions": 600,
+          "n_episodes": 300
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "jaccard_vs_recency_given_keep_all": {
+      "diff": 0.6866666666666666,
+      "ci95": [
+        0.6516666666666666,
+        0.72
+      ]
+    },
+    "jaccard_vs_recency_given_recency_buffer": {
+      "diff": 0.15499999999999997,
+      "ci95": [
+        0.1283333333333333,
+        0.1816666666666667
+      ]
+    },
+    "access_effect_on_jaccard": {
+      "diff": 0.5316666666666667,
+      "ci95": [
+        0.4966666666666667,
+        0.5683333333333334
+      ]
+    },
+    "original_style_embedding_vs_recency": {
+      "diff": 0.6866666666666666,
+      "ci95": [
+        0.6516666666666666,
+        0.72
+      ]
+    },
+    "jaccard_informative_vs_uninformative_keep_all": {
+      "diff": 0.6866666666666666,
+      "ci95": [
+        0.6516666666666666,
+        0.72
+      ]
+    },
+    "jaccard_informative_vs_uninformative_recency_buffer": {
+      "diff": 0.15499999999999997,
+      "ci95": [
+        0.1283333333333333,
+        0.1816666666666667
+      ]
+    },
+    "dense_vs_jaccard_given_keep_all": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "dense_vs_jaccard_given_recency_buffer": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "dense_vs_oracle_given_recency_buffer": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "dense_vs_oracle_given_type_oracle_buffer": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "dense_informative_vs_uninformative_keep_all": {
+      "diff": 0.5800000000000001,
+      "ci95": [
+        0.5416666666666667,
+        0.62
+      ]
+    },
+    "bm25_vs_jaccard_given_keep_all": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "bm25_vs_jaccard_given_recency_buffer": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "dense_rerank_vs_dense_given_keep_all": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "dense_rerank_vs_dense_given_recency_buffer": {
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "gap_to_oracle": {
+    "keep_all": {
+      "random": {
+        "gap": 0.685,
+        "ci95": [
+          0.6466666666666667,
+          0.7216666666666667
+        ]
+      },
+      "recency": {
+        "gap": 0.6866666666666666,
+        "ci95": [
+          0.6516666666666666,
+          0.72
+        ]
+      },
+      "jaccard": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "bm25": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense_rerank": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "recency": {
+      "random": {
+        "gap": 0.1983333333333333,
+        "ci95": [
+          0.16666666666666663,
+          0.22999999999999998
+        ]
+      },
+      "recency": {
+        "gap": 0.15499999999999997,
+        "ci95": [
+          0.1283333333333333,
+          0.1816666666666667
+        ]
+      },
+      "jaccard": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "bm25": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense_rerank": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "random": {
+      "random": {
+        "gap": 0.19,
+        "ci95": [
+          0.135,
+          0.24333333333333335
+        ]
+      },
+      "recency": {
+        "gap": 0.15999999999999998,
+        "ci95": [
+          0.13,
+          0.1883333333333334
+        ]
+      },
+      "jaccard": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "bm25": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense_rerank": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "frequency": {
+      "random": {
+        "gap": 0.19,
+        "ci95": [
+          0.15833333333333333,
+          0.22000000000000003
+        ]
+      },
+      "recency": {
+        "gap": 0.15666666666666662,
+        "ci95": [
+          0.13,
+          0.185
+        ]
+      },
+      "jaccard": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "bm25": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense_rerank": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "type_oracle": {
+      "random": {
+        "gap": 0.2666666666666667,
+        "ci95": [
+          0.23333333333333334,
+          0.30000000000000004
+        ]
+      },
+      "recency": {
+        "gap": 0.2916666666666667,
+        "ci95": [
+          0.25833333333333336,
+          0.32166666666666666
+        ]
+      },
+      "jaccard": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "bm25": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "dense_rerank": {
+        "gap": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "task3": {
+    "prespec": "design/prespec_task3_selection.md",
+    "predictions": "neurips_experiments/PREDICTIONS_2026-12.md (Task 3 section)",
+    "new_selection_rules": [
+      "bm25",
+      "dense_rerank"
+    ],
+    "bm25": {
+      "k1": 1.5,
+      "b": 0.75,
+      "epsilon": 0.25,
+      "library": "rank_bm25.BM25Okapi",
+      "rank_bm25": "0.2.2",
+      "corpus": "retained candidates only",
+      "tie_break": "most recent item"
+    },
+    "dense_rerank": {
+      "cross_encoder": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+      "rerank_candidates": 20,
+      "first_stage": "dense (all-mpnet-base-v2 cosine)",
+      "tie_break": "most recent item"
+    },
+    "numpy": "2.0.2"
+  },
+  "ceiling_check": {
+    "rule": "recall <= retention_rate for every (condition, retention, selection) cell",
+    "n_cells": 70,
+    "violations": []
+  },
+  "budget_sweep": {
+    "2": {
+      "keep_all": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.22666666666666666,
+          "ci95": [
+            0.19666666666666666,
+            0.25666666666666665
+          ],
+          "retention_rate": 0.22666666666666666
+        },
+        "recency": {
+          "recall": 0.22666666666666666,
+          "ci95": [
+            0.19666666666666666,
+            0.25666666666666665
+          ],
+          "retention_rate": 0.22666666666666666
+        },
+        "jaccard": {
+          "recall": 0.22666666666666666,
+          "ci95": [
+            0.19666666666666666,
+            0.25666666666666665
+          ],
+          "retention_rate": 0.22666666666666666
+        },
+        "dense": {
+          "recall": 0.22666666666666666,
+          "ci95": [
+            0.19666666666666666,
+            0.25666666666666665
+          ],
+          "retention_rate": 0.22666666666666666
+        },
+        "oracle": {
+          "recall": 0.22666666666666666,
+          "ci95": [
+            0.19666666666666666,
+            0.25666666666666665
+          ],
+          "retention_rate": 0.22666666666666666
+        },
+        "bm25": {
+          "recall": 0.22666666666666666,
+          "ci95": [
+            0.19666666666666666,
+            0.25666666666666665
+          ],
+          "retention_rate": 0.22666666666666666
+        },
+        "dense_rerank": {
+          "recall": 0.22666666666666666,
+          "ci95": [
+            0.19666666666666666,
+            0.25666666666666665
+          ],
+          "retention_rate": 0.22666666666666666
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.20166666666666666,
+          "ci95": [
+            0.175,
+            0.23166666666666666
+          ],
+          "retention_rate": 0.20166666666666666
+        },
+        "recency": {
+          "recall": 0.21666666666666667,
+          "ci95": [
+            0.185,
+            0.24833333333333332
+          ],
+          "retention_rate": 0.21666666666666667
+        },
+        "jaccard": {
+          "recall": 0.21666666666666667,
+          "ci95": [
+            0.185,
+            0.24833333333333332
+          ],
+          "retention_rate": 0.21666666666666667
+        },
+        "dense": {
+          "recall": 0.21666666666666667,
+          "ci95": [
+            0.185,
+            0.24833333333333332
+          ],
+          "retention_rate": 0.21666666666666667
+        },
+        "oracle": {
+          "recall": 0.21666666666666667,
+          "ci95": [
+            0.185,
+            0.24833333333333332
+          ],
+          "retention_rate": 0.21666666666666667
+        },
+        "bm25": {
+          "recall": 0.21666666666666667,
+          "ci95": [
+            0.185,
+            0.24833333333333332
+          ],
+          "retention_rate": 0.21666666666666667
+        },
+        "dense_rerank": {
+          "recall": 0.21666666666666667,
+          "ci95": [
+            0.185,
+            0.24833333333333332
+          ],
+          "retention_rate": 0.21666666666666667
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.18,
+          "ci95": [
+            0.15,
+            0.21
+          ],
+          "retention_rate": 0.18
+        },
+        "recency": {
+          "recall": 0.18,
+          "ci95": [
+            0.15,
+            0.21
+          ],
+          "retention_rate": 0.18
+        },
+        "jaccard": {
+          "recall": 0.18,
+          "ci95": [
+            0.15,
+            0.21
+          ],
+          "retention_rate": 0.18
+        },
+        "dense": {
+          "recall": 0.18,
+          "ci95": [
+            0.15,
+            0.21
+          ],
+          "retention_rate": 0.18
+        },
+        "oracle": {
+          "recall": 0.18,
+          "ci95": [
+            0.15,
+            0.21
+          ],
+          "retention_rate": 0.18
+        },
+        "bm25": {
+          "recall": 0.18,
+          "ci95": [
+            0.15,
+            0.21
+          ],
+          "retention_rate": 0.18
+        },
+        "dense_rerank": {
+          "recall": 0.18,
+          "ci95": [
+            0.15,
+            0.21
+          ],
+          "retention_rate": 0.18
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.3016666666666667
+        },
+        "recency": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.3016666666666667
+        },
+        "jaccard": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.3016666666666667
+        },
+        "dense": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.3016666666666667
+        },
+        "oracle": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.3016666666666667
+        },
+        "bm25": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.3016666666666667
+        },
+        "dense_rerank": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.3016666666666667
+        }
+      }
+    },
+    "3": {
+      "keep_all": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.31333333333333335
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.31333333333333335
+        },
+        "jaccard": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.31333333333333335
+        },
+        "dense": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.31333333333333335
+        },
+        "oracle": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.31333333333333335
+        },
+        "bm25": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.31333333333333335
+        },
+        "dense_rerank": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.31333333333333335
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.2966666666666667,
+          "ci95": [
+            0.2633333333333333,
+            0.33166666666666667
+          ],
+          "retention_rate": 0.2966666666666667
+        },
+        "recency": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.30833333333333335
+        },
+        "jaccard": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.30833333333333335
+        },
+        "dense": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.30833333333333335
+        },
+        "oracle": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.30833333333333335
+        },
+        "bm25": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.30833333333333335
+        },
+        "dense_rerank": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.30833333333333335
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.26666666666666666,
+          "ci95": [
+            0.235,
+            0.3016666666666667
+          ],
+          "retention_rate": 0.26666666666666666
+        },
+        "recency": {
+          "recall": 0.26666666666666666,
+          "ci95": [
+            0.235,
+            0.3016666666666667
+          ],
+          "retention_rate": 0.26666666666666666
+        },
+        "jaccard": {
+          "recall": 0.26666666666666666,
+          "ci95": [
+            0.235,
+            0.3016666666666667
+          ],
+          "retention_rate": 0.26666666666666666
+        },
+        "dense": {
+          "recall": 0.26666666666666666,
+          "ci95": [
+            0.235,
+            0.3016666666666667
+          ],
+          "retention_rate": 0.26666666666666666
+        },
+        "oracle": {
+          "recall": 0.26666666666666666,
+          "ci95": [
+            0.235,
+            0.3016666666666667
+          ],
+          "retention_rate": 0.26666666666666666
+        },
+        "bm25": {
+          "recall": 0.26666666666666666,
+          "ci95": [
+            0.235,
+            0.3016666666666667
+          ],
+          "retention_rate": 0.26666666666666666
+        },
+        "dense_rerank": {
+          "recall": 0.26666666666666666,
+          "ci95": [
+            0.235,
+            0.3016666666666667
+          ],
+          "retention_rate": 0.26666666666666666
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.4116666666666667
+        },
+        "recency": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.4116666666666667
+        },
+        "jaccard": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.4116666666666667
+        },
+        "dense": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.4116666666666667
+        },
+        "oracle": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.4116666666666667
+        },
+        "bm25": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.4116666666666667
+        },
+        "dense_rerank": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.4116666666666667
+        }
+      }
+    },
+    "5": {
+      "keep_all": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.27,
+          "ci95": [
+            0.23666666666666666,
+            0.305
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "jaccard": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "dense": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "oracle": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "bm25": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "dense_rerank": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.2783333333333333,
+          "ci95": [
+            0.24333333333333335,
+            0.31666666666666665
+          ],
+          "retention_rate": 0.4033333333333333
+        },
+        "recency": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "jaccard": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "dense": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "oracle": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "bm25": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "dense_rerank": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.2683333333333333,
+          "ci95": [
+            0.235,
+            0.30333333333333334
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "recency": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "jaccard": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "dense": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "oracle": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "bm25": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "dense_rerank": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.43666666666666665,
+          "ci95": [
+            0.4,
+            0.47333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "recency": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "jaccard": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "dense": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "oracle": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "bm25": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "dense_rerank": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        }
+      }
+    },
+    "10": {
+      "keep_all": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.305,
+          "ci95": [
+            0.27,
+            0.3383333333333333
+          ],
+          "retention_rate": 0.5216666666666666
+        },
+        "recency": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.53
+        },
+        "jaccard": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        },
+        "dense": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        },
+        "oracle": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        },
+        "bm25": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        },
+        "dense_rerank": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.445,
+          "ci95": [
+            0.405,
+            0.485
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      }
+    },
+    "20": {
+      "keep_all": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.305,
+          "ci95": [
+            0.27,
+            0.3383333333333333
+          ],
+          "retention_rate": 0.5216666666666666
+        },
+        "recency": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.53
+        },
+        "jaccard": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        },
+        "dense": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        },
+        "oracle": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        },
+        "bm25": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        },
+        "dense_rerank": {
+          "recall": 0.53,
+          "ci95": [
+            0.49166666666666664,
+            0.5683333333333334
+          ],
+          "retention_rate": 0.53
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.445,
+          "ci95": [
+            0.405,
+            0.485
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      }
+    }
+  },
+  "distractor_sweep": {
+    "0.1": {
+      "keep_all": {
+        "random": {
+          "recall": 0.29333333333333333,
+          "ci95": [
+            0.25666666666666665,
+            0.33
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.27166666666666667,
+          "ci95": [
+            0.23833333333333334,
+            0.30666666666666664
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.2833333333333333,
+          "ci95": [
+            0.24833333333333332,
+            0.31833333333333336
+          ],
+          "retention_rate": 0.47333333333333333
+        },
+        "recency": {
+          "recall": 0.27166666666666667,
+          "ci95": [
+            0.23833333333333334,
+            0.30666666666666664
+          ],
+          "retention_rate": 0.47333333333333333
+        },
+        "jaccard": {
+          "recall": 0.47333333333333333,
+          "ci95": [
+            0.43333333333333335,
+            0.5116666666666667
+          ],
+          "retention_rate": 0.47333333333333333
+        },
+        "dense": {
+          "recall": 0.47333333333333333,
+          "ci95": [
+            0.43333333333333335,
+            0.5116666666666667
+          ],
+          "retention_rate": 0.47333333333333333
+        },
+        "oracle": {
+          "recall": 0.47333333333333333,
+          "ci95": [
+            0.43333333333333335,
+            0.5116666666666667
+          ],
+          "retention_rate": 0.47333333333333333
+        },
+        "bm25": {
+          "recall": 0.47333333333333333,
+          "ci95": [
+            0.43333333333333335,
+            0.5116666666666667
+          ],
+          "retention_rate": 0.47333333333333333
+        },
+        "dense_rerank": {
+          "recall": 0.47333333333333333,
+          "ci95": [
+            0.43333333333333335,
+            0.5116666666666667
+          ],
+          "retention_rate": 0.47333333333333333
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.36333333333333334,
+          "ci95": [
+            0.32666666666666666,
+            0.3983333333333333
+          ],
+          "retention_rate": 0.4866666666666667
+        },
+        "recency": {
+          "recall": 0.31166666666666665,
+          "ci95": [
+            0.2783333333333333,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.4483333333333333
+        },
+        "jaccard": {
+          "recall": 0.4483333333333333,
+          "ci95": [
+            0.4116666666666667,
+            0.4866666666666667
+          ],
+          "retention_rate": 0.4483333333333333
+        },
+        "dense": {
+          "recall": 0.4483333333333333,
+          "ci95": [
+            0.4116666666666667,
+            0.4866666666666667
+          ],
+          "retention_rate": 0.4483333333333333
+        },
+        "oracle": {
+          "recall": 0.4483333333333333,
+          "ci95": [
+            0.4116666666666667,
+            0.4866666666666667
+          ],
+          "retention_rate": 0.4483333333333333
+        },
+        "bm25": {
+          "recall": 0.4483333333333333,
+          "ci95": [
+            0.4116666666666667,
+            0.4866666666666667
+          ],
+          "retention_rate": 0.4483333333333333
+        },
+        "dense_rerank": {
+          "recall": 0.4483333333333333,
+          "ci95": [
+            0.4116666666666667,
+            0.4866666666666667
+          ],
+          "retention_rate": 0.4483333333333333
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.29333333333333333,
+          "ci95": [
+            0.26,
+            0.3283333333333333
+          ],
+          "retention_rate": 0.475
+        },
+        "recency": {
+          "recall": 0.2833333333333333,
+          "ci95": [
+            0.24833333333333332,
+            0.32
+          ],
+          "retention_rate": 0.475
+        },
+        "jaccard": {
+          "recall": 0.475,
+          "ci95": [
+            0.435,
+            0.5133333333333333
+          ],
+          "retention_rate": 0.475
+        },
+        "dense": {
+          "recall": 0.475,
+          "ci95": [
+            0.435,
+            0.5133333333333333
+          ],
+          "retention_rate": 0.475
+        },
+        "oracle": {
+          "recall": 0.475,
+          "ci95": [
+            0.435,
+            0.5133333333333333
+          ],
+          "retention_rate": 0.475
+        },
+        "bm25": {
+          "recall": 0.475,
+          "ci95": [
+            0.435,
+            0.5133333333333333
+          ],
+          "retention_rate": 0.475
+        },
+        "dense_rerank": {
+          "recall": 0.475,
+          "ci95": [
+            0.435,
+            0.5133333333333333
+          ],
+          "retention_rate": 0.475
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.335,
+          "ci95": [
+            0.3,
+            0.37333333333333335
+          ],
+          "retention_rate": 0.54
+        },
+        "recency": {
+          "recall": 0.315,
+          "ci95": [
+            0.28,
+            0.35333333333333333
+          ],
+          "retention_rate": 0.54
+        },
+        "jaccard": {
+          "recall": 0.54,
+          "ci95": [
+            0.5,
+            0.5783333333333334
+          ],
+          "retention_rate": 0.54
+        },
+        "dense": {
+          "recall": 0.54,
+          "ci95": [
+            0.5,
+            0.5783333333333334
+          ],
+          "retention_rate": 0.54
+        },
+        "oracle": {
+          "recall": 0.54,
+          "ci95": [
+            0.5,
+            0.5783333333333334
+          ],
+          "retention_rate": 0.54
+        },
+        "bm25": {
+          "recall": 0.54,
+          "ci95": [
+            0.5,
+            0.5783333333333334
+          ],
+          "retention_rate": 0.54
+        },
+        "dense_rerank": {
+          "recall": 0.54,
+          "ci95": [
+            0.5,
+            0.5783333333333334
+          ],
+          "retention_rate": 0.54
+        }
+      }
+    },
+    "0.3": {
+      "keep_all": {
+        "random": {
+          "recall": 0.315,
+          "ci95": [
+            0.2783333333333333,
+            0.35333333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.27,
+          "ci95": [
+            0.23666666666666666,
+            0.305
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "recency": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.34833333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "jaccard": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "dense": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "oracle": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "bm25": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "dense_rerank": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.4683333333333333
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.2783333333333333,
+          "ci95": [
+            0.24333333333333335,
+            0.31666666666666665
+          ],
+          "retention_rate": 0.4033333333333333
+        },
+        "recency": {
+          "recall": 0.30833333333333335,
+          "ci95": [
+            0.27166666666666667,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "jaccard": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "dense": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "oracle": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "bm25": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        },
+        "dense_rerank": {
+          "recall": 0.4683333333333333,
+          "ci95": [
+            0.43166666666666664,
+            0.505
+          ],
+          "retention_rate": 0.4683333333333333
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.2683333333333333,
+          "ci95": [
+            0.235,
+            0.30333333333333334
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "recency": {
+          "recall": 0.3016666666666667,
+          "ci95": [
+            0.2683333333333333,
+            0.33666666666666667
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "jaccard": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "dense": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "oracle": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "bm25": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        },
+        "dense_rerank": {
+          "recall": 0.4583333333333333,
+          "ci95": [
+            0.42333333333333334,
+            0.495
+          ],
+          "retention_rate": 0.4583333333333333
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.43666666666666665,
+          "ci95": [
+            0.4,
+            0.47333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "recency": {
+          "recall": 0.4116666666666667,
+          "ci95": [
+            0.37666666666666665,
+            0.44666666666666666
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "jaccard": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "dense": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "oracle": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "bm25": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        },
+        "dense_rerank": {
+          "recall": 0.7033333333333334,
+          "ci95": [
+            0.67,
+            0.7333333333333333
+          ],
+          "retention_rate": 0.7033333333333334
+        }
+      }
+    },
+    "0.5": {
+      "keep_all": {
+        "random": {
+          "recall": 0.3333333333333333,
+          "ci95": [
+            0.295,
+            0.37333333333333335
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.2633333333333333,
+          "ci95": [
+            0.23,
+            0.29833333333333334
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.275,
+          "ci95": [
+            0.24166666666666667,
+            0.31166666666666665
+          ],
+          "retention_rate": 0.465
+        },
+        "recency": {
+          "recall": 0.2633333333333333,
+          "ci95": [
+            0.23,
+            0.29833333333333334
+          ],
+          "retention_rate": 0.465
+        },
+        "jaccard": {
+          "recall": 0.465,
+          "ci95": [
+            0.42833333333333334,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.465
+        },
+        "dense": {
+          "recall": 0.465,
+          "ci95": [
+            0.42833333333333334,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.465
+        },
+        "oracle": {
+          "recall": 0.465,
+          "ci95": [
+            0.42833333333333334,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.465
+        },
+        "bm25": {
+          "recall": 0.465,
+          "ci95": [
+            0.42833333333333334,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.465
+        },
+        "dense_rerank": {
+          "recall": 0.465,
+          "ci95": [
+            0.42833333333333334,
+            0.5033333333333333
+          ],
+          "retention_rate": 0.465
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.31333333333333335,
+          "ci95": [
+            0.28,
+            0.3466666666666667
+          ],
+          "retention_rate": 0.43
+        },
+        "recency": {
+          "recall": 0.2866666666666667,
+          "ci95": [
+            0.25,
+            0.325
+          ],
+          "retention_rate": 0.41
+        },
+        "jaccard": {
+          "recall": 0.41,
+          "ci95": [
+            0.36666666666666664,
+            0.45166666666666666
+          ],
+          "retention_rate": 0.41
+        },
+        "dense": {
+          "recall": 0.41,
+          "ci95": [
+            0.36666666666666664,
+            0.45166666666666666
+          ],
+          "retention_rate": 0.41
+        },
+        "oracle": {
+          "recall": 0.41,
+          "ci95": [
+            0.36666666666666664,
+            0.45166666666666666
+          ],
+          "retention_rate": 0.41
+        },
+        "bm25": {
+          "recall": 0.41,
+          "ci95": [
+            0.36666666666666664,
+            0.45166666666666666
+          ],
+          "retention_rate": 0.41
+        },
+        "dense_rerank": {
+          "recall": 0.41,
+          "ci95": [
+            0.36666666666666664,
+            0.45166666666666666
+          ],
+          "retention_rate": 0.41
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.22166666666666668,
+          "ci95": [
+            0.19,
+            0.25666666666666665
+          ],
+          "retention_rate": 0.35333333333333333
+        },
+        "recency": {
+          "recall": 0.245,
+          "ci95": [
+            0.21333333333333335,
+            0.2783333333333333
+          ],
+          "retention_rate": 0.35333333333333333
+        },
+        "jaccard": {
+          "recall": 0.35333333333333333,
+          "ci95": [
+            0.31666666666666665,
+            0.39166666666666666
+          ],
+          "retention_rate": 0.35333333333333333
+        },
+        "dense": {
+          "recall": 0.35333333333333333,
+          "ci95": [
+            0.31666666666666665,
+            0.39166666666666666
+          ],
+          "retention_rate": 0.35333333333333333
+        },
+        "oracle": {
+          "recall": 0.35333333333333333,
+          "ci95": [
+            0.31666666666666665,
+            0.39166666666666666
+          ],
+          "retention_rate": 0.35333333333333333
+        },
+        "bm25": {
+          "recall": 0.35333333333333333,
+          "ci95": [
+            0.31666666666666665,
+            0.39166666666666666
+          ],
+          "retention_rate": 0.35333333333333333
+        },
+        "dense_rerank": {
+          "recall": 0.35333333333333333,
+          "ci95": [
+            0.31666666666666665,
+            0.39166666666666666
+          ],
+          "retention_rate": 0.35333333333333333
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 0.6083333333333333,
+          "ci95": [
+            0.5666666666666667,
+            0.65
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.5716666666666667,
+          "ci95": [
+            0.5333333333333333,
+            0.6083333333333333
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      }
+    },
+    "0.7": {
+      "keep_all": {
+        "random": {
+          "recall": 0.3283333333333333,
+          "ci95": [
+            0.2916666666666667,
+            0.36833333333333335
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 0.28833333333333333,
+          "ci95": [
+            0.255,
+            0.32
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      },
+      "recency": {
+        "random": {
+          "recall": 0.31833333333333336,
+          "ci95": [
+            0.285,
+            0.3516666666666667
+          ],
+          "retention_rate": 0.505
+        },
+        "recency": {
+          "recall": 0.28833333333333333,
+          "ci95": [
+            0.255,
+            0.32
+          ],
+          "retention_rate": 0.505
+        },
+        "jaccard": {
+          "recall": 0.505,
+          "ci95": [
+            0.47,
+            0.5366666666666666
+          ],
+          "retention_rate": 0.505
+        },
+        "dense": {
+          "recall": 0.505,
+          "ci95": [
+            0.47,
+            0.5366666666666666
+          ],
+          "retention_rate": 0.505
+        },
+        "oracle": {
+          "recall": 0.505,
+          "ci95": [
+            0.47,
+            0.5366666666666666
+          ],
+          "retention_rate": 0.505
+        },
+        "bm25": {
+          "recall": 0.505,
+          "ci95": [
+            0.47,
+            0.5366666666666666
+          ],
+          "retention_rate": 0.505
+        },
+        "dense_rerank": {
+          "recall": 0.505,
+          "ci95": [
+            0.47,
+            0.5366666666666666
+          ],
+          "retention_rate": 0.505
+        }
+      },
+      "random": {
+        "random": {
+          "recall": 0.3333333333333333,
+          "ci95": [
+            0.2966666666666667,
+            0.37166666666666665
+          ],
+          "retention_rate": 0.4633333333333333
+        },
+        "recency": {
+          "recall": 0.31833333333333336,
+          "ci95": [
+            0.28,
+            0.3516666666666667
+          ],
+          "retention_rate": 0.44166666666666665
+        },
+        "jaccard": {
+          "recall": 0.44166666666666665,
+          "ci95": [
+            0.40166666666666667,
+            0.48
+          ],
+          "retention_rate": 0.44166666666666665
+        },
+        "dense": {
+          "recall": 0.44166666666666665,
+          "ci95": [
+            0.40166666666666667,
+            0.48
+          ],
+          "retention_rate": 0.44166666666666665
+        },
+        "oracle": {
+          "recall": 0.44166666666666665,
+          "ci95": [
+            0.40166666666666667,
+            0.48
+          ],
+          "retention_rate": 0.44166666666666665
+        },
+        "bm25": {
+          "recall": 0.44166666666666665,
+          "ci95": [
+            0.40166666666666667,
+            0.48
+          ],
+          "retention_rate": 0.44166666666666665
+        },
+        "dense_rerank": {
+          "recall": 0.44166666666666665,
+          "ci95": [
+            0.40166666666666667,
+            0.48
+          ],
+          "retention_rate": 0.44166666666666665
+        }
+      },
+      "frequency": {
+        "random": {
+          "recall": 0.15166666666666667,
+          "ci95": [
+            0.12333333333333334,
+            0.18166666666666667
+          ],
+          "retention_rate": 0.235
+        },
+        "recency": {
+          "recall": 0.18166666666666667,
+          "ci95": [
+            0.15166666666666667,
+            0.21166666666666667
+          ],
+          "retention_rate": 0.235
+        },
+        "jaccard": {
+          "recall": 0.235,
+          "ci95": [
+            0.20166666666666666,
+            0.26666666666666666
+          ],
+          "retention_rate": 0.235
+        },
+        "dense": {
+          "recall": 0.235,
+          "ci95": [
+            0.20166666666666666,
+            0.26666666666666666
+          ],
+          "retention_rate": 0.235
+        },
+        "oracle": {
+          "recall": 0.235,
+          "ci95": [
+            0.20166666666666666,
+            0.26666666666666666
+          ],
+          "retention_rate": 0.235
+        },
+        "bm25": {
+          "recall": 0.235,
+          "ci95": [
+            0.20166666666666666,
+            0.26666666666666666
+          ],
+          "retention_rate": 0.235
+        },
+        "dense_rerank": {
+          "recall": 0.235,
+          "ci95": [
+            0.20166666666666666,
+            0.26666666666666666
+          ],
+          "retention_rate": 0.235
+        }
+      },
+      "type_oracle": {
+        "random": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "recency": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "jaccard": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "oracle": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "bm25": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        },
+        "dense_rerank": {
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "retention_rate": 1.0
+        }
+      }
+    }
+  },
+  "delay_analysis": {
+    "keep_all": {
+      "random": {
+        "0-2": {
+          "recall": 0.30319148936170215,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.27672955974842767,
+          "retention_rate": 1.0,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.34782608695652173,
+          "retention_rate": 1.0,
+          "n": 253
+        }
+      },
+      "recency": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.0,
+          "retention_rate": 1.0,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.0,
+          "retention_rate": 1.0,
+          "n": 253
+        }
+      },
+      "jaccard": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 253
+        }
+      },
+      "dense": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 253
+        }
+      },
+      "oracle": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 253
+        }
+      },
+      "bm25": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 253
+        }
+      },
+      "dense_rerank": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 253
+        }
+      }
+    },
+    "recency": {
+      "random": {
+        "0-2": {
+          "recall": 0.601063829787234,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.3081761006289308,
+          "retention_rate": 0.5849056603773585,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.0,
+          "retention_rate": 0.0,
+          "n": 253
+        }
+      },
+      "recency": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.0,
+          "retention_rate": 0.5849056603773585,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.0,
+          "retention_rate": 0.0,
+          "n": 253
+        }
+      },
+      "jaccard": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5849056603773585,
+          "retention_rate": 0.5849056603773585,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.0,
+          "retention_rate": 0.0,
+          "n": 253
+        }
+      },
+      "dense": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5849056603773585,
+          "retention_rate": 0.5849056603773585,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.0,
+          "retention_rate": 0.0,
+          "n": 253
+        }
+      },
+      "oracle": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5849056603773585,
+          "retention_rate": 0.5849056603773585,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.0,
+          "retention_rate": 0.0,
+          "n": 253
+        }
+      },
+      "bm25": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5849056603773585,
+          "retention_rate": 0.5849056603773585,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.0,
+          "retention_rate": 0.0,
+          "n": 253
+        }
+      },
+      "dense_rerank": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5849056603773585,
+          "retention_rate": 0.5849056603773585,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.0,
+          "retention_rate": 0.0,
+          "n": 253
+        }
+      }
+    },
+    "random": {
+      "random": {
+        "0-2": {
+          "recall": 0.324468085106383,
+          "retention_rate": 0.46808510638297873,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.34591194968553457,
+          "retention_rate": 0.5157232704402516,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.2015810276679842,
+          "retention_rate": 0.2845849802371542,
+          "n": 253
+        }
+      },
+      "recency": {
+        "0-2": {
+          "recall": 0.5212765957446809,
+          "retention_rate": 0.5212765957446809,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.36477987421383645,
+          "retention_rate": 0.5723270440251572,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.11462450592885376,
+          "retention_rate": 0.36363636363636365,
+          "n": 253
+        }
+      },
+      "jaccard": {
+        "0-2": {
+          "recall": 0.5212765957446809,
+          "retention_rate": 0.5212765957446809,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5723270440251572,
+          "retention_rate": 0.5723270440251572,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.36363636363636365,
+          "retention_rate": 0.36363636363636365,
+          "n": 253
+        }
+      },
+      "dense": {
+        "0-2": {
+          "recall": 0.5212765957446809,
+          "retention_rate": 0.5212765957446809,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5723270440251572,
+          "retention_rate": 0.5723270440251572,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.36363636363636365,
+          "retention_rate": 0.36363636363636365,
+          "n": 253
+        }
+      },
+      "oracle": {
+        "0-2": {
+          "recall": 0.5212765957446809,
+          "retention_rate": 0.5212765957446809,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5723270440251572,
+          "retention_rate": 0.5723270440251572,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.36363636363636365,
+          "retention_rate": 0.36363636363636365,
+          "n": 253
+        }
+      },
+      "bm25": {
+        "0-2": {
+          "recall": 0.5212765957446809,
+          "retention_rate": 0.5212765957446809,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5723270440251572,
+          "retention_rate": 0.5723270440251572,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.36363636363636365,
+          "retention_rate": 0.36363636363636365,
+          "n": 253
+        }
+      },
+      "dense_rerank": {
+        "0-2": {
+          "recall": 0.5212765957446809,
+          "retention_rate": 0.5212765957446809,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.5723270440251572,
+          "retention_rate": 0.5723270440251572,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.36363636363636365,
+          "retention_rate": 0.36363636363636365,
+          "n": 253
+        }
+      }
+    },
+    "frequency": {
+      "random": {
+        "0-2": {
+          "recall": 0.5691489361702128,
+          "retention_rate": 0.9308510638297872,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.24528301886792453,
+          "retention_rate": 0.4528301886792453,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.05928853754940711,
+          "retention_rate": 0.11067193675889328,
+          "n": 253
+        }
+      },
+      "recency": {
+        "0-2": {
+          "recall": 0.9308510638297872,
+          "retention_rate": 0.9308510638297872,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.031446540880503145,
+          "retention_rate": 0.4528301886792453,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.003952569169960474,
+          "retention_rate": 0.11067193675889328,
+          "n": 253
+        }
+      },
+      "jaccard": {
+        "0-2": {
+          "recall": 0.9308510638297872,
+          "retention_rate": 0.9308510638297872,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.4528301886792453,
+          "retention_rate": 0.4528301886792453,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.11067193675889328,
+          "retention_rate": 0.11067193675889328,
+          "n": 253
+        }
+      },
+      "dense": {
+        "0-2": {
+          "recall": 0.9308510638297872,
+          "retention_rate": 0.9308510638297872,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.4528301886792453,
+          "retention_rate": 0.4528301886792453,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.11067193675889328,
+          "retention_rate": 0.11067193675889328,
+          "n": 253
+        }
+      },
+      "oracle": {
+        "0-2": {
+          "recall": 0.9308510638297872,
+          "retention_rate": 0.9308510638297872,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.4528301886792453,
+          "retention_rate": 0.4528301886792453,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.11067193675889328,
+          "retention_rate": 0.11067193675889328,
+          "n": 253
+        }
+      },
+      "bm25": {
+        "0-2": {
+          "recall": 0.9308510638297872,
+          "retention_rate": 0.9308510638297872,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.4528301886792453,
+          "retention_rate": 0.4528301886792453,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.11067193675889328,
+          "retention_rate": 0.11067193675889328,
+          "n": 253
+        }
+      },
+      "dense_rerank": {
+        "0-2": {
+          "recall": 0.9308510638297872,
+          "retention_rate": 0.9308510638297872,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.4528301886792453,
+          "retention_rate": 0.4528301886792453,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.11067193675889328,
+          "retention_rate": 0.11067193675889328,
+          "n": 253
+        }
+      }
+    },
+    "type_oracle": {
+      "random": {
+        "0-2": {
+          "recall": 0.6170212765957447,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.6163522012578616,
+          "retention_rate": 0.9748427672955975,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.18972332015810275,
+          "retention_rate": 0.31225296442687744,
+          "n": 253
+        }
+      },
+      "recency": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.3710691823899371,
+          "retention_rate": 0.9748427672955975,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.0,
+          "retention_rate": 0.31225296442687744,
+          "n": 253
+        }
+      },
+      "jaccard": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.9748427672955975,
+          "retention_rate": 0.9748427672955975,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.31225296442687744,
+          "retention_rate": 0.31225296442687744,
+          "n": 253
+        }
+      },
+      "dense": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.9748427672955975,
+          "retention_rate": 0.9748427672955975,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.31225296442687744,
+          "retention_rate": 0.31225296442687744,
+          "n": 253
+        }
+      },
+      "oracle": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.9748427672955975,
+          "retention_rate": 0.9748427672955975,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.31225296442687744,
+          "retention_rate": 0.31225296442687744,
+          "n": 253
+        }
+      },
+      "bm25": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.9748427672955975,
+          "retention_rate": 0.9748427672955975,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.31225296442687744,
+          "retention_rate": 0.31225296442687744,
+          "n": 253
+        }
+      },
+      "dense_rerank": {
+        "0-2": {
+          "recall": 1.0,
+          "retention_rate": 1.0,
+          "n": 188
+        },
+        "3-5": {
+          "recall": 0.9748427672955975,
+          "retention_rate": 0.9748427672955975,
+          "n": 159
+        },
+        "6-9": {
+          "recall": 0.31225296442687744,
+          "retention_rate": 0.31225296442687744,
+          "n": 253
+        }
+      }
+    }
+  },
+  "distractor_marking": {
+    "unmarked": {
+      "informative": {
+        "keep_all": {
+          "recency": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 1.0
+          },
+          "jaccard": {
+            "recall": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "retention_rate": 1.0
+          },
+          "oracle": {
+            "recall": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "retention_rate": 1.0
+          }
+        },
+        "recency": {
+          "recency": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          },
+          "jaccard": {
+            "recall": 0.4683333333333333,
+            "ci95": [
+              0.43166666666666664,
+              0.5033333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          },
+          "oracle": {
+            "recall": 0.4683333333333333,
+            "ci95": [
+              0.43166666666666664,
+              0.5033333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          }
+        }
+      },
+      "uninformative": {
+        "keep_all": {
+          "recency": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 1.0
+          },
+          "jaccard": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 1.0
+          },
+          "oracle": {
+            "recall": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "retention_rate": 1.0
+          }
+        },
+        "recency": {
+          "recency": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          },
+          "jaccard": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          },
+          "oracle": {
+            "recall": 0.4683333333333333,
+            "ci95": [
+              0.43166666666666664,
+              0.5033333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          }
+        }
+      }
+    },
+    "marked": {
+      "informative": {
+        "keep_all": {
+          "recency": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 1.0
+          },
+          "jaccard": {
+            "recall": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "retention_rate": 1.0
+          },
+          "oracle": {
+            "recall": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "retention_rate": 1.0
+          }
+        },
+        "recency": {
+          "recency": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          },
+          "jaccard": {
+            "recall": 0.4683333333333333,
+            "ci95": [
+              0.43166666666666664,
+              0.5033333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          },
+          "oracle": {
+            "recall": 0.4683333333333333,
+            "ci95": [
+              0.43166666666666664,
+              0.5033333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          }
+        }
+      },
+      "uninformative": {
+        "keep_all": {
+          "recency": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 1.0
+          },
+          "jaccard": {
+            "recall": 0.4116666666666667,
+            "ci95": [
+              0.37666666666666665,
+              0.44666666666666666
+            ],
+            "retention_rate": 1.0
+          },
+          "oracle": {
+            "recall": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "retention_rate": 1.0
+          }
+        },
+        "recency": {
+          "recency": {
+            "recall": 0.31333333333333335,
+            "ci95": [
+              0.28,
+              0.34833333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          },
+          "jaccard": {
+            "recall": 0.4033333333333333,
+            "ci95": [
+              0.36833333333333335,
+              0.43833333333333335
+            ],
+            "retention_rate": 0.4683333333333333
+          },
+          "oracle": {
+            "recall": 0.4683333333333333,
+            "ci95": [
+              0.43166666666666664,
+              0.5033333333333333
+            ],
+            "retention_rate": 0.4683333333333333
+          }
+        }
+      }
+    }
+  },
+  "marking_artifact_contrast": {
+    "keep_all": {
+      "diff": 0.09833333333333333,
+      "ci95": [
+        0.07666666666666666,
+        0.1216666666666667
+      ]
+    },
+    "recency": {
+      "diff": 0.08999999999999997,
+      "ci95": [
+        0.07,
+        0.11333333333333334
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Raw turns} & \multicolumn{2}{c}{Observations} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+$K$ & Ret. & \textsc{dns} & Access & Query & Ret. & \textsc{dns} \\
+\midrule
+25  & 4.0  & 2.9  & $+48.3$ & $+2.7$  & 13.2 & 12.0 \\
+50  & 9.0  & 7.1  & $+44.0$ & $+7.0$  & 26.1 & 22.5 \\
+100 & 18.4 & 12.8 & $+38.3$ & $+12.7$ & 50.8 & 40.3 \\
+200 & 35.7 & 23.4 & $+27.8$ & $+23.2$ & 80.7 & 60.6 \\
+$\infty$ & 100.0 & 51.2 & -- & -- & 81.7 & 61.1 \\
+\bottomrule
+\end{tabular}
+\caption{LoCoMo (10 conversations, 1{,}122 questions, $k{=}5$). Raw turns: retention rate and dense
+recall (\%) under a recency buffer of $K$ turns, and the two terms of Eq.~\ref{eq:decomp} in the paper's order (pp; in the reverse order access is 0 at every $K$; the
+mixed contrast is $+51.0$ at every $K$). Observations: LoCoMo's extracted facts, under a recency
+buffer holding the same number of whitespace tokens as the raw buffer; an observation counts if it
+cites the evidence turn. Row $\infty$ keeps everything. Intervals in the text bootstrap over the ten
+conversations.}
+\label{tab:locomo}
+\end{table}

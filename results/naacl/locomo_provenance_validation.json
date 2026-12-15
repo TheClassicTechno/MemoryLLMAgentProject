@@ -1,0 +1,330 @@
+{
+  "model": "gemini-2.5-flash-lite",
+  "n_questions": 1122,
+  "n_judged": 1121,
+  "n_failed": 1,
+  "n_cited_in_session": 916,
+  "n_uncited_in_session": 205,
+  "n_cited_anywhere": 916,
+  "cited_group": {
+    "judge_selects_a_citing_obs": {
+      "rate": 0.7543668122270742,
+      "ci95": [
+        0.7083333333333334,
+        0.7943107221006565
+      ],
+      "n": 916
+    },
+    "judge_selects_any_obs": {
+      "rate": 0.7958515283842795,
+      "ci95": [
+        0.7493917274939172,
+        0.8344827586206897
+      ],
+      "n": 916
+    },
+    "string_match_citing_obs": {
+      "rate": 0.425764192139738,
+      "ci95": [
+        0.3684210526315789,
+        0.47816826411075614
+      ],
+      "n": 916
+    }
+  },
+  "uncited_group": {
+    "judge_selects_any_obs": {
+      "rate": 0.5073170731707317,
+      "ci95": [
+        0.4491017964071856,
+        0.5630630630630631
+      ],
+      "n": 205
+    },
+    "string_match_any_session_obs": {
+      "rate": 0.24390243902439024,
+      "ci95": [
+        0.19786096256684493,
+        0.2814070351758794
+      ],
+      "n": 205
+    }
+  },
+  "coverage": {
+    "provenance_cites_evidence": {
+      "rate": 0.8171275646743978,
+      "ci95": [
+        0.7918006430868167,
+        0.8429054054054054
+      ],
+      "n": 1121
+    },
+    "judge_answer_conveyed_by_session_obs": {
+      "rate": 0.7430865298840321,
+      "ci95": [
+        0.6991720331186753,
+        0.7770849571317225
+      ],
+      "n": 1121
+    },
+    "provenance_and_judge": {
+      "rate": 0.6164139161462979,
+      "ci95": [
+        0.5738354806739346,
+        0.6544600938967137
+      ],
+      "n": 1121
+    }
+  },
+  "examples_uncited_but_judged_answerable": [
+    {
+      "question": "When did Melanie paint a sunrise?",
+      "answer": "2022",
+      "evidence": "D1:12",
+      "judge_ids": [
+        5
+      ]
+    },
+    {
+      "question": "What is Caroline's identity?",
+      "answer": "Transgender woman",
+      "evidence": "D1:5",
+      "judge_ids": [
+        1
+      ]
+    },
+    {
+      "question": "What did the charity race raise awareness for?",
+      "answer": "mental health",
+      "evidence": "D2:2",
+      "judge_ids": [
+        1
+      ]
+    },
+    {
+      "question": "What are the new shoes that Melanie got used for?",
+      "answer": "Running",
+      "evidence": "D7:19",
+      "judge_ids": [
+        10
+      ]
+    },
+    {
+      "question": "What is Melanie's reason for getting into running?",
+      "answer": "To de-stress and clear her mind",
+      "evidence": "D7:21",
+      "judge_ids": [
+        10,
+        11
+      ]
+    },
+    {
+      "question": "What creative project do Mel and her kids do together besides pottery?",
+      "answer": "painting",
+      "evidence": "D8:5",
+      "judge_ids": [
+        8
+      ]
+    },
+    {
+      "question": "How often does Melanie go to the beach with her kids?",
+      "answer": "once or twice a year",
+      "evidence": "D10:10",
+      "judge_ids": [
+        4
+      ]
+    },
+    {
+      "question": "Who performed at the concert at Melanie's daughter's birthday?",
+      "answer": "Matt Patterson",
+      "evidence": "D11:3",
+      "judge_ids": [
+        1
+      ]
+    },
+    {
+      "question": "What did Caroline make for a local church?",
+      "answer": "a stained glass window",
+      "evidence": "D14:17",
+      "judge_ids": [
+        5
+      ]
+    },
+    {
+      "question": "What painting did Melanie show to Caroline on October 13, 2023?",
+      "answer": "A painting inspired by sunsets with a pink sky.",
+      "evidence": "D17:12",
+      "judge_ids": [
+        8
+      ]
+    },
+    {
+      "question": "What kind of painting did Caroline share with Melanie on October 13, 2023?",
+      "answer": "An abstract painting with blue streaks on a wall.",
+      "evidence": "D17:14",
+      "judge_ids": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "question": "What was the poetry reading that Caroline attended about?",
+      "answer": "It was a transgender poetry reading where transgender people shared their stories.",
+      "evidence": "D17:18",
+      "judge_ids": [
+        4
+      ]
+    },
+    {
+      "question": "What do Melanie's family give her?",
+      "answer": "Strength and motivation",
+      "evidence": "D18:9",
+      "judge_ids": [
+        7
+      ]
+    },
+    {
+      "question": "How did Melanie feel about her family supporting her?",
+      "answer": "She appreciated them a lot",
+      "evidence": "D18:13",
+      "judge_ids": [
+        8
+      ]
+    },
+    {
+      "question": "What do the dancers in the photo represent?",
+      "answer": "They are performing at the festival",
+      "evidence": "D1:25",
+      "judge_ids": [
+        7
+      ]
+    }
+  ],
+  "examples_cited_but_not_judged": [
+    {
+      "question": "When did Caroline go to the LGBTQ support group?",
+      "answer": "7 May 2023",
+      "evidence": "D1:3",
+      "citing_ids": [
+        1
+      ]
+    },
+    {
+      "question": "When did Caroline give a speech at a school?",
+      "answer": "The week before 9 June 2023",
+      "evidence": "D3:1",
+      "citing_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "question": "When did Caroline meet up with her friends, family, and mentors?",
+      "answer": "The week before 9 June 2023",
+      "evidence": "D3:11",
+      "citing_ids": [
+        7
+      ]
+    },
+    {
+      "question": "How long ago was Caroline's 18th birthday?",
+      "answer": "10 years ago",
+      "evidence": "D4:5",
+      "citing_ids": [
+        2
+      ]
+    },
+    {
+      "question": "When did Melanie sign up for a pottery class?",
+      "answer": "2 July 2023",
+      "evidence": "D5:4",
+      "citing_ids": [
+        5
+      ]
+    },
+    {
+      "question": "When did Melanie go to the museum?",
+      "answer": "5 July 2023",
+      "evidence": "D6:4",
+      "citing_ids": [
+        6,
+        7
+      ]
+    },
+    {
+      "question": "When did Caroline have a picnic?",
+      "answer": "The week before 6 July 2023",
+      "evidence": "D6:11",
+      "citing_ids": [
+        4
+      ]
+    },
+    {
+      "question": "When did Caroline go to the LGBTQ conference?",
+      "answer": "10 July 2023",
+      "evidence": "D7:1",
+      "citing_ids": [
+        1
+      ]
+    },
+    {
+      "question": "When did Melanie read the book \"nothing is impossible\"?",
+      "answer": "2022",
+      "evidence": "D7:8",
+      "citing_ids": [
+        8
+      ]
+    },
+    {
+      "question": "When did Melanie go camping in June?",
+      "answer": "The week before 27 June 2023",
+      "evidence": "D4:8",
+      "citing_ids": [
+        6
+      ]
+    },
+    {
+      "question": "When is Melanie's daughter's birthday?",
+      "answer": "13 August",
+      "evidence": "D11:1",
+      "citing_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "question": "When did Caroline attend a pride parade in August?",
+      "answer": "The Friday before 14 August 2023",
+      "evidence": "D11:4",
+      "citing_ids": [
+        6
+      ]
+    },
+    {
+      "question": "When did Caroline apply to adoption agencies?",
+      "answer": "The week of 23 August 2023",
+      "evidence": "D13:1",
+      "citing_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "question": "When did Melanie make a plate in pottery class?",
+      "answer": "24 August 2023",
+      "evidence": "D14:4",
+      "citing_ids": [
+        8
+      ]
+    },
+    {
+      "question": "When is Caroline's youth center putting on a talent show?",
+      "answer": "September 2023",
+      "evidence": "D15:11",
+      "citing_ids": [
+        4
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+% Values copied verbatim from the generated table tab_marking.tex;
+% only layout was changed for the two-column ACL format.
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrr}
+\toprule
+Retention & Distractors & \textsc{recency} & \textsc{query} & \textsc{oracle} \\
+\midrule
+\textsc{unbounded} & unmarked & 31.3 & 31.3 & 100.0 \\
+\textsc{unbounded} & marked & 31.3 & 41.2 & 100.0 \\
+\textsc{recency} & unmarked & 31.3 & 31.3 & 46.8 \\
+\textsc{recency} & marked & 31.3 & 40.3 & 46.8 \\
+\bottomrule
+\end{tabular}
+\caption{Distractor marking control, \emph{uninformative} queries only. Prefixing distractors with a
+literal marker string, as the original generator did, lifts the query-aware rule by $+9.8$ pp $[+7.7, +12.2]$ and $+9.0$ pp $[+7.0, +11.3]$ while
+leaving every other rule unchanged. The scorer is detecting the marker, not matching the query.}
+\label{tab:marking}
+\end{table}

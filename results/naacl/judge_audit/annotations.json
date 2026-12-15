@@ -1,0 +1,487 @@
+{
+ "_meta": {
+  "annotator": "Claude Opus 5.5",
+  "rule": "judge rubric; partial support = not answerable (primary), answerable (sensitivity)",
+  "written_before_key_opened": true
+ },
+ "M001": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M002": {
+  "answerable": true,
+  "ids": [
+   4
+  ],
+  "partial": false
+ },
+ "M003": {
+  "answerable": false,
+  "ids": [
+   1
+  ],
+  "partial": true
+ },
+ "M004": {
+  "answerable": true,
+  "ids": [
+   6,
+   7
+  ],
+  "partial": false
+ },
+ "M005": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M006": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M007": {
+  "answerable": false,
+  "ids": [],
+  "partial": false,
+  "note": "encouragement attributed to Joanna, not Nate"
+ },
+ "M008": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M009": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M010": {
+  "answerable": false,
+  "ids": [],
+  "partial": false,
+  "note": "painting not stated to depict Aragorn"
+ },
+ "M011": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M012": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M013": {
+  "answerable": true,
+  "ids": [
+   1
+  ],
+  "partial": false
+ },
+ "M014": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M015": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M016": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M017": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M018": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M019": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M020": {
+  "answerable": false,
+  "ids": [
+   2
+  ],
+  "partial": true
+ },
+ "M021": {
+  "answerable": true,
+  "ids": [
+   1
+  ],
+  "partial": false
+ },
+ "M022": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M023": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M024": {
+  "answerable": true,
+  "ids": [
+   10
+  ],
+  "partial": false
+ },
+ "M025": {
+  "answerable": true,
+  "ids": [
+   4
+  ],
+  "partial": false
+ },
+ "M026": {
+  "answerable": true,
+  "ids": [
+   4
+  ],
+  "partial": false
+ },
+ "M027": {
+  "answerable": false,
+  "ids": [],
+  "partial": false,
+  "note": "relative time + Rio->Brazil needs outside knowledge"
+ },
+ "M028": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M029": {
+  "answerable": true,
+  "ids": [
+   6
+  ],
+  "partial": false
+ },
+ "M030": {
+  "answerable": false,
+  "ids": [
+   4,
+   8
+  ],
+  "partial": true
+ },
+ "M031": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M032": {
+  "answerable": false,
+  "ids": [],
+  "partial": false,
+  "note": "Lake Tahoe->California needs outside knowledge"
+ },
+ "M033": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M034": {
+  "answerable": true,
+  "ids": [
+   4,
+   8
+  ],
+  "partial": false
+ },
+ "M035": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M036": {
+  "answerable": true,
+  "ids": [
+   3
+  ],
+  "partial": false
+ },
+ "M037": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M038": {
+  "answerable": true,
+  "ids": [
+   5
+  ],
+  "partial": false
+ },
+ "M039": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M040": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M041": {
+  "answerable": true,
+  "ids": [
+   3
+  ],
+  "partial": false
+ },
+ "M042": {
+  "answerable": true,
+  "ids": [
+   8
+  ],
+  "partial": false
+ },
+ "M043": {
+  "answerable": true,
+  "ids": [
+   1
+  ],
+  "partial": false
+ },
+ "M044": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M045": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M046": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M047": {
+  "answerable": true,
+  "ids": [
+   10
+  ],
+  "partial": false
+ },
+ "M048": {
+  "answerable": true,
+  "ids": [
+   2
+  ],
+  "partial": false
+ },
+ "M049": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M050": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M051": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M052": {
+  "answerable": false,
+  "ids": [
+   3
+  ],
+  "partial": true
+ },
+ "M053": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M054": {
+  "answerable": true,
+  "ids": [
+   5
+  ],
+  "partial": false
+ },
+ "M055": {
+  "answerable": false,
+  "ids": [
+   8
+  ],
+  "partial": true
+ },
+ "M056": {
+  "answerable": true,
+  "ids": [
+   4
+  ],
+  "partial": false
+ },
+ "M057": {
+  "answerable": false,
+  "ids": [
+   4
+  ],
+  "partial": true
+ },
+ "M058": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M059": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M060": {
+  "answerable": true,
+  "ids": [
+   2
+  ],
+  "partial": false
+ },
+ "M061": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M062": {
+  "answerable": true,
+  "ids": [
+   1
+  ],
+  "partial": false
+ },
+ "M063": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M064": {
+  "answerable": true,
+  "ids": [
+   8
+  ],
+  "partial": false
+ },
+ "M065": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M066": {
+  "answerable": true,
+  "ids": [
+   7,
+   8
+  ],
+  "partial": false
+ },
+ "M067": {
+  "answerable": true,
+  "ids": [
+   3
+  ],
+  "partial": false
+ },
+ "M068": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M069": {
+  "answerable": true,
+  "ids": [
+   9
+  ],
+  "partial": false
+ },
+ "M070": {
+  "answerable": true,
+  "ids": [
+   9
+  ],
+  "partial": false
+ },
+ "M071": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M072": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M073": {
+  "answerable": true,
+  "ids": [
+   6
+  ],
+  "partial": false
+ },
+ "M074": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M075": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M076": {
+  "answerable": false,
+  "ids": [],
+  "partial": false,
+  "note": "notes attribute 'That' to John, question asks about Tim"
+ },
+ "M077": {
+  "answerable": false,
+  "ids": [],
+  "partial": false
+ },
+ "M078": {
+  "answerable": true,
+  "ids": [
+   1
+  ],
+  "partial": false
+ },
+ "M079": {
+  "answerable": true,
+  "ids": [
+   10
+  ],
+  "partial": false
+ },
+ "M080": {
+  "answerable": true,
+  "ids": [
+   11,
+   12
+  ],
+  "partial": false
+ }
+}

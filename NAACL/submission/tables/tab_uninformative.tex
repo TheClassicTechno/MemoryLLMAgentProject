@@ -1,0 +1,19 @@
+% Values copied verbatim from the generated table tab_uninformative.tex;
+% only layout was changed for the two-column ACL format.
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Retention & \textsc{rand} & \textsc{rec} & \textsc{qry} & \textsc{dns} & \textsc{orc} & Ret.\ \\
+\midrule
+\textsc{unbounded} & 31.5 & 31.3 & 31.3 & 42.0 & 100.0 & 100.0 \\
+\textsc{recency} & 27.0 & 31.3 & 31.3 & 35.8 & 46.8 & 46.8 \\
+\textsc{random} & 27.8 & 30.8 & 30.8 & 39.3 & 46.8 & 46.8 \\
+\textsc{frequency} & 26.8 & 30.2 & 30.2 & 35.2 & 45.8 & 45.8 \\
+\textsc{type-oracle}$^{\dagger}$ & 43.7 & 41.2 & 41.2 & 39.7 & 70.3 & 70.3 \\
+\bottomrule
+\end{tabular}
+\caption{Column abbreviations as in Table~\ref{tab:matrix}. The same grid under \emph{uninformative} queries, which name no fact. The \textsc{query} column collapses onto \textsc{recency} exactly: with no discriminative token every fact ties and the rule degenerates to its tie-break. \textsc{dense} does not collapse, but gains nothing from the query either (\S\ref{sec:artifacts}).}
+\label{tab:uninformative}
+\end{table}

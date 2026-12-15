@@ -1,0 +1,64 @@
+[
+  {
+    "tag": "run1-ask100pct",
+    "settings": {
+      "NOTE_CAP": 120,
+      "NOTE_ASK": 120,
+      "MERGE_ASK_FRAC": 1.0,
+      "budget": 1150,
+      "histories": [
+        261,
+        85
+      ],
+      "n_sessions": 20
+    },
+    "stats": {
+      "n_notes": 27,
+      "notes_cut": 0,
+      "note_words_median": 81.0,
+      "note_words_max": 117,
+      "n_merges": 3,
+      "merges_cut": 2,
+      "merge_ratio_median": 1.9805825242718447,
+      "merge_ratio_max": 2.0,
+      "hit_num_predict": 0
+    },
+    "final_words": [
+      823,
+      1096
+    ],
+    "seconds": 274
+  },
+  {
+    "tag": "run2-mergev2-ask70-budget600",
+    "settings": {
+      "NOTE_CAP": 120,
+      "NOTE_ASK": 120,
+      "MERGE_ASK_FRAC": 0.7,
+      "budget": 600,
+      "histories": [
+        261,
+        85
+      ],
+      "n_sessions": 20,
+      "note_prompt": "Session dated {date}:\n{turns}\n\nWrite a memory note about this session in at most {n} words. Start with the date. Keep concrete facts: names, events, places, dates, plans, preferences, and changes. Convert relative times such as \"yesterday\" or \"last week\" into absolute dates using the session date. Output only the note.",
+      "merge_prompt": "Summarize the two memory notes below, which cover consecutive periods of the conversation and together have {m} words, into one shorter note of at most {n} words. Keep the most important concrete facts and their dates; leave out minor details. Output only the note.\n\nNote 1:\n{a}\n\nNote 2:\n{b}"
+    },
+    "stats": {
+      "n_notes": 27,
+      "notes_cut": 0,
+      "note_words_median": 81.0,
+      "note_words_max": 117,
+      "n_merges": 12,
+      "merges_cut": 1,
+      "merge_ratio_median": 0.6090353260869565,
+      "merge_ratio_max": 1.0294117647058822,
+      "hit_num_predict": 0
+    },
+    "final_words": [
+      529,
+      592
+    ],
+    "seconds": 247
+  }
+]

@@ -1,0 +1,21 @@
+% Values copied verbatim from the generated table tab_density.tex;
+% only layout was changed for the two-column ACL format.
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Retention rule & $d{=}0.1$ & $d{=}0.3$ & $d{=}0.5$ & $d{=}0.7$ \\
+\midrule
+\textsc{unbounded} & 100.0 & 100.0 & 100.0 & 100.0 \\
+\textsc{recency} & 47.3 & 46.8 & 46.5 & 50.5 \\
+\textsc{random} & 44.8 & 46.8 & 41.0 & 44.2 \\
+\textsc{frequency} & 47.5 & 45.8 & 35.3 & 23.5 \\
+\textsc{type-oracle}$^{\dagger}$ & 54.0 & 70.3 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\caption{Recall (\%) under query-aware selection as distractor density $d$ rises, $K{=}5$,
+informative queries. Higher density \emph{benefits} the privileged type-oracle, since more of the
+stream is filtered before capacity is consumed, while recency retention is roughly unchanged.}
+\label{tab:density}
+\end{table}

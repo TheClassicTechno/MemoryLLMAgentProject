@@ -1,0 +1,58 @@
+{
+  "config": {
+    "model": "google/flan-t5-large",
+    "device": "mps",
+    "decoding": "greedy (do_sample=False, num_beams=1)",
+    "max_new_tokens": 8,
+    "seed": 20260829,
+    "n_episodes": 150,
+    "n_queries_per_condition": 300,
+    "k_memory": 5,
+    "k_retrieval": 3,
+    "distractor_density": 0.3,
+    "scoring": "normalized exact match (lowercase, strip punctuation/articles)",
+    "prompt_template": "Answer the question using only the context.\n\nContext:\n{context}\n\nQuestion: {question}\nAnswer:"
+  },
+  "conditions": {
+    "no_memory": {
+      "answer_accuracy": 0.0,
+      "n": 300,
+      "recall": 0.0,
+      "acc_given_fact_present": null,
+      "acc_given_fact_absent": 0.0,
+      "seconds": 8.0
+    },
+    "bounded_recency": {
+      "answer_accuracy": 0.23333333333333334,
+      "n": 300,
+      "recall": 0.30666666666666664,
+      "acc_given_fact_present": 0.7065217391304348,
+      "acc_given_fact_absent": 0.02403846153846154,
+      "seconds": 7.4
+    },
+    "bounded_query": {
+      "answer_accuracy": 0.36333333333333334,
+      "n": 300,
+      "recall": 0.47333333333333333,
+      "acc_given_fact_present": 0.7323943661971831,
+      "acc_given_fact_absent": 0.03164556962025317,
+      "seconds": 6.5
+    },
+    "full_context": {
+      "answer_accuracy": 0.7366666666666667,
+      "n": 300,
+      "recall": 1.0,
+      "acc_given_fact_present": 0.7366666666666667,
+      "acc_given_fact_absent": null,
+      "seconds": 10.9
+    },
+    "oracle_fact": {
+      "answer_accuracy": 0.7466666666666667,
+      "n": 300,
+      "recall": 1.0,
+      "acc_given_fact_present": 0.7466666666666667,
+      "acc_given_fact_absent": null,
+      "seconds": 4.7
+    }
+  }
+}

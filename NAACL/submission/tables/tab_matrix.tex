@@ -1,0 +1,19 @@
+% Values copied verbatim from the generated table tab_matrix.tex;
+% only layout was changed for the two-column ACL format.
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Retention & \textsc{rand} & \textsc{rec} & \textsc{qry} & \textsc{dns} & \textsc{orc} & Ret.\ \\
+\midrule
+\textsc{unbounded} & 31.5 & 31.3 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\textsc{recency} & 27.0 & 31.3 & 46.8 & 46.8 & 46.8 & 46.8 \\
+\textsc{random} & 27.8 & 30.8 & 46.8 & 46.8 & 46.8 & 46.8 \\
+\textsc{frequency} & 26.8 & 30.2 & 45.8 & 45.8 & 45.8 & 45.8 \\
+\textsc{type-oracle}$^{\dagger}$ & 43.7 & 41.2 & 70.3 & 70.3 & 70.3 & 70.3 \\
+\bottomrule
+\end{tabular}
+\caption{Required-fact recall (\%) under \emph{informative} queries, $K{=}5$, $k{=}3$, 600 queries per cell on the same 300 episodes. Columns are selection rules (\textsc{rand}: \textsc{random}, \textsc{rec}: \textsc{recency}, \textsc{qry}: \textsc{query}, \textsc{dns}: \textsc{dense}, \textsc{orc}: \textsc{oracle}); Ret.\ is the retention rate, the fraction of queries whose target survived retention and upper-bounds every entry in its row. $^{\dagger}$\textsc{type-oracle} reads the generator's labels and is privileged, not implementable by an agent. The 100\% entries are a construction ceiling, not a performance result: an informative query token-matches exactly one fact, so selection is exactly solvable when nothing was discarded.}
+\label{tab:matrix}
+\end{table}
