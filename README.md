@@ -1,6 +1,6 @@
 # What Should an Agent Remember? Disentangling Retention from Retrieval in Bounded-Memory Evaluation
 
-Juli Huang (Stanford University). The paper's LaTeX source is in
+Juli Huang (Stanford University). **Paper:** [arXiv:2610.00366](https://arxiv.org/abs/2610.00366). The LaTeX source is in
 [`NAACL/submission/`](NAACL/submission/).
 
 **TL;DR.** Bounded-memory benchmarks mix up a query-independent *retention* decision with a
