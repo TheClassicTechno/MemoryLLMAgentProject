@@ -22,12 +22,16 @@ Memory benchmarks usually report one end-to-end number. That number cannot say w
 and it can hide an unfair comparison, such as one method searching the whole history while another sees
 only a small buffer.
 
+**Latest (Dec 2026):** added the LongMemEval replication, the future-oracle headroom analysis,
+BM25 and cross-encoder selection rules, and derived-memory studies (released summaries and a notes
+summarizer). All are on the `related-work-2026` branch, with predictions pre-registered before each run.
+
 ## Method
 
 A streaming-recall benchmark crosses 5 retention rules with 5 selection rules and scores every
 combination on the same 300 seeded episodes. Because what the model is shown is a subset of what was
 kept, required-fact recall can never exceed the retention rate, and the tests check this invariant.
-The same grid is repeated on real text (SQuAD) and on long dialogues (LoCoMo).
+The same grid is repeated on real text (SQuAD) and on long conversations (LongMemEval, LoCoMo).
 
 ## Main results
 
@@ -39,14 +43,23 @@ The same grid is repeated on real text (SQuAD) and on long dialogues (LoCoMo).
   All 319 failures in the bounded recency condition are caused by eviction, not ranking errors.
 - **On SQuAD** the retention ceiling still holds, while dense retrieval can beat lexical retrieval on
   natural text.
+- **On LongMemEval,** a query-aware retriever reading the full history beats a recency baseline with a
+  50-turn store by **+33.2 points** of evidence recall. With both reading that store, its gain is
+  **+4.0 points** (95% CI 2.3 to 6.0).
+- **On LoCoMo,** a rule that knows the future questions retains evidence for **53.4 points** more
+  questions than the best query-blind rule. The headroom lies in retention, not retrieval.
+- **Retrieval on dialogue is not saturated:** a pre-specified cross-encoder reranker gains +12.9 points
+  on LoCoMo with every turn kept, but does not close the gap.
+
+These numbers measure whether the evidence is available to the model, not answer accuracy.
 
 **Takeaway:** bounded-memory evaluations should hold access fixed and report retention and selection
 separately.
 
 ## Limitations
 
-- **Mostly synthetic:** the main grid uses synthetic streaming episodes. SQuAD and LoCoMo are the
-  real-text checks.
+- **Evidence availability, not answers:** the main metric is whether the needed evidence reaches the
+  model. An LLM reader at the end of the pipeline is a secondary check.
 - **Not in the repo:** the datasets and API keys. The `related-work-2026` README explains how to get
   them; one study uses the Gemini API and one needs a local Ollama model.
 
