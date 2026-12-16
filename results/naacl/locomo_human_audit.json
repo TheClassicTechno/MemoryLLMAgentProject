@@ -1,0 +1,1578 @@
+{
+  "description": "Human labels for the LoCoMo retention audit (Task 2). Annotator A is an author; Annotator B is external. Labels frozen and pushed (794ca13) before the audit key was opened.",
+  "config": {
+    "seed": 20261012,
+    "n_boot": 5000,
+    "population": {
+      "cited_judge_yes": 729,
+      "cited_judge_no": 187,
+      "uncited_judge_yes": 104,
+      "uncited_judge_no": 101
+    },
+    "n_items": 80,
+    "labels": [
+      "results/naacl/human_audit/labels_annotator_A.csv",
+      "results/naacl/human_audit/labels_annotator_B.csv"
+    ],
+    "definitions": {
+      "judge": "bool(key.items[pid].judge_ids)",
+      "citation": "bool(key.items[pid].citing_ids)",
+      "model_audit": "annotations[pid].answerable (strict)",
+      "coverage": "population-weighted yes rate over the 4 strata, as locomo_judge_audit.py weighted.coverage_annotator",
+      "agreed_items": "per stratum, yes rate among items where A == B, then population-weighted",
+      "kappa": "Cohen's kappa over the 80 audited items (unweighted; the sample is 20 per stratum)",
+      "weighted_agreement": "population-weighted agreement, as locomo_judge_audit.py weighted.judge_agreement"
+    },
+    "ci": "stratified: resample items within stratum; conversation_cluster: resample the 10 conversations, drop draws missing a stratum. Draws where a statistic is undefined (kappa with one label only; a stratum with no agreed items) are dropped and counted in n_draws_used."
+  },
+  "agreement": {
+    "A_vs_B": {
+      "n": 80,
+      "kappa": 0.7410071942446042,
+      "raw_agreement": 0.8875,
+      "weighted_agreement": 0.8468777876895629,
+      "confusion": {
+        "A_yes__B_yes": 21,
+        "A_yes__B_no": 5,
+        "A_no__B_yes": 4,
+        "A_no__B_no": 50
+      },
+      "kappa_ci95": [
+        0.5683453237410071,
+        0.888190076869322
+      ],
+      "raw_agreement_ci95": [
+        0.8125,
+        0.95
+      ],
+      "weighted_agreement_ci95": [
+        0.7168153434433541,
+        0.9535682426404996
+      ],
+      "kappa_n_draws_used": 5000
+    },
+    "A_vs_judge": {
+      "n": 80,
+      "kappa": 0.6499999999999999,
+      "raw_agreement": 0.825,
+      "weighted_agreement": 0.8235504014272971,
+      "confusion": {
+        "A_yes__judge_yes": 26,
+        "A_yes__judge_no": 0,
+        "A_no__judge_yes": 14,
+        "A_no__judge_no": 40
+      },
+      "kappa_ci95": [
+        0.5,
+        0.8
+      ],
+      "raw_agreement_ci95": [
+        0.75,
+        0.9
+      ],
+      "weighted_agreement_ci95": [
+        0.6934879571810882,
+        0.925735950044603
+      ],
+      "kappa_n_draws_used": 5000
+    },
+    "A_vs_citation": {
+      "n": 80,
+      "kappa": 0.1499999999999999,
+      "raw_agreement": 0.575,
+      "weighted_agreement": 0.6567350579839429,
+      "confusion": {
+        "A_yes__citation_yes": 16,
+        "A_yes__citation_no": 10,
+        "A_no__citation_yes": 24,
+        "A_no__citation_no": 30
+      },
+      "kappa_ci95": [
+        0.0,
+        0.30000000000000004
+      ],
+      "raw_agreement_ci95": [
+        0.5,
+        0.65
+      ],
+      "weighted_agreement_ci95": [
+        0.5313113291703836,
+        0.7635593220338983
+      ],
+      "kappa_n_draws_used": 5000
+    },
+    "A_vs_model_audit": {
+      "n": 80,
+      "kappa": 0.6957123098201937,
+      "raw_agreement": 0.8625,
+      "weighted_agreement": 0.7780107047279214,
+      "confusion": {
+        "A_yes__model_audit_yes": 22,
+        "A_yes__model_audit_no": 4,
+        "A_no__model_audit_yes": 7,
+        "A_no__model_audit_no": 47
+      },
+      "kappa_ci95": [
+        0.5244755244755245,
+        0.8477157360406092
+      ],
+      "raw_agreement_ci95": [
+        0.7875,
+        0.9375
+      ],
+      "weighted_agreement_ci95": [
+        0.6442462087421944,
+        0.9043710972346121
+      ],
+      "kappa_n_draws_used": 5000
+    },
+    "B_vs_judge": {
+      "n": 80,
+      "kappa": 0.575,
+      "raw_agreement": 0.7875,
+      "weighted_agreement": 0.754014272970562,
+      "confusion": {
+        "B_yes__judge_yes": 24,
+        "B_yes__judge_no": 1,
+        "B_no__judge_yes": 16,
+        "B_no__judge_no": 39
+      },
+      "kappa_ci95": [
+        0.42500000000000004,
+        0.7250000000000001
+      ],
+      "raw_agreement_ci95": [
+        0.7125,
+        0.8625
+      ],
+      "weighted_agreement_ci95": [
+        0.6146743978590543,
+        0.8839429081177521
+      ],
+      "kappa_n_draws_used": 5000
+    },
+    "B_vs_citation": {
+      "n": 80,
+      "kappa": 0.07499999999999996,
+      "raw_agreement": 0.5375,
+      "weighted_agreement": 0.5871989295272079,
+      "confusion": {
+        "B_yes__citation_yes": 14,
+        "B_yes__citation_no": 11,
+        "B_no__citation_yes": 26,
+        "B_no__citation_no": 29
+      },
+      "kappa_ci95": [
+        -0.07499999999999996,
+        0.2250000000000001
+      ],
+      "raw_agreement_ci95": [
+        0.4625,
+        0.6125
+      ],
+      "weighted_agreement_ci95": [
+        0.447992863514719,
+        0.7126226583407673
+      ],
+      "kappa_n_draws_used": 5000
+    },
+    "B_vs_model_audit": {
+      "n": 80,
+      "kappa": 0.6097560975609756,
+      "raw_agreement": 0.825,
+      "weighted_agreement": 0.7642283675289919,
+      "confusion": {
+        "B_yes__model_audit_yes": 20,
+        "B_yes__model_audit_no": 5,
+        "B_no__model_audit_yes": 9,
+        "B_no__model_audit_no": 46
+      },
+      "kappa_ci95": [
+        0.415855354659249,
+        0.7808219178082193
+      ],
+      "raw_agreement_ci95": [
+        0.7375,
+        0.9
+      ],
+      "weighted_agreement_ci95": [
+        0.629393398751115,
+        0.8934879571810883
+      ],
+      "kappa_n_draws_used": 5000
+    }
+  },
+  "coverage": {
+    "A": {
+      "point": 0.5666369313113292,
+      "ci95_stratified": [
+        0.4365744870651204,
+        0.6688224799286351
+      ],
+      "ci95_conversation_cluster": [
+        0.45858720135888636,
+        0.6553791257805531
+      ],
+      "n_draws_used": {
+        "stratified": 5000,
+        "cluster": 5000
+      }
+    },
+    "B": {
+      "point": 0.5061106155218554,
+      "ci95_stratified": [
+        0.3667707404103479,
+        0.6361730597680643
+      ],
+      "ci95_conversation_cluster": [
+        0.4241363929988619,
+        0.5824635741897115
+      ],
+      "n_draws_used": {
+        "stratified": 5000,
+        "cluster": 5000
+      }
+    },
+    "agreed_items": {
+      "point": 0.5747658340767172,
+      "ci95_stratified": [
+        0.43293600978441193,
+        0.6936068986024383
+      ],
+      "ci95_conversation_cluster": [
+        0.46022220420079474,
+        0.6768191665604689
+      ],
+      "n_draws_used": {
+        "stratified": 5000,
+        "cluster": 5000
+      }
+    },
+    "both_yes": {
+      "point": 0.45981266726137376,
+      "ci95_stratified": [
+        0.3158340767172168,
+        0.5945138269402319
+      ],
+      "ci95_conversation_cluster": [
+        0.3564228367528992,
+        0.5593601969211982
+      ],
+      "n_draws_used": {
+        "stratified": 5000,
+        "cluster": 5000
+      }
+    },
+    "either_yes": {
+      "point": 0.6129348795718108,
+      "ci95_stratified": [
+        0.4968331846565566,
+        0.7059768064228368
+      ],
+      "ci95_conversation_cluster": [
+        0.5052537677825251,
+        0.6936068986024383
+      ],
+      "n_draws_used": {
+        "stratified": 5000,
+        "cluster": 5000
+      }
+    },
+    "model_audit": {
+      "point": 0.5285013380909901,
+      "ci95_stratified": [
+        0.393800178412132,
+        0.6557091882247992
+      ],
+      "ci95_conversation_cluster": [
+        0.35990724221098885,
+        0.655367231638418
+      ],
+      "n_draws_used": {
+        "stratified": 5000,
+        "cluster": 5000
+      }
+    }
+  },
+  "reference_coverage": {
+    "judge_reported": 0.7430865298840321,
+    "citation_reported": 0.8171275646743978,
+    "model_audit_reported": 0.5285013380909902,
+    "sources": "locomo_provenance_validation.json coverage.*.rate; locomo_judge_audit.json weighted.coverage_annotator"
+  },
+  "strata": {
+    "cited_judge_no": {
+      "n_audited": 20,
+      "population": 187,
+      "A_yes_rate": 0.0,
+      "B_yes_rate": 0.0,
+      "model_audit_yes_rate": 0.05,
+      "A_B_agreement": 1.0,
+      "n_agreed": 20,
+      "agreed_yes_rate": 0.0
+    },
+    "cited_judge_yes": {
+      "n_audited": 20,
+      "population": 729,
+      "A_yes_rate": 0.8,
+      "B_yes_rate": 0.7,
+      "model_audit_yes_rate": 0.7,
+      "A_B_agreement": 0.8,
+      "n_agreed": 16,
+      "agreed_yes_rate": 0.8125
+    },
+    "uncited_judge_no": {
+      "n_audited": 20,
+      "population": 101,
+      "A_yes_rate": 0.0,
+      "B_yes_rate": 0.05,
+      "model_audit_yes_rate": 0.0,
+      "A_B_agreement": 0.95,
+      "n_agreed": 19,
+      "agreed_yes_rate": 0.0
+    },
+    "uncited_judge_yes": {
+      "n_audited": 20,
+      "population": 104,
+      "A_yes_rate": 0.5,
+      "B_yes_rate": 0.5,
+      "model_audit_yes_rate": 0.7,
+      "A_B_agreement": 0.8,
+      "n_agreed": 16,
+      "agreed_yes_rate": 0.5
+    }
+  },
+  "a_b_disagreements": [
+    {
+      "pid": "M013",
+      "stratum": "cited_judge_yes",
+      "A": false,
+      "B": true,
+      "model_audit": true,
+      "judge": true,
+      "citation": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M017",
+      "stratum": "uncited_judge_no",
+      "A": false,
+      "B": true,
+      "model_audit": false,
+      "judge": false,
+      "citation": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M025",
+      "stratum": "cited_judge_yes",
+      "A": true,
+      "B": false,
+      "model_audit": true,
+      "judge": true,
+      "citation": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M042",
+      "stratum": "uncited_judge_yes",
+      "A": true,
+      "B": false,
+      "model_audit": true,
+      "judge": true,
+      "citation": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M052",
+      "stratum": "uncited_judge_yes",
+      "A": false,
+      "B": true,
+      "model_audit": false,
+      "judge": true,
+      "citation": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M057",
+      "stratum": "cited_judge_yes",
+      "A": true,
+      "B": false,
+      "model_audit": false,
+      "judge": true,
+      "citation": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M069",
+      "stratum": "cited_judge_yes",
+      "A": true,
+      "B": false,
+      "model_audit": true,
+      "judge": true,
+      "citation": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M073",
+      "stratum": "uncited_judge_yes",
+      "A": false,
+      "B": true,
+      "model_audit": true,
+      "judge": true,
+      "citation": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M079",
+      "stratum": "uncited_judge_yes",
+      "A": true,
+      "B": false,
+      "model_audit": true,
+      "judge": true,
+      "citation": false,
+      "A_tag": "",
+      "B_tag": ""
+    }
+  ],
+  "borderline": {
+    "A": [],
+    "B": []
+  },
+  "tagged_items": {
+    "date answer not in notes": [
+      {
+        "pid": "M012",
+        "stratum": "cited_judge_yes",
+        "A": false,
+        "B": false,
+        "model_audit": false,
+        "judge": true,
+        "citation": true,
+        "A_tag": "date answer not in notes",
+        "B_tag": ""
+      },
+      {
+        "pid": "M063",
+        "stratum": "cited_judge_no",
+        "A": false,
+        "B": false,
+        "model_audit": false,
+        "judge": false,
+        "citation": true,
+        "A_tag": "date answer not in notes",
+        "B_tag": ""
+      }
+    ],
+    "date in question not in notes": [
+      {
+        "pid": "M032",
+        "stratum": "cited_judge_no",
+        "A": false,
+        "B": false,
+        "model_audit": false,
+        "judge": false,
+        "citation": true,
+        "A_tag": "date in question not in notes",
+        "B_tag": ""
+      },
+      {
+        "pid": "M043",
+        "stratum": "cited_judge_yes",
+        "A": false,
+        "B": false,
+        "model_audit": true,
+        "judge": true,
+        "citation": true,
+        "A_tag": "date in question not in notes",
+        "B_tag": ""
+      }
+    ],
+    "not attributed to speaker": [
+      {
+        "pid": "M007",
+        "stratum": "uncited_judge_yes",
+        "A": false,
+        "B": false,
+        "model_audit": false,
+        "judge": true,
+        "citation": false,
+        "A_tag": "not attributed to speaker",
+        "B_tag": ""
+      }
+    ],
+    "relationship not stated": [
+      {
+        "pid": "M003",
+        "stratum": "uncited_judge_yes",
+        "A": false,
+        "B": false,
+        "model_audit": false,
+        "judge": true,
+        "citation": false,
+        "A_tag": "relationship not stated",
+        "B_tag": ""
+      }
+    ]
+  },
+  "date_in_question_items": {
+    "tag": "date in question not in notes",
+    "items": [
+      {
+        "pid": "M032",
+        "stratum": "cited_judge_no",
+        "A": false,
+        "B": false,
+        "model_audit": false,
+        "judge": false,
+        "citation": true,
+        "A_tag": "date in question not in notes",
+        "B_tag": ""
+      },
+      {
+        "pid": "M043",
+        "stratum": "cited_judge_yes",
+        "A": false,
+        "B": false,
+        "model_audit": true,
+        "judge": true,
+        "citation": true,
+        "A_tag": "date in question not in notes",
+        "B_tag": ""
+      }
+    ],
+    "sensitivity_excluding_them": {
+      "n_items": 78,
+      "A_vs_B": {
+        "kappa": 0.7378640776699028,
+        "kappa_ci95": [
+          0.5631067961165049,
+          0.8849557522123893
+        ],
+        "raw_agreement": 0.8846153846153846
+      },
+      "coverage": {
+        "A": {
+          "point": 0.5940184985210573,
+          "ci95_stratified": [
+            0.4727827597539791,
+            0.6920606601248885
+          ]
+        },
+        "B": {
+          "point": 0.5300694868303676,
+          "ci95_stratified": [
+            0.3886567444480961,
+            0.6511714164984271
+          ]
+        },
+        "agreed_items": {
+          "point": 0.6099910793933988,
+          "ci95_stratified": [
+            0.47683615819209035,
+            0.7059768064228368
+          ]
+        }
+      }
+    }
+  },
+  "prediction": {
+    "text": "Dec 4: I predict human coverage will be higher than 53%, roughly between 68% and 74%.",
+    "written": "2026-12-04",
+    "emailed": "2026-12-04",
+    "committed": "2026-12-16 (794ca13)",
+    "by": "Annotator A",
+    "range": [
+      0.68,
+      0.74
+    ],
+    "floor": 0.53,
+    "outcome": {
+      "A": {
+        "coverage": 0.5666369313113292,
+        "above_floor": true,
+        "in_range": false
+      },
+      "B": {
+        "coverage": 0.5061106155218554,
+        "above_floor": false,
+        "in_range": false
+      },
+      "agreed_items": {
+        "coverage": 0.5747658340767172,
+        "above_floor": true,
+        "in_range": false
+      }
+    }
+  },
+  "per_item": [
+    {
+      "pid": "M001",
+      "stratum": "uncited_judge_no",
+      "cid": 7,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M002",
+      "stratum": "cited_judge_yes",
+      "cid": 2,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M003",
+      "stratum": "uncited_judge_yes",
+      "cid": 3,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "relationship not stated",
+      "B_tag": ""
+    },
+    {
+      "pid": "M004",
+      "stratum": "cited_judge_yes",
+      "cid": 6,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M005",
+      "stratum": "uncited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M006",
+      "stratum": "cited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M007",
+      "stratum": "uncited_judge_yes",
+      "cid": 3,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "not attributed to speaker",
+      "B_tag": ""
+    },
+    {
+      "pid": "M008",
+      "stratum": "cited_judge_yes",
+      "cid": 5,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M009",
+      "stratum": "uncited_judge_no",
+      "cid": 6,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M010",
+      "stratum": "cited_judge_yes",
+      "cid": 4,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M011",
+      "stratum": "uncited_judge_no",
+      "cid": 3,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M012",
+      "stratum": "cited_judge_yes",
+      "cid": 2,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "date answer not in notes",
+      "B_tag": ""
+    },
+    {
+      "pid": "M013",
+      "stratum": "cited_judge_yes",
+      "cid": 9,
+      "A": false,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M014",
+      "stratum": "uncited_judge_no",
+      "cid": 6,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M015",
+      "stratum": "cited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M016",
+      "stratum": "cited_judge_no",
+      "cid": 7,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M017",
+      "stratum": "uncited_judge_no",
+      "cid": 4,
+      "A": false,
+      "B": true,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M018",
+      "stratum": "uncited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M019",
+      "stratum": "cited_judge_no",
+      "cid": 7,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M020",
+      "stratum": "cited_judge_yes",
+      "cid": 7,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M021",
+      "stratum": "uncited_judge_yes",
+      "cid": 0,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M022",
+      "stratum": "uncited_judge_yes",
+      "cid": 4,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M023",
+      "stratum": "cited_judge_no",
+      "cid": 7,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M024",
+      "stratum": "uncited_judge_yes",
+      "cid": 8,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M025",
+      "stratum": "cited_judge_yes",
+      "cid": 6,
+      "A": true,
+      "B": false,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M026",
+      "stratum": "uncited_judge_yes",
+      "cid": 2,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M027",
+      "stratum": "cited_judge_no",
+      "cid": 7,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M028",
+      "stratum": "cited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M029",
+      "stratum": "cited_judge_yes",
+      "cid": 4,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M030",
+      "stratum": "cited_judge_yes",
+      "cid": 8,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M031",
+      "stratum": "uncited_judge_no",
+      "cid": 1,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M032",
+      "stratum": "cited_judge_no",
+      "cid": 8,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "date in question not in notes",
+      "B_tag": ""
+    },
+    {
+      "pid": "M033",
+      "stratum": "uncited_judge_no",
+      "cid": 8,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M034",
+      "stratum": "uncited_judge_yes",
+      "cid": 9,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M035",
+      "stratum": "uncited_judge_no",
+      "cid": 6,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M036",
+      "stratum": "uncited_judge_yes",
+      "cid": 4,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M037",
+      "stratum": "cited_judge_no",
+      "cid": 4,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M038",
+      "stratum": "cited_judge_yes",
+      "cid": 9,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M039",
+      "stratum": "uncited_judge_no",
+      "cid": 3,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M040",
+      "stratum": "uncited_judge_no",
+      "cid": 6,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M041",
+      "stratum": "cited_judge_yes",
+      "cid": 6,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M042",
+      "stratum": "uncited_judge_yes",
+      "cid": 0,
+      "A": true,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M043",
+      "stratum": "cited_judge_yes",
+      "cid": 4,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "date in question not in notes",
+      "B_tag": ""
+    },
+    {
+      "pid": "M044",
+      "stratum": "cited_judge_no",
+      "cid": 3,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M045",
+      "stratum": "cited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M046",
+      "stratum": "uncited_judge_no",
+      "cid": 5,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M047",
+      "stratum": "uncited_judge_yes",
+      "cid": 3,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M048",
+      "stratum": "uncited_judge_yes",
+      "cid": 5,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M049",
+      "stratum": "cited_judge_no",
+      "cid": 8,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M050",
+      "stratum": "uncited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M051",
+      "stratum": "uncited_judge_no",
+      "cid": 1,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M052",
+      "stratum": "uncited_judge_yes",
+      "cid": 3,
+      "A": false,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M053",
+      "stratum": "cited_judge_no",
+      "cid": 5,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M054",
+      "stratum": "cited_judge_yes",
+      "cid": 1,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M055",
+      "stratum": "uncited_judge_yes",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M056",
+      "stratum": "uncited_judge_yes",
+      "cid": 0,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M057",
+      "stratum": "cited_judge_yes",
+      "cid": 8,
+      "A": true,
+      "B": false,
+      "judge": true,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M058",
+      "stratum": "uncited_judge_no",
+      "cid": 6,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M059",
+      "stratum": "cited_judge_no",
+      "cid": 3,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M060",
+      "stratum": "cited_judge_no",
+      "cid": 3,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M061",
+      "stratum": "uncited_judge_no",
+      "cid": 9,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M062",
+      "stratum": "uncited_judge_yes",
+      "cid": 2,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M063",
+      "stratum": "cited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "date answer not in notes",
+      "B_tag": ""
+    },
+    {
+      "pid": "M064",
+      "stratum": "cited_judge_yes",
+      "cid": 8,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M065",
+      "stratum": "uncited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M066",
+      "stratum": "uncited_judge_yes",
+      "cid": 3,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M067",
+      "stratum": "cited_judge_yes",
+      "cid": 1,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M068",
+      "stratum": "cited_judge_no",
+      "cid": 8,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M069",
+      "stratum": "cited_judge_yes",
+      "cid": 9,
+      "A": true,
+      "B": false,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M070",
+      "stratum": "cited_judge_yes",
+      "cid": 2,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M071",
+      "stratum": "uncited_judge_no",
+      "cid": 3,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M072",
+      "stratum": "cited_judge_no",
+      "cid": 0,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M073",
+      "stratum": "uncited_judge_yes",
+      "cid": 4,
+      "A": false,
+      "B": true,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M074",
+      "stratum": "uncited_judge_yes",
+      "cid": 2,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M075",
+      "stratum": "cited_judge_no",
+      "cid": 1,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M076",
+      "stratum": "uncited_judge_no",
+      "cid": 4,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": false,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M077",
+      "stratum": "cited_judge_no",
+      "cid": 5,
+      "A": false,
+      "B": false,
+      "judge": false,
+      "citation": true,
+      "model_audit": false,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M078",
+      "stratum": "cited_judge_yes",
+      "cid": 1,
+      "A": true,
+      "B": true,
+      "judge": true,
+      "citation": true,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M079",
+      "stratum": "uncited_judge_yes",
+      "cid": 8,
+      "A": true,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    },
+    {
+      "pid": "M080",
+      "stratum": "uncited_judge_yes",
+      "cid": 7,
+      "A": false,
+      "B": false,
+      "judge": true,
+      "citation": false,
+      "model_audit": true,
+      "A_tag": "",
+      "B_tag": ""
+    }
+  ]
+}

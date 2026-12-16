@@ -359,3 +359,11 @@ Freeze before unblinding: this section and the label-only copies of both complet
 `neurips_experiments/human_audit_freeze.py`) are committed and pushed before
 `results/naacl/judge_audit/key.json`, `annotations.json`, `results/naacl/locomo_judge_audit*.json`
 or `locomo_judge_audit.py` are read, and before anything is scored.
+
+### Task 2 outcome (appended 2026-12-16 AFTER scoring; the prediction above is unchanged)
+Source: `results/naacl/locomo_human_audit.json` (`neurips_experiments/locomo_human_audit.py`); claim map rows H1–H10.
+Population-weighted coverage with the cell weights and bootstrap of `locomo_judge_audit.py`; brackets are 95% CIs.
+- Annotator A 56.7% [43.7, 66.9]; Annotator B 50.6% [36.7, 63.6]; items where both agree (71/80) 57.5% [43.3, 69.4].
+- **68–74%: failed** for A, B and the agreed items. All three are within 5 pp of the model-labelled audit (52.9%).
+- **Above 53%:** holds on the point estimate for A and the agreed items, not for B; every CI includes 53%.
+- Inter-annotator agreement: Cohen's kappa 0.74 [0.57, 0.89], raw agreement 88.8%.

@@ -106,6 +106,8 @@ Run everything from the repo root. Each command lists where its output goes.
 | LoCoMo grid | `python neurips_experiments/locomo_stream_study.py` | `results/naacl/locomo_stream_results_task3.json` |
 | LoCoMo provenance (Gemini judge) | `python neurips_experiments/locomo_provenance_validation.py` | `results/naacl/locomo_provenance_validation.json`, `locomo_provenance_raw.jsonl` |
 | LoCoMo matched-budget re-score | `python neurips_experiments/locomo_provenance_budget.py` | `results/naacl/locomo_provenance_budget.json` |
+| Task 2 human audit: freeze labels (once, before unblinding) | `python neurips_experiments/human_audit_freeze.py SHEET_A.csv SHEET_B.csv results/naacl/human_audit` | `results/naacl/human_audit/labels_annotator_{A,B}.csv` (label-only; no dataset text) |
+| Task 2 human audit: score | `python neurips_experiments/locomo_human_audit.py` | `results/naacl/locomo_human_audit.json` |
 | LoCoMo per-conversation sensitivity | `python neurips_experiments/locomo_per_conversation.py` | `results/naacl/locomo_per_conversation.json` |
 | Order-dependence of the decomposition | `python neurips_experiments/decomposition_orders.py` | `results/naacl/decomposition_orders.json` |
 | LLM reader, FLAN-T5 | `python neurips_experiments/llm_answer_study.py` | `results/neurips/llm_answer_study.json`, `llm_answer_records.jsonl` |
@@ -125,6 +127,9 @@ Notes:
   `results/naacl/judge_audit/` are a blinded evaluation; do not open `key.json`,
   `annotations.json` or `results/naacl/locomo_judge_audit.json` if you are producing
   independent labels.
+- `human_audit_freeze.py` and `locomo_human_audit.py` refuse to overwrite their outputs. The
+  completed annotation sheets hold dataset text and are not in the repo; only the frozen
+  label-only copies are.
 
 ## Tests
 
