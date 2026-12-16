@@ -23,8 +23,11 @@ transformers==4.57.6
 # Exact version: BM25Okapi's IDF floor is implementation-specific.
 rank-bm25==0.2.2
 
+# locomo_reader_study.py: Porter stemmer for LoCoMo's token-F1 (Task 4)
+nltk==3.9.2
+
 # TLS certificates for the Gemini API call in locomo_provenance_validation.py
 certifi==2026.11.20
 
 # Not pip packages: Ollama (https://ollama.com) with `ollama pull qwen3.5:9b` for
-# llm_answer_study_ollama.py.
+# llm_answer_study_ollama.py and locomo_reader_study.py.
