@@ -388,3 +388,45 @@ Script: `neurips_experiments/longmemeval_by_type.py`. Input: the committed per-q
   matched access at K=50; types with few questions (single-session-preference, n=30) have wide
   intervals and are reported, not interpreted.
 - **Output:** `results/naacl/longmemeval_by_type.json` and `.csv`, opened with mode "x".
+
+## Study G: updated facts under matched access (written 2026-12-17, before any code or run)
+
+Script: `neurips_experiments/update_study.py` (imports `study.py`, does not edit it). Reader:
+`qwen3.5:9b` via Ollama (digest c97eb11d70b1), `think: false`, temperature 0, seed 0,
+`num_predict` 32, the RQ4 system prompt and template. Seed 20261217.
+
+**Construction.** Episodes from `study.generate_episode` (10 facts, 2 questions, distractor density
+0.3). For each question's slot, an *update* fact with the same slot and a different value from the
+same pool is inserted at a uniformly random position after the original. The gold answer is the
+new value; the original value is *stale*. Every fact text and question text is already in the
+dense-embedding cache. Each context line carries its arrival position, `[turn t] The <slot> is
+<value>.`, listed in arrival order, so the order needed to resolve an update is visible to the
+reader in every condition.
+
+**G1: evidence intervention (reader only).** 200 questions, each shown under four contexts of
+exactly 3 lines, filled with that episode's other facts in arrival order: A current only,
+B stale only, C both (stale before current), D neither. Outcome per answer (normalized exact match,
+as in RQ4): *current* (new value), *stale* (old value), *abstain* (no answer: "no information",
+"unknown" or similar, listed in the script before the run), *other*.
+
+**G2: decomposition on update questions.** 300 episodes x 2 questions (600), stream length 12.
+Cells (k=3): keep_all+dense (full access, query-aware), recency(K=5)+dense, recency(K=5)+recency.
+Exposure state per question (current only / stale only / both / neither), then the reader answers
+from the exposed facts. Mixed contrast, access and query awareness at matched access (paper order)
+on current-answer accuracy; 95% percentile bootstrap over episodes, 2,000 resamples.
+
+**Predictions (fixed now).**
+- P1 (G1): current-answer rate A >= 90%; under B the stale answer is given in >= 80% (the reader
+  cannot know the fact is outdated); under C the current-answer rate is below A; under D most
+  answers are abstentions or other.
+- P2 (G2): full access exposes the stale fact together with the current one more often than the
+  recency store does (both-state rate keep_all+dense > recency+dense), because recency eviction
+  tends to drop the older fact.
+- P3 (G2): on update questions the access term on current-answer accuracy is smaller than on
+  ordinary questions in RQ4's setting, and may be negative; this is the case where more history
+  can mislead.
+- P4: stale answers are reported separately from other errors in every cell.
+
+**Limitations stated in advance.** Synthetic slots and values; one reader; the turn labels make
+order explicit, which is easier than real dialogue; no abstention-only (truly unanswerable) questions.
+**Output:** `results/naacl/update_study.json` and `update_study_records.jsonl`, mode "x".
