@@ -430,3 +430,18 @@ on current-answer accuracy; 95% percentile bootstrap over episodes, 2,000 resamp
 **Limitations stated in advance.** Synthetic slots and values; one reader; the turn labels make
 order explicit, which is easier than real dialogue; no abstention-only (truly unanswerable) questions.
 **Output:** `results/naacl/update_study.json` and `update_study_records.jsonl`, mode "x".
+
+## Study G outcomes (appended 2026-12-17 AFTER the single run; predictions above unchanged)
+
+Primary (pre-registered exact-match scoring), `results/naacl/update_study.json`, 4,400 records:
+- **P1:** A current 88.5% (**fails** the >= 90% bar); B stale 89.0% (holds); C current 38.5% < A
+  (holds); D abstain or other 94.0% (holds). With both facts shown, stale answers 28.0%.
+- **P2 holds:** keep_all+dense exposes both facts for 99.8% of questions, recency(K=5)+dense 35.2%.
+- **P3 holds, and the access term is negative:** on update questions, current-answer accuracy
+  mixed -8.7 pp [-13.7, -4.0], access -17.2 [-21.7, -12.5], query awareness at matched access
+  +8.5 [+4.3, +12.7]; on the same episodes without updates, access +35.8 [+31.7, +40.3].
+- **P4:** stale answers reported per cell (update_study.json, outcome_stale).
+Post hoc (written after the results; `update_study_posthoc.py`): many "other" answers repeat the
+whole fact ("The query is queued."). Counting an answer by which of the two values it contains:
+A 97.5%, B 99.0% stale, C 40.0% current vs 41.0% stale; G2 access -19.7 [-24.5, -14.7] vs +42.0
+[+38.0, +46.0] without updates. The direction and the conclusions are unchanged.
