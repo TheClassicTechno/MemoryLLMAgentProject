@@ -541,6 +541,8 @@ budget; intervals bootstrap over questions. Design and predictions were committe
 (Appendix~\ref{app:lme}).
 
 
+% Source (last sentence): results/naacl/longmemeval_by_type.csv, K=50 (Study F); recency retention from
+% results/extensions/longmemeval_stream_results.json by_type_headline (1.4% knowledge-update, 0.8% multi-session).
 \paragraph{Access again dominates the mixed gap.} The ceiling held in all 100 cells. At $K{=}50$ a
 recency buffer retained all evidence for 6.4\% $[4.3, 8.7]$ of questions, and the mixed contrast,
 $+33.2$ pp $[+28.9, +37.4]$, splits into $+29.1$ pp $[+24.9, +33.2]$ of access and $+4.0$ pp
@@ -549,7 +551,8 @@ $+14.6$ pp access and $+18.6$ pp query awareness.
 Retrieval is far from saturated: with the full history, dense
 retrieval exposes every evidence turn for only 33.4\% $[29.1, 37.7]$ of questions, not distinguishably
 more than lexical overlap ($+3.6$ pp
-$[-1.9, +8.9]$).
+$[-1.9, +8.9]$). On knowledge-update and multi-session questions, query awareness at matched access adds
+0.0 pp: a 50-turn recency store keeps their evidence for under 2\% (Table~\ref{tab:lme-type}).
 
 \section{Discussion and Conclusion}
 \label{sec:discussion}
@@ -557,8 +560,8 @@ $[-1.9, +8.9]$).
 
 \paragraph{Beyond fact buffers.} Memories that summarize, extract, or rewrite observations
 \citep{wang2023recursively,chhikara2025mem0,xu2025amem} are retention rules with derived items,
-bounded by whether the needed information survives into the store; since that depends on the
-matching rule (Section~\ref{sec:locomo}), the rule must be reported.
+bounded by whether the needed information survives, as judged by a stated matching rule
+(Section~\ref{sec:locomo}).
 
 \paragraph{How much could better retention add?} A privileged \emph{future oracle} that knows every
 question to be asked and keeps the $K$ items completing the most of them (Belady's offline policy;
@@ -568,14 +571,13 @@ the best query-blind rule (random admission, 9.2\%).
 
 \paragraph{Availability is not accuracy.} Our access terms measure whether evidence reaches the
 reader, not whether answers improve: readers can do worse with a long context than with a short,
-relevant one \citep{liu2024lost,wu2025longmemeval,rasmussen2025zep}. An accuracy gap between
-full-context and bounded systems mixes availability with reader degradation; reporting retention
-and recall beside accuracy separates the two.
+relevant one \citep{liu2024lost,wu2025longmemeval,rasmussen2025zep}, so retention and recall
+belong beside accuracy.
 
 \paragraph{Recommendations for bounded-memory evaluation.} (i) Hold access fixed: every method in a
 comparison should read from a store produced under the same budget, or the access term of
 Eq.~\ref{eq:decomp} should be reported separately. (ii) Report the retention rate beside recall or
-accuracy, to show whether a gap arises at retention or at selection. (iii) Stratify
+accuracy. (iii) Stratify
 recall by delay, where retention failures concentrate. (iv) Test for query-free shortcuts by scoring
 methods under uninformative queries.
 
@@ -754,6 +756,32 @@ one that needs the answer key to do so.
 
 \section{LongMemEval and Future-Oracle Details}
 \label{app:lme}
+
+% Source: results/naacl/longmemeval_by_type.csv (K=50) and results/extensions/longmemeval_stream_results.json
+% (by_type_headline and grid/50/recency/dense, recency+dense retention); Study F in neurips_experiments/PREDICTIONS_2026-12.md.
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Question type & $n$ & Ret. & Mixed & Access & Query awareness \\
+\midrule
+All & 470 & 6.4 & $+33.2$ & $+29.1$ $[24.9, 33.2]$ & $+4.0$ $[2.3, 6.0]$ \\
+\midrule
+Knowledge update & 72 & 1.4 & $+16.7$ & $+16.7$ $[8.3, 26.4]$ & $0.0$ $[0.0, 0.0]$ \\
+Multi-session & 121 & 0.8 & $+9.9$ & $+9.9$ $[5.0, 15.7]$ & $0.0$ $[0.0, 0.0]$ \\
+Single-session (assistant) & 56 & 12.5 & $+89.3$ & $+76.8$ $[64.3, 87.5]$ & $+12.5$ $[5.4, 21.4]$ \\
+Single-session (preference) & 30 & 10.0 & $+56.7$ & $+46.7$ $[26.7, 63.3]$ & $+10.0$ $[0.0, 20.0]$ \\
+Single-session (user) & 64 & 14.1 & $+70.3$ & $+62.5$ $[48.4, 75.0]$ & $+7.8$ $[0.0, 15.6]$ \\
+Temporal reasoning & 127 & 7.1 & $+15.7$ & $+12.6$ $[7.1, 18.9]$ & $+3.1$ $[0.8, 6.3]$ \\
+\bottomrule
+\end{tabular}
+\caption{LongMemEval by question type at $K{=}50$ (pp, strict recall, 95\% bootstrap intervals over
+questions). Ret.: share of questions whose evidence a recency buffer retains in full. Mixed:
+full history with dense selection minus recency with recency selection; it splits into access and
+query awareness at matched access (paper order).}
+\label{tab:lme-type}
+\end{table*}
+
 
 \paragraph{LongMemEval.} We used the cleaned release of LongMemEval-S
 (\texttt{longmemeval\_s\_cleaned.json}, MIT license, SHA-256 prefix \texttt{d6f21ea9}). Of 500
