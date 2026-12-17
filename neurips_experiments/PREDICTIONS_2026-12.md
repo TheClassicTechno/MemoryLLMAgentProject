@@ -367,3 +367,24 @@ Population-weighted coverage with the cell weights and bootstrap of `locomo_judg
 - **68–74%: failed** for A, B and the agreed items. All three are within 5 pp of the model-labelled audit (52.9%).
 - **Above 53%:** holds on the point estimate for A and the agreed items, not for B; every CI includes 53%.
 - Inter-annotator agreement: Cohen's kappa 0.74 [0.57, 0.89], raw agreement 88.8%.
+
+## Study F: matched-access decomposition by LongMemEval question type (written 2026-12-17, before computing)
+
+Script: `neurips_experiments/longmemeval_by_type.py`. Input: the committed per-question records
+`results/extensions/longmemeval_stream_records.jsonl` (Study A). No new retention or retrieval runs.
+
+- **Status: descriptive, not confirmatory.** The per-type point values at K=50 for three cells
+  (recency+dense, recency+recency, keep_all+dense) are already in
+  `results/extensions/longmemeval_stream_results.json` (`by_type_headline`), and the
+  knowledge-update row was seen while planning. Per-type intervals have not been computed.
+- **Computed:** for each of the six question types and K in {25, 50, 100, 200}, the mixed contrast
+  (keep_all+dense minus recency+recency), its paper-order split into access (keep_all+dense minus
+  recency+dense) and query awareness at matched access (recency+dense minus recency+recency), and
+  the Shapley average of both orders. Strict recall (`rec_all`). 95% percentile bootstrap over
+  questions within the type, 2,000 resamples, seed 20261208, same resampling code as Study A.
+- **Sanity check before any per-type number is written:** the all-question contrasts must reproduce
+  `contrasts/<K>/all` in the committed JSON exactly (difference 0).
+- **Expectations (not tests):** in every type the access term is larger than query awareness at
+  matched access at K=50; types with few questions (single-session-preference, n=30) have wide
+  intervals and are reported, not interpreted.
+- **Output:** `results/naacl/longmemeval_by_type.json` and `.csv`, opened with mode "x".
