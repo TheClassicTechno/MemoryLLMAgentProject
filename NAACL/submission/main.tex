@@ -408,9 +408,9 @@ open-weight, so the check is exactly reproducible; they are objects of study, no
 With no memory both readers scored $0.0\%$, so the task requires memory. Across the bounded and
 full-context conditions, accuracy given that the required fact reached the reader was nearly constant
 within each reader: $70.7$--$73.7\%$ for FLAN-T5 and $98.6$--$100.0\%$ for Qwen3.5-9B
-(Table~\ref{tab:llm}). Answer accuracy is therefore approximately recall scaled by a reader-specific
-factor, which is what licenses recall as the primary metric: the stronger reader raises the factor,
-not the recall it multiplies. With query selection, the bounded agent recalled the target for
+(Table~\ref{tab:llm}). Accuracy is thus roughly recall times the rate at which a reader uses
+evidence it received, separating available from used evidence
+\citep{liu-etal-2026-evalmem,xu2026delivered}; this licenses recall as the primary metric. With query selection, the bounded agent recalled the target for
 $47.3\%$ of queries; FLAN-T5 answered $36.3\%$ and Qwen3.5-9B $49.7\%$ correctly. Accuracy can
 slightly exceed recall: in every case where a reader was correct without the required fact (9 for
 Qwen3.5-9B, 5 for FLAN-T5), the same value also appeared in another retained fact, since values are
