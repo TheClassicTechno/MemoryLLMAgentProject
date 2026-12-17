@@ -1,0 +1,1026 @@
+{
+  "design": "neurips_experiments/PREDICTIONS_2026-12.md, Study F",
+  "source_records": "results/extensions/longmemeval_stream_records.jsonl",
+  "metric": "strict recall (rec_all)",
+  "n_boot": 2000,
+  "seed": 20261208,
+  "sanity_max_abs_dev": 0.0,
+  "by_K": {
+    "25": {
+      "all": {
+        "n": 470,
+        "mixed": {
+          "diff": 0.33191489361702126,
+          "ci95": [
+            0.28936170212765955,
+            0.37446808510638296
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.31063829787234043,
+            "ci95": [
+              0.26595744680851063,
+              0.35319148936170214
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.02127659574468085,
+            "ci95": [
+              0.00851063829787234,
+              0.036170212765957444
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.15531914893617021,
+          "query_awareness": 0.17659574468085104
+        },
+        "recall": {
+          "keep_all+dense": 0.33404255319148934,
+          "recency+dense": 0.023404255319148935,
+          "recency+recency": 0.002127659574468085,
+          "keep_all+recency": 0.002127659574468085
+        }
+      },
+      "knowledge-update": {
+        "n": 72,
+        "mixed": {
+          "diff": 0.16666666666666666,
+          "ci95": [
+            0.08333333333333333,
+            0.2638888888888889
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.16666666666666666,
+            "ci95": [
+              0.08333333333333333,
+              0.2638888888888889
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.08333333333333333,
+          "query_awareness": 0.08333333333333333
+        },
+        "recall": {
+          "keep_all+dense": 0.16666666666666666,
+          "recency+dense": 0.0,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "multi-session": {
+        "n": 121,
+        "mixed": {
+          "diff": 0.09917355371900827,
+          "ci95": [
+            0.049586776859504134,
+            0.15702479338842976
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.09917355371900827,
+            "ci95": [
+              0.049586776859504134,
+              0.15702479338842976
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.049586776859504134,
+          "query_awareness": 0.049586776859504134
+        },
+        "recall": {
+          "keep_all+dense": 0.09917355371900827,
+          "recency+dense": 0.0,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-assistant": {
+        "n": 56,
+        "mixed": {
+          "diff": 0.8928571428571429,
+          "ci95": [
+            0.8035714285714286,
+            0.9642857142857143
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.8571428571428571,
+            "ci95": [
+              0.7678571428571429,
+              0.9464285714285714
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.03571428571428571,
+            "ci95": [
+              0.0,
+              0.08928571428571429
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.42857142857142855,
+          "query_awareness": 0.4642857142857143
+        },
+        "recall": {
+          "keep_all+dense": 0.8928571428571429,
+          "recency+dense": 0.03571428571428571,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-preference": {
+        "n": 30,
+        "mixed": {
+          "diff": 0.5666666666666667,
+          "ci95": [
+            0.36666666666666664,
+            0.7333333333333333
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.4666666666666667,
+            "ci95": [
+              0.26666666666666666,
+              0.6333333333333333
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.1,
+            "ci95": [
+              0.0,
+              0.2
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.23333333333333334,
+          "query_awareness": 0.3333333333333333
+        },
+        "recall": {
+          "keep_all+dense": 0.5666666666666667,
+          "recency+dense": 0.1,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-user": {
+        "n": 64,
+        "mixed": {
+          "diff": 0.703125,
+          "ci95": [
+            0.578125,
+            0.8125
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.65625,
+            "ci95": [
+              0.53125,
+              0.78125
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.046875,
+            "ci95": [
+              -0.015625,
+              0.10976562499999787
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.328125,
+          "query_awareness": 0.375
+        },
+        "recall": {
+          "keep_all+dense": 0.71875,
+          "recency+dense": 0.0625,
+          "recency+recency": 0.015625,
+          "keep_all+recency": 0.015625
+        }
+      },
+      "temporal-reasoning": {
+        "n": 127,
+        "mixed": {
+          "diff": 0.15748031496062992,
+          "ci95": [
+            0.09448818897637795,
+            0.2204724409448819
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.14173228346456693,
+            "ci95": [
+              0.07874015748031496,
+              0.2047244094488189
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.015748031496062992,
+            "ci95": [
+              0.0,
+              0.03937007874015748
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.07086614173228346,
+          "query_awareness": 0.08661417322834646
+        },
+        "recall": {
+          "keep_all+dense": 0.15748031496062992,
+          "recency+dense": 0.015748031496062992,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      }
+    },
+    "50": {
+      "all": {
+        "n": 470,
+        "mixed": {
+          "diff": 0.33191489361702126,
+          "ci95": [
+            0.28936170212765955,
+            0.37446808510638296
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.29148936170212764,
+            "ci95": [
+              0.24893617021276596,
+              0.33196808510638265
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.04042553191489362,
+            "ci95": [
+              0.023404255319148935,
+              0.059574468085106386
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.14574468085106382,
+          "query_awareness": 0.18617021276595744
+        },
+        "recall": {
+          "keep_all+dense": 0.33404255319148934,
+          "recency+dense": 0.0425531914893617,
+          "recency+recency": 0.002127659574468085,
+          "keep_all+recency": 0.002127659574468085
+        }
+      },
+      "knowledge-update": {
+        "n": 72,
+        "mixed": {
+          "diff": 0.16666666666666666,
+          "ci95": [
+            0.08333333333333333,
+            0.2638888888888889
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.16666666666666666,
+            "ci95": [
+              0.08333333333333333,
+              0.2638888888888889
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.08333333333333333,
+          "query_awareness": 0.08333333333333333
+        },
+        "recall": {
+          "keep_all+dense": 0.16666666666666666,
+          "recency+dense": 0.0,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "multi-session": {
+        "n": 121,
+        "mixed": {
+          "diff": 0.09917355371900827,
+          "ci95": [
+            0.049586776859504134,
+            0.15702479338842976
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.09917355371900827,
+            "ci95": [
+              0.049586776859504134,
+              0.15702479338842976
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.049586776859504134,
+          "query_awareness": 0.049586776859504134
+        },
+        "recall": {
+          "keep_all+dense": 0.09917355371900827,
+          "recency+dense": 0.0,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-assistant": {
+        "n": 56,
+        "mixed": {
+          "diff": 0.8928571428571429,
+          "ci95": [
+            0.8035714285714286,
+            0.9642857142857143
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.7678571428571429,
+            "ci95": [
+              0.6428571428571429,
+              0.875
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.125,
+            "ci95": [
+              0.05357142857142857,
+              0.21428571428571427
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.38392857142857145,
+          "query_awareness": 0.5089285714285714
+        },
+        "recall": {
+          "keep_all+dense": 0.8928571428571429,
+          "recency+dense": 0.125,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-preference": {
+        "n": 30,
+        "mixed": {
+          "diff": 0.5666666666666667,
+          "ci95": [
+            0.36666666666666664,
+            0.7333333333333333
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.4666666666666667,
+            "ci95": [
+              0.26666666666666666,
+              0.6333333333333333
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.1,
+            "ci95": [
+              0.0,
+              0.2
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.23333333333333334,
+          "query_awareness": 0.3333333333333333
+        },
+        "recall": {
+          "keep_all+dense": 0.5666666666666667,
+          "recency+dense": 0.1,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-user": {
+        "n": 64,
+        "mixed": {
+          "diff": 0.703125,
+          "ci95": [
+            0.578125,
+            0.8125
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.625,
+            "ci95": [
+              0.484375,
+              0.75
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.078125,
+            "ci95": [
+              0.0,
+              0.15625
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.3125,
+          "query_awareness": 0.390625
+        },
+        "recall": {
+          "keep_all+dense": 0.71875,
+          "recency+dense": 0.09375,
+          "recency+recency": 0.015625,
+          "keep_all+recency": 0.015625
+        }
+      },
+      "temporal-reasoning": {
+        "n": 127,
+        "mixed": {
+          "diff": 0.15748031496062992,
+          "ci95": [
+            0.09448818897637795,
+            0.2204724409448819
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.12598425196850394,
+            "ci95": [
+              0.07086614173228346,
+              0.1889763779527559
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.031496062992125984,
+            "ci95": [
+              0.007874015748031496,
+              0.06299212598425197
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.06299212598425197,
+          "query_awareness": 0.09448818897637795
+        },
+        "recall": {
+          "keep_all+dense": 0.15748031496062992,
+          "recency+dense": 0.031496062992125984,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      }
+    },
+    "100": {
+      "all": {
+        "n": 470,
+        "mixed": {
+          "diff": 0.33191489361702126,
+          "ci95": [
+            0.28936170212765955,
+            0.37446808510638296
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.24893617021276596,
+            "ci95": [
+              0.20851063829787234,
+              0.29148936170212764
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.08297872340425531,
+            "ci95": [
+              0.059574468085106386,
+              0.11063829787234042
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.12446808510638298,
+          "query_awareness": 0.2074468085106383
+        },
+        "recall": {
+          "keep_all+dense": 0.33404255319148934,
+          "recency+dense": 0.0851063829787234,
+          "recency+recency": 0.002127659574468085,
+          "keep_all+recency": 0.002127659574468085
+        }
+      },
+      "knowledge-update": {
+        "n": 72,
+        "mixed": {
+          "diff": 0.16666666666666666,
+          "ci95": [
+            0.08333333333333333,
+            0.2638888888888889
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.16666666666666666,
+            "ci95": [
+              0.08333333333333333,
+              0.2638888888888889
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.08333333333333333,
+          "query_awareness": 0.08333333333333333
+        },
+        "recall": {
+          "keep_all+dense": 0.16666666666666666,
+          "recency+dense": 0.0,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "multi-session": {
+        "n": 121,
+        "mixed": {
+          "diff": 0.09917355371900827,
+          "ci95": [
+            0.049586776859504134,
+            0.15702479338842976
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.09917355371900827,
+            "ci95": [
+              0.049586776859504134,
+              0.15702479338842976
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.049586776859504134,
+          "query_awareness": 0.049586776859504134
+        },
+        "recall": {
+          "keep_all+dense": 0.09917355371900827,
+          "recency+dense": 0.0,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-assistant": {
+        "n": 56,
+        "mixed": {
+          "diff": 0.8928571428571429,
+          "ci95": [
+            0.8035714285714286,
+            0.9642857142857143
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.6607142857142857,
+            "ci95": [
+              0.5357142857142857,
+              0.7857142857142857
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.23214285714285715,
+            "ci95": [
+              0.125,
+              0.3392857142857143
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.33035714285714285,
+          "query_awareness": 0.5625
+        },
+        "recall": {
+          "keep_all+dense": 0.8928571428571429,
+          "recency+dense": 0.23214285714285715,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-preference": {
+        "n": 30,
+        "mixed": {
+          "diff": 0.5666666666666667,
+          "ci95": [
+            0.36666666666666664,
+            0.7333333333333333
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.43333333333333335,
+            "ci95": [
+              0.26666666666666666,
+              0.6
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.13333333333333333,
+            "ci95": [
+              0.03333333333333333,
+              0.26666666666666666
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.21666666666666667,
+          "query_awareness": 0.35
+        },
+        "recall": {
+          "keep_all+dense": 0.5666666666666667,
+          "recency+dense": 0.13333333333333333,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-user": {
+        "n": 64,
+        "mixed": {
+          "diff": 0.703125,
+          "ci95": [
+            0.578125,
+            0.8125
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.484375,
+            "ci95": [
+              0.34375,
+              0.625
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.21875,
+            "ci95": [
+              0.109375,
+              0.328125
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.2421875,
+          "query_awareness": 0.4609375
+        },
+        "recall": {
+          "keep_all+dense": 0.71875,
+          "recency+dense": 0.234375,
+          "recency+recency": 0.015625,
+          "keep_all+recency": 0.015625
+        }
+      },
+      "temporal-reasoning": {
+        "n": 127,
+        "mixed": {
+          "diff": 0.15748031496062992,
+          "ci95": [
+            0.09448818897637795,
+            0.2204724409448819
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.09448818897637795,
+            "ci95": [
+              0.031496062992125984,
+              0.15748031496062992
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.06299212598425197,
+            "ci95": [
+              0.023622047244094488,
+              0.10255905511810916
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.047244094488188976,
+          "query_awareness": 0.11023622047244094
+        },
+        "recall": {
+          "keep_all+dense": 0.15748031496062992,
+          "recency+dense": 0.06299212598425197,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      }
+    },
+    "200": {
+      "all": {
+        "n": 470,
+        "mixed": {
+          "diff": 0.33191489361702126,
+          "ci95": [
+            0.28936170212765955,
+            0.37446808510638296
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.1702127659574468,
+            "ci95": [
+              0.13617021276595745,
+              0.20638297872340425
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.16170212765957448,
+            "ci95": [
+              0.1276595744680851,
+              0.19574468085106383
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.0851063829787234,
+          "query_awareness": 0.24680851063829787
+        },
+        "recall": {
+          "keep_all+dense": 0.33404255319148934,
+          "recency+dense": 0.16382978723404254,
+          "recency+recency": 0.002127659574468085,
+          "keep_all+recency": 0.002127659574468085
+        }
+      },
+      "knowledge-update": {
+        "n": 72,
+        "mixed": {
+          "diff": 0.16666666666666666,
+          "ci95": [
+            0.08333333333333333,
+            0.2638888888888889
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.1388888888888889,
+            "ci95": [
+              0.06944444444444445,
+              0.2222222222222222
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.027777777777777776,
+            "ci95": [
+              0.0,
+              0.06944444444444445
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.06944444444444445,
+          "query_awareness": 0.09722222222222221
+        },
+        "recall": {
+          "keep_all+dense": 0.16666666666666666,
+          "recency+dense": 0.027777777777777776,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "multi-session": {
+        "n": 121,
+        "mixed": {
+          "diff": 0.09917355371900827,
+          "ci95": [
+            0.049586776859504134,
+            0.15702479338842976
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.08264462809917356,
+            "ci95": [
+              0.03305785123966942,
+              0.1322314049586777
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.01652892561983471,
+            "ci95": [
+              0.0,
+              0.04132231404958678
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.04132231404958678,
+          "query_awareness": 0.05785123966942149
+        },
+        "recall": {
+          "keep_all+dense": 0.09917355371900827,
+          "recency+dense": 0.01652892561983471,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-assistant": {
+        "n": 56,
+        "mixed": {
+          "diff": 0.8928571428571429,
+          "ci95": [
+            0.8035714285714286,
+            0.9642857142857143
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.39285714285714285,
+            "ci95": [
+              0.26785714285714285,
+              0.5178571428571429
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.5,
+            "ci95": [
+              0.375,
+              0.625
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.19642857142857142,
+          "query_awareness": 0.6964285714285714
+        },
+        "recall": {
+          "keep_all+dense": 0.8928571428571429,
+          "recency+dense": 0.5,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-preference": {
+        "n": 30,
+        "mixed": {
+          "diff": 0.5666666666666667,
+          "ci95": [
+            0.36666666666666664,
+            0.7333333333333333
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.23333333333333334,
+            "ci95": [
+              0.1,
+              0.4
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.3333333333333333,
+            "ci95": [
+              0.16666666666666666,
+              0.5
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.11666666666666667,
+          "query_awareness": 0.44999999999999996
+        },
+        "recall": {
+          "keep_all+dense": 0.5666666666666667,
+          "recency+dense": 0.3333333333333333,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      },
+      "single-session-user": {
+        "n": 64,
+        "mixed": {
+          "diff": 0.703125,
+          "ci95": [
+            0.578125,
+            0.8125
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.375,
+            "ci95": [
+              0.25,
+              0.5
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.328125,
+            "ci95": [
+              0.21835937500000002,
+              0.453125
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.1875,
+          "query_awareness": 0.515625
+        },
+        "recall": {
+          "keep_all+dense": 0.71875,
+          "recency+dense": 0.34375,
+          "recency+recency": 0.015625,
+          "keep_all+recency": 0.015625
+        }
+      },
+      "temporal-reasoning": {
+        "n": 127,
+        "mixed": {
+          "diff": 0.15748031496062992,
+          "ci95": [
+            0.09448818897637795,
+            0.2204724409448819
+          ]
+        },
+        "paper_order": {
+          "access": {
+            "diff": 0.05511811023622047,
+            "ci95": [
+              0.0,
+              0.11023622047244094
+            ]
+          },
+          "query_awareness": {
+            "diff": 0.10236220472440945,
+            "ci95": [
+              0.05511811023622047,
+              0.15748031496062992
+            ]
+          }
+        },
+        "shapley": {
+          "access": 0.027559055118110236,
+          "query_awareness": 0.12992125984251968
+        },
+        "recall": {
+          "keep_all+dense": 0.15748031496062992,
+          "recency+dense": 0.10236220472440945,
+          "recency+recency": 0.0,
+          "keep_all+recency": 0.0
+        }
+      }
+    }
+  }
+}
