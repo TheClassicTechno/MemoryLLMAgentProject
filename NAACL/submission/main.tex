@@ -508,13 +508,14 @@ it reaches 64.1\%, $+12.9$ pp $[+9.8, +16.0]$, yet the evidence is not among the
 questions, and at $K{=}50$ it is still $1.2$ pp $[0.7, 1.6]$ below the oracle. Both stages thus fail measurably on dialogue.
 
 % Source: observation coverage and matched-budget numbers: results/naacl/locomo_stream_results.json
-% (compressed.*) and the audit result files (claim map L8-L9, D-rows); summaries and notes:
+% (compressed.*) and the audit result files (claim map L8-L9, D-rows); human audit: results/naacl/locomo_human_audit.json
+% (coverage.{A,B}.point; claim map H5); summaries and notes:
 % results/extensions/locomo_released_summary_results.json and locomo_notes_results.json (claim map D, E rows).
 \paragraph{Derived memories hold more per token.} LoCoMo also releases memories derived from the
 dialogue: per-session \emph{observations}, extracted facts that cite their source turns, and session
 summaries. Whether such a store keeps an answer depends on the matching rule: an unbounded
 observation store covers 81.7\% $[79.3, 84.4]$ of evidence turns by citation, 74.3\% $[69.9, 77.7]$
-of questions by an LLM judge, and 52.9\% $[39.4, 65.6]$ by a second-model audit of 80 questions
+of questions by an LLM judge, and 50.6--56.7\% by two human annotators of 80 questions
 (Appendix~\ref{app:locomo-conv}). In the space of 50 raw turns, derived memories still hold more:
 observations cover 26.1\% of evidence by citation against 9.0\% for raw turns; on non-temporal
 questions, released summaries contain the answer for 18.5\% and our query-blind notes for 29.6\%,
@@ -594,11 +595,10 @@ query awareness would likely exceed the $+15.5$ pp we measure.
 cross-session persistence; this is bounded streaming memory, not long-term memory.
 \textbf{Memory forms.} Besides item-level stores, we test two derived memories released with LoCoMo,
 which we did not generate (extracted observations and session summaries), and one summarizer of our
-own. Whether the observations retain an answer is measured by citation, by an LLM judge, and by a
-model audit of 80 questions; the summaries only by answer containment, which is unreliable on date
-questions. No
-human labels were collected; the audit rests on one model annotator that knew our hypotheses, and
-its intervals are wide. The rules agree only partly, so the exact item-level bound of Eq.~\ref{eq:ceiling} does
+own. Whether the observations retain an answer is measured by citation, by an LLM judge, and by an
+audit of 80 questions labelled by two humans and one model; the summaries only by answer containment,
+which is unreliable on date questions. The audit's intervals are wide; one human annotator is an
+author, and the model annotator knew our hypotheses. The rules agree only partly, so the exact item-level bound of Eq.~\ref{eq:ceiling} does
 not carry over to such memories. Our summarizer is one model, prompt pair, and seed, and 28\% of its
 merges overran their length limit. Memories without provenance are covered by the formalism but not
 by our experiments. No language-model reader was run on LoCoMo or LongMemEval.
@@ -840,15 +840,16 @@ misses an answer the audit finds (recall 0.98) but credits observations the audi
 conversations instead of questions widens this to $[36.0, 65.5]$ (64.0\% if partly stated answers
 count). We had predicted that it would fall within 8~pp of the judge's figure. It falls 21~pp below,
 so under the second model's rubric the first judge systematically over-credits, and its 74.3\% should not be read as a retention estimate. Missing absolute dates explain part of the gap but not all of it (61\% versus
-85\% on non-temporal questions; post hoc). The audit is itself one model's labels, not human adjudication, and its
-intervals are wide, but both automatic rules over-credit relative to it. An unbounded extracted store
-thus loses at least a fifth, and by the audit closer to half, of the needed information before any
-query arrives.
+85\% on non-temporal questions; post hoc). Two human annotators then labelled the same 80 items (below). Their
+coverage estimates, 56.7\% $[43.7, 66.9]$ and 50.6\% $[36.7, 63.6]$, are close to the model audit's
+and far below the judge's, so both automatic rules over-credit relative to human labels as well. An
+unbounded extracted store thus loses at least a fifth, and by both audits closer to half, of the
+needed information before any query arrives.
 
 \paragraph{Extracted memory at a matched budget.} At a matched token budget, the extracted store still holds more evidence by both automatic rules:
 26.1\% (citation) or 23.9\% $[20.1, 27.9]$ (judge) versus 9.0\% for raw turns at $K{=}50$; 78
 observations fit in the space of 50 turns. Under the citation rule, the advantage holds in all ten conversations. The ordering
-would reverse only if fewer than 35\% of credited observations conveyed the answer. The audit
+would reverse only if fewer than 35\% of credited observations conveyed the answer. The model audit
 estimates 57\% for citation. It sampled the unbounded store, however, not the matched-budget buffer,
 and the raw-turn rule is lenient in the same way for relative dates. The efficiency advantage therefore holds under the automatic rules and is untested under the audited criterion. Dense recall
 rises by $+15.3$ pp $[+12.3, +18.4]$ under the citation rule. LoCoMo results measure whether evidence is available to a reader, not whether a
@@ -905,7 +906,25 @@ Per cell, the annotator agreed with the judge on 70\%, 95\%, 70\%, and 100\% of 
 The first prediction failed in the cited-and-judged-answerable cell (70\%) and held in the
 other, the second held, the third failed, and weighted judge agreement was 76.9\%
 $[63.3, 89.9]$. Estimates are population-weighted, with intervals from 5{,}000 bootstrap draws
-within cells. A blank sheet with the same 80 items is released for human annotation.
+within cells.
+
+% Source: results/naacl/locomo_human_audit.json (neurips_experiments/locomo_human_audit.py; claim map H1-H10);
+% prediction in neurips_experiments/PREDICTIONS_2026-12.md (Task 2). Labels frozen and pushed (794ca13) before scoring.
+\paragraph{Human audit.} Two annotators labelled the same 80 items, in the same form and under the
+same rubric, each on their own copy and blind to the cell, the judge's selection, the model audit's
+labels, and each other's labels. One is an author and knew the aggregate figures above; the other is
+not involved in the project. Both sets of labels were committed before any key was opened. The
+annotators agree on 71 of 80 items (Cohen's $\kappa = 0.74$ $[0.57, 0.89]$). Population-weighted
+coverage is 56.7\% $[43.7, 66.9]$ and 50.6\% $[36.7, 63.6]$ for the two annotators and 57.5\%
+$[43.3, 69.4]$ on the items where they agree; resampling conversations instead gives $[45.9, 65.5]$,
+$[42.4, 58.2]$, and $[46.0, 67.7]$. Counting an item as answerable only when both, or when either,
+annotator says so bounds coverage between 46.0\% and 61.3\%. Against the two annotators, the judge
+reaches $\kappa = 0.65$ and $0.57$, the model audit $0.70$ and $0.61$, and citation $0.15$ and $0.07$.
+The judge credited 26 of the 26 items one annotator marked answerable and 24 of the other's 25, but
+also 14 and 16 of the items they rejected: its excess is over-crediting, not missed answers. The
+author-annotator had predicted, before labelling, coverage of 68--74\%; that prediction failed for
+both annotators. Two items whose question names a date that the notes do not attach to the event were
+rejected by both annotators; without them, coverage is 59.4\% and 53.0\%.
 
 % ------------------------------------------------------------------------------------------------
 \section{Stronger Selection Rules}

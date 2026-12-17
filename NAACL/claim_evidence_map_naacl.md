@@ -186,7 +186,7 @@ Recall in %, contrasts and gaps in pp; brackets are 95% paired bootstrap CIs (ep
 | T13 | LoCoMo pool recall (evidence turn in the dense top 20), all turns: 70.7 [66.4, 74.9]. Of the 35.9 pp `dense_rerank` gap, 29.3 pp is lost before the cross-encoder sees the turn and 6.6 pp in reranking. Recency buffer K = 50: pool 8.2 of 9.0 retained; 0.8 pp lost before, 0.4 pp in reranking | | `rerank_pool_recall.K.ret.{pool_recall, lost_before_reranking, lost_in_reranking}` |
 | T14 | **Post hoc** (comparison chosen after seeing results; not a pre-specified contrast, no paired interval computed): on LoCoMo with all turns, `bm25` (53.3) is above dense (51.2) on point estimates; in every bounded LoCoMo cell `bm25` is at or below dense, and on SQuAD in every retention rule except random (40.0 vs 39.7) | 53.3 vs 51.2 | `grid.*.keep_all.{bm25,dense}.recall`, `grid.K.ret.*`, SQuAD `matrix.*` |
 
-### Task 2: human labels for the LoCoMo retention audit (not yet in the paper text)
+### Task 2: human labels for the LoCoMo retention audit (in the paper: Section 5 "Derived memories" uses H5; Limitations; appendix "Auditing the rules" uses H5; appendix "Human audit" paragraph uses H1-H7, H9-H10)
 Prediction: `neurips_experiments/PREDICTIONS_2026-12.md` (Task 2 section; written 2026-12-04, emailed that day,
 committed 2026-12-16). Labels frozen as label-only copies, `results/naacl/human_audit/labels_annotator_{A,B}.csv`
 (`neurips_experiments/human_audit_freeze.py`), and pushed in 794ca13 before the audit key, the model annotations or the
