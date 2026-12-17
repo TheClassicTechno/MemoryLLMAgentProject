@@ -156,22 +156,27 @@ sessions. Full access can therefore lower
 accuracy: Zep's 1.6k-token memory outperforms a 115k-token full-context baseline on LongMemEval
 \citep{rasmussen2025zep}. MemoryAgentBench also compares architectures at matched compute budgets
 and finds that their ranking changes with the budget \citep{hu2025memoryagentbench}; matching the
-total budget, however, cannot show whether a remaining gap arose at retention or at selection. Synthetic diagnostics with controlled generators, such as bAbI
-\citep{weston2016babi} and RULER \citep{hsieh2024ruler}, motivate our design choice to make
-selection exactly solvable so that retention effects are measurable without noise from the retriever.
-Retrieval-augmented generation \citep{lewis2020retrieval}, with lexical
-\citep{robertson2009probabilistic} or dense \citep{karpukhin-etal-2020-dense} retrievers, assumes a
-fixed corpus from which nothing is discarded. Bounded memory removes that assumption.
+total budget, however, cannot show whether a remaining gap arose at retention or at selection.
+Like bAbI \citep{weston2016babi} and RULER \citep{hsieh2024ruler}, our synthetic benchmark uses a
+controlled generator, here so that selection is exactly solvable.
 
 % Source: full texts in ACL/citation_check/dl/ (2605.24579 Sec. 3, Tables 3 and 6; 2611.29155 Sec. 3;
 % 2607.17545 abstract and Sec. 1). Checked 2026-12-09; see ACL/citation_audit.txt, section C.
+% Added 2026-12-17 (ACL/plan_external_review.txt B0), full texts in the same folder: 2609.22231,
+% 2608.20400, 2606.12945, 2604.20006, 2605.06527, 2606.27472, 2611.01718.
 \paragraph{Locating memory failures by stage.} WhenLoss \citep{yu2026whenloss} gives one reader oracle evidence, a system's complete
 stored memory, or its retrieved memory; on LongMemEval most systems lose more when writing memory
 than when retrieving from it, and the balance shifts with the budget. On LoCoMo, complete memory
 banks already fall below full context on single-hop questions, so retrieval alone cannot close the
 gap \citep{huang2026contextfact}. Under tight budgets, consolidating records beats packing raw ones,
-and under loose budgets the reverse holds \citep{kang2026retain}. These studies measure losses mainly
-through a reader's accuracy, each system with its own retriever. We cross query-blind retention
+and under loose budgets the reverse holds \citep{kang2026retain}. EvalMem assigns each error to encoding, retrieval, or
+generation \citep{liu-etal-2026-evalmem}; \citet{song2026retrieval} shows on a synthetic benchmark
+that an evicted prerequisite cannot be recovered downstream; and \citet{chen2026learning} learn which
+turns to keep before the question on LongMemEval. Work on stale, updated, and unused memory studies
+what happens after evidence is stored
+\citep{uddin-etal-2026-recall,chao2026stale,patel2026supersede,xu2026delivered}. These studies
+measure losses through a reader's accuracy, with each system's own retriever, or study one stage at
+a time. We cross query-blind retention
 rules with selection rules on identical streams, observe whether each evidence item survived, and
 separate the access difference that a comparison with unequal history hides.
 
