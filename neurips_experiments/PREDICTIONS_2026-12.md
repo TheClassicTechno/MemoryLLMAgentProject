@@ -340,3 +340,30 @@ The new rules change only which retained notes are selected; retention is unchan
    - Not applicable where dense had no gap (synthetic with informative queries; SQuAD with recency retention).
    - Not held on synthetic data with uninformative queries: the gaps are large and the new rules do not consistently narrow them. Under recency retention both score below dense (BM25 31.3, dense_rerank 35.3, dense 35.8; point estimates, no paired interval).
 4. Largest gain on LoCoMo: held. The stated reason (rewording and dates) was not tested, because there is no breakdown by question category.
+
+---
+
+# Task 2: human labels for the LoCoMo retention audit (Annotator A)
+
+**Written 2026-12-04, emailed that day, committed 2026-12-16.** Copied from the prediction file
+Annotator A (an author; the second annotator, Annotator B, is external) wrote on 2026-12-04, before
+opening their annotation sheet or seeing any labels. Only the annotator's name has been removed.
+
+> Dec 4: I predict human coverage will be higher than 53%, roughly between 68% and 74%.
+>
+> (Reference points known at time of writing, from the onboarding doc: citation rule 82%, Gemini
+> judge 74%, model-labelled audit 53%.)
+
+Freeze before unblinding: this section and the label-only copies of both completed sheets
+(`results/naacl/human_audit/labels_annotator_{A,B}.csv`, written by
+`neurips_experiments/human_audit_freeze.py`) are committed and pushed before
+`results/naacl/judge_audit/key.json`, `annotations.json`, `results/naacl/locomo_judge_audit*.json`
+or `locomo_judge_audit.py` are read, and before anything is scored.
+
+### Task 2 outcome (appended 2026-12-16 AFTER scoring; the prediction above is unchanged)
+Source: `results/naacl/locomo_human_audit.json` (`neurips_experiments/locomo_human_audit.py`); claim map rows H1–H10.
+Population-weighted coverage with the cell weights and bootstrap of `locomo_judge_audit.py`; brackets are 95% CIs.
+- Annotator A 56.7% [43.7, 66.9]; Annotator B 50.6% [36.7, 63.6]; items where both agree (71/80) 57.5% [43.3, 69.4].
+- **68–74%: failed** for A, B and the agreed items. All three are within 5 pp of the model-labelled audit (52.9%).
+- **Above 53%:** holds on the point estimate for A and the agreed items, not for B; every CI includes 53%.
+- Inter-annotator agreement: Cohen's kappa 0.74 [0.57, 0.89], raw agreement 88.8%.
