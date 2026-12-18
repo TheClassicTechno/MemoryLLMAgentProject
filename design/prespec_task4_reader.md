@@ -3,8 +3,8 @@
 Status: written before the paper's reader (`qwen3.5:9b`) was run on LoCoMo. No answer,
 F1 or judge score exists for any LoCoMo question under that model. The only LoCoMo reader
 calls so far are a one-conversation plumbing test with `qwen3.5:0.8b` (section 11),
-whose outputs were deleted. The section marked TODO is for Nick to fill in
-and commit before the full run.
+whose outputs were deleted. The predictions (section 8) were committed before the
+full run.
 
 Code frozen at: branch `task4-llm-reader`, script
 `neurips_experiments/locomo_reader_study.py`, in the commit that adds this file. Written
@@ -244,9 +244,11 @@ Nick and Juli, not in the script.
 
 ## 8. Prediction
 
-TODO (Nick): commit predictions in `neurips_experiments/PREDICTIONS_2026-12.md`, in a
-separate commit, before the full run. Anything decided after seeing results is labelled
-post hoc.
+Committed 2026-12-18, before any `qwen3.5:9b` call on LoCoMo, in
+`neurips_experiments/PREDICTIONS_2026-12.md`, section "Task 4: LLM reader on LoCoMo".
+Three predictions, all on judge accuracy (none on token-F1): accuracy when the evidence
+turn is in E, accuracy when it is not, and the ordering of conditions by recall. Anything
+decided after seeing results is labelled post hoc.
 
 ## 9. Outputs
 

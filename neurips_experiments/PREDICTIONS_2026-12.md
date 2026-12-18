@@ -340,3 +340,12 @@ The new rules change only which retained notes are selected; retention is unchan
    - Not applicable where dense had no gap (synthetic with informative queries; SQuAD with recency retention).
    - Not held on synthetic data with uninformative queries: the gaps are large and the new rules do not consistently narrow them. Under recency retention both score below dense (BM25 31.3, dense_rerank 35.3, dense 35.8; point estimates, no paired interval).
 4. Largest gain on LoCoMo: held. The stated reason (rewording and dates) was not tested, because there is no breakdown by question category.
+
+---
+
+# Task 4: LLM reader on LoCoMo (Annotator A, written 2026-12-18, before any qwen3.5:9b run)
+
+Accuracy means judge accuracy. No prediction is made for token-F1.
+1. When the evidence turn is among the 5 turns shown, judge accuracy will be above 70%. If the information reaches a 9B reader, it should mostly answer correctly.
+2. When the evidence turn is not shown, judge accuracy will be 10–25%, from lucky guesses and facts repeated in other turns.
+3. Accuracy across conditions will rise roughly in the order of recall: the large steps (no memory → keep_all + dense → evidence alone) follow recall, while the ordering among the four lowest-recall cells may be noisy.
