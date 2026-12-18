@@ -367,3 +367,12 @@ Population-weighted coverage with the cell weights and bootstrap of `locomo_judg
 - **68–74%: failed** for A, B and the agreed items. All three are within 5 pp of the model-labelled audit (52.9%).
 - **Above 53%:** holds on the point estimate for A and the agreed items, not for B; every CI includes 53%.
 - Inter-annotator agreement: Cohen's kappa 0.74 [0.57, 0.89], raw agreement 88.8%.
+
+---
+
+# Task 4: LLM reader on LoCoMo (Annotator A, written 2026-12-18, before any qwen3.5:9b run)
+
+Accuracy means judge accuracy. No prediction is made for token-F1.
+1. When the evidence turn is among the 5 turns shown, judge accuracy will be above 70%. If the information reaches a 9B reader, it should mostly answer correctly.
+2. When the evidence turn is not shown, judge accuracy will be 10–25%, from lucky guesses and facts repeated in other turns.
+3. Accuracy across conditions will rise roughly in the order of recall: the large steps (no memory → keep_all + dense → evidence alone) follow recall, while the ordering among the four lowest-recall cells may be noisy.

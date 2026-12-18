@@ -112,6 +112,7 @@ Run everything from the repo root. Each command lists where its output goes.
 | Order-dependence of the decomposition | `python neurips_experiments/decomposition_orders.py` | `results/naacl/decomposition_orders.json` |
 | LLM reader, FLAN-T5 | `python neurips_experiments/llm_answer_study.py` | `results/neurips/llm_answer_study.json`, `llm_answer_records.jsonl` |
 | LLM reader, Qwen (Ollama) | `python neurips_experiments/llm_answer_study_ollama.py` | `results/naacl/llm_answer_study_qwen3.5_9b.json`, `llm_answer_records_qwen3.5_9b.jsonl` |
+| LLM reader on LoCoMo (Task 4; Ollama, then Gemini judge) | `python neurips_experiments/locomo_reader_study.py read`, then `judge`, `report`, `sheet`, `agreement` | `results/naacl/locomo_reader_<model>.json`, `locomo_reader_run_<model>.json`, `locomo_reader_records_<model>.jsonl`, `locomo_reader_judge_<model>.jsonl`, `locomo_reader_check_<model>/` |
 | Failure analysis | `python neurips_experiments/error_analysis.py` | `results/error_cases.json` |
 | Main figure | `python neurips_experiments/figures.py` | `results/neurips/fig_main.pdf` |
 
@@ -123,6 +124,13 @@ Notes:
 - `locomo_per_conversation.py` also refuses to overwrite an existing output file, and
   `locomo_provenance_validation.py` resumes from its existing raw file. To rerun one from
   scratch, move the old output aside first and compare.
+- `locomo_reader_study.py` (Task 4, `design/prespec_task4_reader.md`) starts by checking that it
+  reproduces saved numbers (LoCoMo evidence recall; for `qwen3.5:9b`, its digest and the
+  synthetic Qwen run) and stops if not. It never overwrites an output; `read --resume`
+  continues an interrupted run. `--model` picks the Ollama reader (default `qwen3.5:9b`);
+  any other model or `--conversations` subset is marked `plumbing_only`. `judge` needs
+  `GEMINI_API_KEY`. `sheet` writes a 50-item hand check of the judge: label `sheet.csv`
+  without opening `key.json`, save it as `annotated.csv`, then run `agreement`.
 - `locomo_judge_audit.py` has two modes (`make`, `score`). The audit items and labels in
   `results/naacl/judge_audit/` are a blinded evaluation; do not open `key.json`,
   `annotations.json` or `results/naacl/locomo_judge_audit.json` if you are producing
