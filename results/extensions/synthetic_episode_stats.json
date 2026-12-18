@@ -1,0 +1,32 @@
+{
+ "n_episodes": 300,
+ "n_queries": 600,
+ "seed": 20260829,
+ "density": 0.3,
+ "K": 5,
+ "delay": {
+  "0": 72,
+  "1": 64,
+  "2": 52,
+  "3": 47,
+  "4": 46,
+  "5": 66,
+  "6": 70,
+  "7": 61,
+  "8": 57,
+  "9": 65
+ },
+ "delay_mean": 4.5183333333333335,
+ "target_types": {
+  "attribute": 179,
+  "event": 179,
+  "identifier": 242
+ },
+ "value_repeated": {
+  "count": 88,
+  "rate": 0.14666666666666667
+ },
+ "recency_check": {
+  "share_delay_lt_K": 0.4683333333333333
+ }
+}

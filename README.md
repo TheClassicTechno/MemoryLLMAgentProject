@@ -41,6 +41,9 @@ invariants of the harness.
 | Recall vs. retention under bounded memory | exactly equal for query-aware, dense and oracle selection; every recency-agent failure is an eviction | synthetic grid |
 | Ceiling on real text | holds in all 25 SQuAD cells and all 80 LoCoMo cells | SQuAD, LoCoMo |
 | Information kept by LoCoMo's extracted-fact memory | 74–82% of what is needed | LoCoMo |
+| Same decomposition on LongMemEval (470 questions, store of 50 turns) | full-history retriever vs. recency: **+33.2 pp**; at matched access: **+4.0 pp** [+2.3, +6.0] | LongMemEval |
+| Headroom in retention, not retrieval | a rule that knows the future questions retains evidence for **+53.4 pp** more questions than the best query-blind rule | LoCoMo |
+| Retrieval on dialogue is not saturated | a cross-encoder reranking the dense top 20 (pre-specified) gains **+12.9 pp** [+9.8, +16.0] with every turn kept, but the evidence is outside the top 20 for 29.3% of questions | LoCoMo |
 
 The paper's numbers are each traced to a result file and JSON key in
 `NAACL/claim_evidence_map_naacl.md` (original claims: `NEURIPS/claim_evidence_map.md`).
@@ -51,6 +54,21 @@ Research-integrity rules are in `NEURIPS/CLAUDE.md` and `NEURIPS/checklist.md`.
 > history while the weakest saw a buffer, a template bug blanked the queried attribute, distractors
 > carried a detectable prefix, and episodes were unseeded. That code now lives in
 > [`legacy/`](legacy/README.md). Do not cite anything from it.
+
+## Recent updates (Dec 2026)
+
+- **LongMemEval replication:** the retention × selection grid on 470 LongMemEval-S questions. The
+  ceiling holds in all 100 cells, and all pre-registered predictions held.
+- **Future-oracle headroom:** an upper bound for retention that knows the future questions.
+- **New selection rules** (BM25, cross-encoder reranking; predictions pre-registered in
+  `design/prespec_task3_selection.md`): they narrow but do not close the gap on LoCoMo, and do
+  not consistently narrow the synthetic gaps. Some predictions failed, and the paper reports them
+  as failed.
+- **Derived memories:** released LoCoMo session summaries and a per-session notes summarizer, compared
+  with raw turns at a matched budget (Studies D and E).
+
+The paper's abstract now leads with the LongMemEval result. Numbers above are from
+`NAACL/submission/main.tex` and the result files it cites.
 
 ## Layout
 
@@ -85,6 +103,7 @@ pip install -r requirements.txt     # pinned versions
 |---|---|---|
 | SQuAD v1.1 dev | `data/squad_dev-v1.1.json` | https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json |
 | LoCoMo (10 conversations) | `data/locomo/locomo10.json` | `data/locomo10.json` in https://github.com/snap-research/locomo (CC BY-NC 4.0) |
+| LongMemEval-S (cleaned) | `data/longmemeval/longmemeval_s_cleaned.json` (SHA-256 checked at load) | https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned (MIT) |
 
 ### API key and local model
 
@@ -112,6 +131,10 @@ Run everything from the repo root. Each command lists where its output goes.
 | Order-dependence of the decomposition | `python neurips_experiments/decomposition_orders.py` | `results/naacl/decomposition_orders.json` |
 | LLM reader, FLAN-T5 | `python neurips_experiments/llm_answer_study.py` | `results/neurips/llm_answer_study.json`, `llm_answer_records.jsonl` |
 | LLM reader, Qwen (Ollama) | `python neurips_experiments/llm_answer_study_ollama.py` | `results/naacl/llm_answer_study_qwen3.5_9b.json`, `llm_answer_records_qwen3.5_9b.jsonl` |
+| LongMemEval grid | `python neurips_experiments/longmemeval_stream_study.py` | `results/extensions/longmemeval_stream_results.json` |
+| Future-oracle headroom | `python neurips_experiments/future_oracle_study.py` | `results/extensions/future_oracle_results.json` |
+| Released LoCoMo summaries (Study D) | `python neurips_experiments/locomo_released_summary_study.py` | `results/extensions/locomo_released_summary_results.json` |
+| Notes summarizer (Study E; see the script's docstring for its modes) | `python neurips_experiments/locomo_notes_study.py` | `results/extensions/locomo_notes_results.json` |
 | Failure analysis | `python neurips_experiments/error_analysis.py` | `results/error_cases.json` |
 | Main figure | `python neurips_experiments/figures.py` | `results/neurips/fig_main.pdf` |
 

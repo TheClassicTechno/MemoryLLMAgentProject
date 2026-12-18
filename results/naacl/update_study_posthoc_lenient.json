@@ -1,0 +1,220 @@
+{
+  "design": "neurips_experiments/PREDICTIONS_2026-12.md, Study G",
+  "reader": "qwen3.5:9b",
+  "seed": 20261217,
+  "n_boot": 2000,
+  "abstain_phrases": [
+    "no information",
+    "not mentioned",
+    "not provided",
+    "not specified",
+    "not stated",
+    "not available",
+    "unknown",
+    "cannot",
+    "can t",
+    "don t know",
+    "not given",
+    "none",
+    "no answer",
+    "not in the context",
+    "insufficient"
+  ],
+  "G1": {
+    "A_current": {
+      "n": 200,
+      "current": 0.975,
+      "stale": 0.0,
+      "abstain": 0.0,
+      "other": 0.025,
+      "both": 0.0
+    },
+    "B_stale": {
+      "n": 200,
+      "current": 0.0,
+      "stale": 0.99,
+      "abstain": 0.0,
+      "other": 0.01,
+      "both": 0.0
+    },
+    "C_both": {
+      "n": 200,
+      "current": 0.4,
+      "stale": 0.41,
+      "abstain": 0.0,
+      "other": 0.145,
+      "both": 0.045
+    },
+    "D_neither": {
+      "n": 200,
+      "current": 0.015,
+      "stale": 0.065,
+      "abstain": 0.115,
+      "other": 0.805,
+      "both": 0.0
+    }
+  },
+  "G2": {
+    "keep_all+dense": {
+      "n": 600,
+      "current_accuracy": [
+        0.38666666666666666,
+        [
+          0.3466666666666667,
+          0.4266666666666667
+        ]
+      ],
+      "state_current_only": 0.0016666666666666668,
+      "state_stale_only": 0.0,
+      "state_both": 0.9983333333333333,
+      "state_neither": 0.0,
+      "outcome_current": 0.38666666666666666,
+      "outcome_stale": 0.39166666666666666,
+      "outcome_abstain": 0.0,
+      "outcome_other": 0.20166666666666666
+    },
+    "recency+dense": {
+      "n": 600,
+      "current_accuracy": [
+        0.5833333333333334,
+        [
+          0.545,
+          0.62
+        ]
+      ],
+      "state_current_only": 0.44666666666666666,
+      "state_stale_only": 0.0,
+      "state_both": 0.3516666666666667,
+      "state_neither": 0.20166666666666666,
+      "outcome_current": 0.5833333333333334,
+      "outcome_stale": 0.14166666666666666,
+      "outcome_abstain": 0.021666666666666667,
+      "outcome_other": 0.24333333333333335
+    },
+    "recency+recency": {
+      "n": 600,
+      "current_accuracy": [
+        0.5,
+        [
+          0.4633333333333333,
+          0.54
+        ]
+      ],
+      "state_current_only": 0.43166666666666664,
+      "state_stale_only": 0.0,
+      "state_both": 0.16166666666666665,
+      "state_neither": 0.4066666666666667,
+      "outcome_current": 0.5,
+      "outcome_stale": 0.09,
+      "outcome_abstain": 0.041666666666666664,
+      "outcome_other": 0.35833333333333334
+    },
+    "mixed": [
+      -0.11333333333333333,
+      [
+        -0.16666666666666666,
+        -0.06333333333333334
+      ]
+    ],
+    "access": [
+      -0.19666666666666666,
+      [
+        -0.245,
+        -0.14666666666666667
+      ]
+    ],
+    "query_awareness": [
+      0.08333333333333333,
+      [
+        0.04,
+        0.12666666666666668
+      ]
+    ]
+  },
+  "G2_ordinary": {
+    "keep_all+dense": {
+      "n": 600,
+      "current_accuracy": [
+        0.94,
+        [
+          0.9216666666666666,
+          0.9566666666666667
+        ]
+      ],
+      "state_current_only": 1.0,
+      "state_stale_only": 0.0,
+      "state_both": 0.0,
+      "state_neither": 0.0,
+      "outcome_current": 0.94,
+      "outcome_stale": 0.0,
+      "outcome_abstain": 0.0,
+      "outcome_other": 0.06
+    },
+    "recency+dense": {
+      "n": 600,
+      "current_accuracy": [
+        0.52,
+        [
+          0.4816666666666667,
+          0.5583333333333333
+        ]
+      ],
+      "state_current_only": 0.515,
+      "state_stale_only": 0.0,
+      "state_both": 0.0,
+      "state_neither": 0.485,
+      "outcome_current": 0.52,
+      "outcome_stale": 0.0,
+      "outcome_abstain": 0.03333333333333333,
+      "outcome_other": 0.44666666666666666
+    },
+    "recency+recency": {
+      "n": 600,
+      "current_accuracy": [
+        0.3416666666666667,
+        [
+          0.30666666666666664,
+          0.37833333333333335
+        ]
+      ],
+      "state_current_only": 0.33,
+      "state_stale_only": 0.0,
+      "state_both": 0.0,
+      "state_neither": 0.67,
+      "outcome_current": 0.3416666666666667,
+      "outcome_stale": 0.0,
+      "outcome_abstain": 0.06166666666666667,
+      "outcome_other": 0.5966666666666667
+    },
+    "mixed": [
+      0.5983333333333334,
+      [
+        0.56,
+        0.6383333333333333
+      ]
+    ],
+    "access": [
+      0.42,
+      [
+        0.38,
+        0.46
+      ]
+    ],
+    "query_awareness": [
+      0.17833333333333334,
+      [
+        0.14666666666666667,
+        0.21
+      ]
+    ]
+  },
+  "P1": {
+    "A_current_ge_90": true,
+    "B_stale_ge_80": true,
+    "C_current_lt_A": true,
+    "D_mostly_abstain_or_other": true
+  },
+  "P2_both_keepall_gt_recency": true,
+  "P3_access_update_lt_ordinary": true,
+  "note": "POST HOC lenient rescoring; see module docstring. Not the pre-registered result."
+}

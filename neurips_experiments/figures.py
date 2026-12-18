@@ -52,6 +52,8 @@ plt.rcParams.update({
     "xtick.color": MUTED,
     "ytick.color": MUTED,
     "figure.dpi": 200,
+    "pdf.fonttype": 42,  # TrueType, not Type 3 (venue PDF checks)
+    "ps.fonttype": 42,
 })
 
 
