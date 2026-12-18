@@ -560,7 +560,7 @@ $[-1.9, +8.9]$). On knowledge-update and multi-session questions, query awarenes
 
 \paragraph{Beyond fact buffers.} Memories that summarize, extract, or rewrite observations
 \citep{wang2023recursively,chhikara2025mem0,xu2025amem} are retention rules with derived items,
-bounded by whether the needed information survives, as judged by a stated matching rule
+bounded by whether the needed information survives under a stated matching rule
 (Section~\ref{sec:locomo}).
 
 \paragraph{How much could better retention add?} A privileged \emph{future oracle} that knows every
@@ -569,17 +569,17 @@ Appendix~\ref{app:lme}) bounds the headroom. On LoCoMo, where about 112 question
 evidence turn for 62.6\% $[58.6, 67.7]$ of questions at $K{=}50$, $+53.4$ pp $[+49.8, +57.8]$ above
 the best query-blind rule (random admission, 9.2\%).
 
+% Source: results/naacl/update_study.json (Study G, PREDICTIONS_2026-12.md), primary scoring.
 \paragraph{Availability is not accuracy.} Our access terms measure whether evidence reaches the
-reader, not whether answers improve: readers can do worse with a long context than with a short,
-relevant one \citep{liu2024lost,wu2025longmemeval,rasmussen2025zep}, so retention and recall
-belong beside accuracy.
+reader, not whether answers improve \citep{liu2024lost,wu2025longmemeval,rasmussen2025zep}. When
+facts change (Appendix~\ref{app:update}), full history shows the reader both values for
+99.8\% of questions and changes accuracy by $-17.2$ pp $[-21.7, -12.5]$ against a five-fact recency store
+($+35.8$ pp without updates).
 
-\paragraph{Recommendations for bounded-memory evaluation.} (i) Hold access fixed: every method in a
-comparison should read from a store produced under the same budget, or the access term of
-Eq.~\ref{eq:decomp} should be reported separately. (ii) Report the retention rate beside recall or
+\paragraph{Recommendations for bounded-memory evaluation.} (i) Hold access fixed: compared methods should read from stores built under the same budget,
+or the access term of Eq.~\ref{eq:decomp} should be reported separately. (ii) Report the retention rate beside recall or
 accuracy. (iii) Stratify
-recall by delay, where retention failures concentrate. (iv) Test for query-free shortcuts by scoring
-methods under uninformative queries.
+recall by delay, where retention failures concentrate. (iv) Test for query-free shortcuts with uninformative queries.
 
 % Source: matched-access gains +4.0 (LongMemEval), +7.0 (LoCoMo), +15.5 (synthetic) vs mixed +33.2,
 % +51.0, +68.7 (Sections 4-5); retention headroom +53.4 vs dense-below-oracle 1.9 pp at K=50 (LoCoMo).
@@ -706,6 +706,7 @@ by the privileged \textsc{type-oracle}). Questions and sentences were embedded w
 \texttt{all-mpnet-base-v2} model. The independent unit is the question (one per stream).
 
 % ------------------------------------------------------------------------------------------------
+
 \section{Language-Model Reader Details}
 \label{app:llm}
 % ------------------------------------------------------------------------------------------------
@@ -997,5 +998,64 @@ dense stage never places among its 20 candidates and 6.6 pp is lost in reranking
 its 1.2 pp shortfall arises before reranking. With a pool of 20, a better reranker could therefore
 recover at most 6.6 pp. These results concern one cross-encoder trained on web search, applied to
 dialogue turns.
+
+\section{Updated Facts}
+\label{app:update}
+% Source: results/naacl/update_study.json; post hoc: results/naacl/update_study_posthoc_lenient.json.
+% Design and predictions: neurips_experiments/PREDICTIONS_2026-12.md, Study G (committed before the run).
+Agent memories must handle facts that change. In a controlled variant of the synthetic benchmark
+(10 facts, 2 questions per episode), every queried fact is followed, at a random later position, by
+an \emph{update} with the same slot and a different value, so the old value becomes stale. The
+reader is Qwen3.5-9B with the RQ4 prompt. Each context line carries its arrival position (``[turn
+$t$] The color is red.''), so the order needed to resolve an update is visible. Answers are scored
+by normalized exact match as in RQ4: current value, stale value, abstention, or other. Design and
+predictions were committed before the run.
+
+\paragraph{The reader does not reliably pick the current value.} For 200 questions we varied only the
+evidence in a three-line context (Table~\ref{tab:update-g1}). Given only the stale fact, the reader
+returns it 89.0\% of the time. Given both facts in arrival order, it returns the current value for
+only 38.5\% and the stale one for 28.0\%. Given neither, it rarely abstains (11.5\%); most answers (82.5\%) are
+neither value.
+
+\paragraph{More history lowers accuracy on updates.} On 300 episodes (600 questions, $k{=}3$),
+full access shows both values for 99.8\% of questions (Table~\ref{tab:update-g2}), and access
+changes current-answer accuracy by $-17.2$ pp $[-21.7, -12.5]$; on the same episodes without updates it adds
+$+35.8$ pp $[+31.7, +40.3]$. Query awareness at matched access still helps, $+8.5$ pp $[+4.3, +12.7]$. Many answers
+repeat the whole fact (``The query is queued.''), which exact match scores as other; a post hoc
+rescoring by which value the answer contains gives the same picture (access $-19.7$ pp $[-24.5, -14.7]$;
+with both facts shown, 40.0\% current and 41.0\% stale).
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Exact match} & \multicolumn{2}{c}{Post hoc} \\
+Evidence shown & Cur. & Stale & Abst. & Other & Cur. & Stale \\
+\midrule
+Current only & 88.5 & 0.0 & 0.0 & 11.5 & 97.5 & 0.0 \\
+Stale only & 0.0 & 89.0 & 0.0 & 11.0 & 0.0 & 99.0 \\
+Both & 38.5 & 28.0 & 0.0 & 33.5 & 40.0 & 41.0 \\
+Neither & 1.0 & 5.0 & 11.5 & 82.5 & 1.5 & 6.5 \\
+\bottomrule
+\end{tabular}
+\caption{Evidence intervention (200 questions per row, \%).}
+\label{tab:update-g1}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{With updates} & No upd. \\
+Memory + selection & Acc. & Both & Stale & Acc. \\
+\midrule
+Full history + dense & 36.7 & 99.8 & 29.3 & 81.8 \\
+Recency + dense & 53.8 & 35.2 & 9.5 & 46.0 \\
+Recency + recency & 45.3 & 16.2 & 6.3 & 30.5 \\
+\bottomrule
+\end{tabular}
+\caption{Updated facts under matched access (600 questions, \%, exact match; recency keeps $K{=}5$). Both: both values shown; Stale: stale answers.}
+\label{tab:update-g2}
+\end{table}
 
 \end{document}
