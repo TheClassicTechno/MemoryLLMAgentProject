@@ -3,10 +3,9 @@
 Juli Huang (Stanford University). **Paper:** [arXiv:2610.00366](https://arxiv.org/abs/2610.00366). The LaTeX source is in
 [`NAACL/submission/`](NAACL/submission/).
 
-**TL;DR.** Bounded-memory benchmarks mix up a query-independent *retention* decision with a
-query-aware *selection* decision. Separating them shows that most of the apparent advantage of
-query-aware memory is really access to history the baselines had discarded, and that recall is
-capped exactly by what retention kept.
+**How much does retrieval help when two agents remember the same history?** On 470 LongMemEval-S questions, the full-history retriever beat recency by 33.2 percentage points in evidence recall. When both methods read the same 50 most recent turns, the gap fell to 4.0 points. These [December 2026 experiments](#recent-updates-dec-2026) measure evidence recall separately from answer accuracy.
+
+[Stored LongMemEval results](results/extensions/longmemeval_stream_results.json) · [Run the studies](#running-each-study) · [Rebuild tables](#tables)
 
 ![Required-fact recall by memory budget, by delay, and the access/selection decomposition](results/neurips/fig_main.png)
 
