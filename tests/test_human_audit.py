@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import csv
 import json
-import re
 import sys
 import unittest
 from pathlib import Path
@@ -68,6 +67,17 @@ class FrozenLabelFiles(unittest.TestCase):
                 self.assertIn(r["tag"], self.ALLOWED_TAGS)
                 self.assertEqual(r["tag"], fz.TAGS[a].get(r["item"], ""))
 
+    def test_no_annotator_identity_columns(self):
+        # Every cell is limited to labels, ids or fixed tags (test_files), so the only way a
+        # name or initials could appear is through an extra column.
+        for a in ha.ANNOTATORS:
+            with open(RES / "human_audit" / f"labels_annotator_{a}.csv", newline="") as f:
+                fields = csv.DictReader(f).fieldnames
+            self.assertNotIn("annotator_initials", fields)
+            for col in fields:
+                for word in ("annotator", "initial", "name"):
+                    self.assertNotIn(word, col.lower(), col)
+
 
 class Kappa(unittest.TestCase):
     @staticmethod
@@ -117,7 +127,6 @@ class ScoringMatchesExistingAudit(unittest.TestCase):
         text = (RES / "locomo_human_audit.json").read_text()
         for field in ('"question":', '"gold_answer":', '"notes":', '"answer":', "annotator_initials"):
             self.assertNotIn(field, text)
-        self.assertIsNone(re.search(r"\b(NT|jp)\b", text))
 
 
 if __name__ == "__main__":
