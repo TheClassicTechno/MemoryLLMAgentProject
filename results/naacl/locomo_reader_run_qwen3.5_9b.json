@@ -1,0 +1,95 @@
+{
+  "config": {
+    "dataset": "LoCoMo (locomo10.json, snap-research/locomo, CC BY-NC 4.0)",
+    "question_filter": "categories 1-4, exactly one evidence turn (locomo_stream_study.build)",
+    "conversations": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "n_questions": 1122,
+    "conditions": {
+      "no_memory": null,
+      "evidence_only": null,
+      "recency50_recency": [
+        "recency",
+        "recency"
+      ],
+      "recency50_jaccard": [
+        "recency",
+        "jaccard"
+      ],
+      "recency50_dense": [
+        "recency",
+        "dense"
+      ],
+      "keepall_dense": [
+        "keep_all",
+        "dense"
+      ]
+    },
+    "k_memory": 50,
+    "k_retrieval": 5,
+    "selection_seed": 20261012,
+    "dense_model": "sentence-transformers/all-mpnet-base-v2",
+    "model": "qwen3.5:9b",
+    "model_digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+    "ollama_version": "0.40.23",
+    "backend": "ollama /api/chat",
+    "decoding": "temperature 0, think=false, num_predict=32, seed 20260829, first non-empty line scored",
+    "system_prompt": "Reply with only the answer: a single word or short phrase, no explanation.",
+    "prompt_template": "Answer the question using only the context.\n\nContext:\n{context}\n\nQuestion: {question}\nAnswer:",
+    "no_context": "(no information available)",
+    "context_line": "[<session date_time>] <Speaker>: <text>, in selection order",
+    "plumbing_only": false
+  },
+  "gates": {
+    "retrieval_reproduction": {
+      "recency50_recency": {
+        "recall": 0.0017825311942959,
+        "saved_recall": 0.0017825311942959,
+        "match": true
+      },
+      "recency50_jaccard": {
+        "recall": 0.044563279857397504,
+        "saved_recall": 0.044563279857397504,
+        "match": true
+      },
+      "recency50_dense": {
+        "recall": 0.07130124777183601,
+        "saved_recall": 0.07130124777183601,
+        "match": true
+      },
+      "keepall_dense": {
+        "recall": 0.5115864527629234,
+        "saved_recall": 0.5115864527629234,
+        "match": true
+      }
+    },
+    "reader_identity": {
+      "checked": true,
+      "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+      "match": true
+    },
+    "reader_reproduction": {
+      "checked": true,
+      "condition": "bounded_query",
+      "n": 300,
+      "accuracy": 0.49666666666666665,
+      "saved_accuracy": 0.49666666666666665,
+      "predictions_identical": true,
+      "seconds": 211.2
+    },
+    "context_check": {
+      "longest_prompt_tokens": 494,
+      "limit": 1952
+    }
+  }
+}
