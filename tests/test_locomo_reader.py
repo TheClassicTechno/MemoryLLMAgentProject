@@ -450,6 +450,38 @@ class HandCheck(unittest.TestCase):
         self.assertEqual(res["raw_agreement"], 0.75)
         self.assertAlmostEqual(res["weighted_agreement"], 0.9 * 1.0 + 0.1 * 0.5)
 
+    def test_fallback_items_added_without_changing_the_sample(self):
+        scored = self.scored()
+        base = lrs.sample_hand_check(scored)
+        base_keys = {it["key"] for it in base}
+        keys = sorted({lrs.triple_key(r["question"], r["gold"], r["prediction"]) for r in scored})
+        fb = {k for k in keys if k not in base_keys}
+        fb = set(sorted(fb)[:7]) | {sorted(base_keys)[0]}  # 7 outside the sample, 1 inside it
+        items = lrs.add_fallback_items(lrs.sample_hand_check(scored), scored, fb)
+        self.assertEqual(len(items), 57)
+        self.assertEqual({it["key"] for it in items if it["set"] == "stratified"}, base_keys)
+        self.assertEqual({it["key"] for it in items if it["fallback"]}, fb)
+        self.assertEqual(sorted(it["item"] for it in items), list(range(1, 58)))
+
+    def test_agreement_keeps_fallback_separate(self):
+        items = [{"item": 1, "stratum": ["CORRECT", "f1>=0.5"], "judge_label": "CORRECT", "stratum_size": 90,
+                  "set": "stratified", "fallback": False},
+                 {"item": 2, "stratum": ["WRONG", "f1<0.5"], "judge_label": "WRONG", "stratum_size": 10,
+                  "set": "stratified", "fallback": True},
+                 {"item": 3, "stratum": None, "judge_label": "WRONG", "set": "fallback", "fallback": True}]
+        with tempfile.TemporaryDirectory() as d:
+            key, ann = Path(d) / "key.json", Path(d) / "annotated.csv"
+            key.write_text(json.dumps({"items": items}))
+            with open(ann, "w", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(["item", "question", "gold_answer", "generated_answer", "label", "note"])
+                for i, lab in [(1, "CORRECT"), (2, "WRONG"), (3, "CORRECT")]:
+                    w.writerow([i, "", "", "", lab, ""])
+            res = lrs.hand_check_agreement(ann, key)
+        self.assertEqual(res["n"], 2)
+        self.assertEqual(res["raw_agreement"], 1.0)
+        self.assertEqual(res["fallback"], {"n": 2, "agree": 1, "judge_labels": {"WRONG": 2}})
+
 
 @unittest.skipUnless(lrs.DATA.exists(), "data/locomo/locomo10.json not present")
 class RealData(unittest.TestCase):

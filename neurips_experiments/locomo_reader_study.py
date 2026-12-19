@@ -809,10 +809,16 @@ def cmd_report(args) -> None:
     summary["judge_fallback"] = {
         "n_distinct_judged": len(used),
         "n_fallback": sum(1 for k in used if judged.get(k, {}).get("fallback")),
+        "by_condition": {name: sum(1 for r in records if r["condition"] == name and r["prediction"]
+                                   and judged.get(triple_key(r["question"], r["gold"], r["prediction"]),
+                                                  {}).get("fallback"))
+                         for name in CONDITIONS},
         "rule": "first complete JSON object of a capped retry, only after JSONDecodeError/timeout",
         "max_output_tokens": JUDGE_FALLBACK_MAX_TOKENS}
     write_new(p["summary"], summary)
     print(f"wrote {p['summary']}")
+    print(f"judge fallback: {summary['judge_fallback']['n_fallback']} distinct triples; replies by condition "
+          f"{summary['judge_fallback']['by_condition']}")
     print(f"{'condition':<20}{'recall':>8}{'F1':>8}{'judge':>8}{'judge|E':>9}{'judge|~E':>9}{'temp.judge':>11}")
     for name, r in summary["conditions"].items():
         f = lambda x: "    -" if x["mean"] is None else f"{x['mean'] * 100:5.1f}"
@@ -856,13 +862,44 @@ def sample_hand_check(scored: list, seed: int = SELECTION_SEED) -> list:
     return items
 
 
+def fallback_keys(judge_path: Path) -> set:
+    """Triple keys whose judge label came from the capped retry (JUDGE_FALLBACK_ERRORS)."""
+    return {k for k, r in judge_index(judge_path).items() if r.get("fallback")}
+
+
+def add_fallback_items(items: list, scored: list, fb_keys: set, seed: int = SELECTION_SEED) -> list:
+    """Every fallback-judged triple is checked by hand too (suggested by the co-author,
+    2026-12-18). The stratified sample is drawn first and is unchanged; fallback triples not
+    already in it are added, then the whole sheet is shuffled and renumbered so the
+    annotator cannot tell the two sets apart."""
+    for it in items:
+        it["set"] = "stratified"
+        it["fallback"] = it["key"] in fb_keys
+    have = {it["key"] for it in items}
+    extra = {}
+    for r in scored:
+        if not r["prediction"]:
+            continue
+        k = triple_key(r["question"], r["gold"], r["prediction"])
+        if k in fb_keys and k not in have and k not in extra and r["judge"] is not None:
+            extra[k] = {"key": k, "question": r["question"], "gold": r["gold"], "prediction": r["prediction"],
+                        "category": r["category"], "f1": r["f1"],
+                        "judge_label": "CORRECT" if r["judge"] else "WRONG",
+                        "stratum": None, "set": "fallback", "fallback": True}
+    out = items + [extra[k] for k in sorted(extra)]
+    random.Random(seed + 1).shuffle(out)
+    for i, it in enumerate(out, 1):
+        it["item"] = i
+    return out
+
+
 def cmd_sheet(args) -> None:
     p = paths(args.out_dir, args.model)
     scored = score_records(load_jsonl(p["records"]), judge_index(p["judge"]))
     missing = sum(r["judge"] is None for r in scored)
     if missing:
         raise SystemExit(f"{missing} replies have no judge label; rerun `judge` first")
-    items = sample_hand_check(scored)
+    items = add_fallback_items(sample_hand_check(scored), scored, fallback_keys(p["judge"]))
     d = p["check_dir"]
     d.mkdir(parents=True, exist_ok=True)
     try:
@@ -895,9 +932,11 @@ def hand_check_agreement(annotated: Path, key: Path) -> dict:
             if lab not in ("CORRECT", "WRONG"):
                 raise SystemExit(f"hand check: item {row['item']} has label {row['label']!r}")
             labels[int(row["item"])] = lab
-    items = json.loads(key.read_text())["items"]
-    if set(labels) != {it["item"] for it in items}:
+    all_items = json.loads(key.read_text())["items"]
+    if set(labels) != {it["item"] for it in all_items}:
         raise SystemExit("hand check: annotated items do not match the key")
+    items = [it for it in all_items if it.get("set", "stratified") == "stratified"]
+    fb = [it for it in all_items if it.get("fallback")]
     strata: dict = {}
     for it in items:
         s = "|".join(it["stratum"])
@@ -908,7 +947,10 @@ def hand_check_agreement(annotated: Path, key: Path) -> dict:
     return {"n": len(items),
             "raw_agreement": sum(s["agree"] for s in strata.values()) / len(items),
             "weighted_agreement": sum(s["size"] / total * s["agree"] / s["n"] for s in strata.values()),
-            "strata": strata}
+            "strata": strata,
+            "fallback": {"n": len(fb),
+                         "agree": sum(int(labels[it["item"]] == it["judge_label"]) for it in fb),
+                         "judge_labels": dict(Counter(it["judge_label"] for it in fb))}}
 
 
 # --------------------------------------------------------------------------
