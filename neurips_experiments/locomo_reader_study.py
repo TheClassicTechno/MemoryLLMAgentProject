@@ -113,6 +113,15 @@ N_BOOT = lss.N_BOOT               # 2000
 MAX_PROMPT_TOKENS = 2048 - NUM_PREDICT - 64  # margin under the smallest default context
 SYNTH_CHECK_CONDITION = "bounded_query"
 JUDGE_WORKERS = 8
+# Deviation (added 2026-12-18, after the plumbing run, before any full-run judge call):
+# gemini-2.5-flash-lite in JSON mode sometimes emits a complete JSON verdict and then
+# repeats its tail ('...illes'."}\nilles'."}...'). The shared `call` then fails with
+# JSONDecodeError, or times out at 120 s; at temperature 0 retries fail the same way.
+# Only for such failed calls, one more request is made with an output cap and the FIRST
+# complete JSON object is read. Calls that succeed are untouched. Rows recovered this
+# way carry "fallback": true and are counted in the summary.
+JUDGE_FALLBACK_ERRORS = ("JSONDecodeError", "timeout")
+JUDGE_FALLBACK_MAX_TOKENS = 256
 HAND_CHECK_QUOTAS = {("CORRECT", "f1>=0.5"): 13, ("WRONG", "f1<0.5"): 13,
                      ("CORRECT", "f1<0.5"): 12, ("WRONG", "f1>=0.5"): 12}
 
@@ -596,6 +605,31 @@ def judge_index(path: Path) -> dict:
     return {r["key"]: r for r in load_jsonl(path) if r.get("ok")}
 
 
+def first_json_object(text: str):
+    """The first complete JSON value in `text`; anything after it is ignored."""
+    return json.JSONDecoder().raw_decode(text.lstrip())[0]
+
+
+def call_capped(key: str, prompt: str, c, model: str) -> dict:
+    """One judge request with an output cap, parsed with first_json_object (see
+    JUDGE_FALLBACK_ERRORS). Same endpoint, prompt, temperature and JSON mode as `call`."""
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
+                       "generationConfig": {"temperature": 0, "responseMimeType": "application/json",
+                                            "maxOutputTokens": JUDGE_FALLBACK_MAX_TOKENS}}).encode()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json",
+                                                          "x-goog-api-key": key})
+    try:
+        with urllib.request.urlopen(req, timeout=120, context=c) as r:
+            d = json.load(r)
+        cand = d["candidates"][0]
+        parsed = first_json_object(cand["content"]["parts"][0]["text"])
+        return {"ok": True, "parsed": parsed, "model_version": d.get("modelVersion"),
+                "finish_reason": cand.get("finishReason")}
+    except Exception as e:  # noqa: BLE001 -- recorded, the row stays failed
+        return {"ok": False, "error": f"fallback {type(e).__name__}"}
+
+
 def cmd_judge(args) -> None:
     from locomo_provenance_validation import MODEL as JUDGE_MODEL, call, ctx, load_key
 
@@ -617,7 +651,11 @@ def cmd_judge(args) -> None:
 
     def one(item):
         k, (q, g, pred) = item
-        res = call(key, JUDGE_PROMPT.format(question=q, gold=g, prediction=pred), c)
+        prompt = JUDGE_PROMPT.format(question=q, gold=g, prediction=pred)
+        res = call(key, prompt, c)
+        fallback = False
+        if not res["ok"] and res.get("error") in JUDGE_FALLBACK_ERRORS:
+            res, fallback = call_capped(key, prompt, c, JUDGE_MODEL), True
         label = None
         if res["ok"]:
             parsed = res["parsed"] if isinstance(res["parsed"], dict) else {}
@@ -627,7 +665,8 @@ def cmd_judge(args) -> None:
                        "model_version": res.get("model_version")}
         return {"key": k, "judge_model": JUDGE_MODEL, "ok": res["ok"], "label": label if res["ok"] else None,
                 "reason": res.get("parsed", {}).get("reason") if res["ok"] else None,
-                "model_version": res.get("model_version"), "error": res.get("error")}
+                "model_version": res.get("model_version"), "error": res.get("error"),
+                **({"fallback": True, "finish_reason": res.get("finish_reason")} if fallback else {})}
 
     with open(p["judge"], "a") as fh, cf.ThreadPoolExecutor(JUDGE_WORKERS) as ex:
         for i, row in enumerate(ex.map(one, todo.items()), 1):
@@ -765,6 +804,13 @@ def cmd_report(args) -> None:
         raise SystemExit(f"{missing} replies have no judge label; rerun `judge` before `report` "
                          "(the summary cannot be overwritten later)")
     summary = build_summary(run, scored)
+    used = {triple_key(r["question"], r["gold"], r["prediction"]) for r in records if r["prediction"]}
+    judged = judge_index(p["judge"])
+    summary["judge_fallback"] = {
+        "n_distinct_judged": len(used),
+        "n_fallback": sum(1 for k in used if judged.get(k, {}).get("fallback")),
+        "rule": "first complete JSON object of a capped retry, only after JSONDecodeError/timeout",
+        "max_output_tokens": JUDGE_FALLBACK_MAX_TOKENS}
     write_new(p["summary"], summary)
     print(f"wrote {p['summary']}")
     print(f"{'condition':<20}{'recall':>8}{'F1':>8}{'judge':>8}{'judge|E':>9}{'judge|~E':>9}{'temp.judge':>11}")

@@ -467,5 +467,50 @@ class RealData(unittest.TestCase):
         self.assertEqual(gina, ["a trophy"])
 
 
+class JudgeFallback(unittest.TestCase):
+    """The capped retry is used only after JSONDecodeError/timeout, and reads the first JSON object."""
+
+    def test_first_json_object_ignores_repeated_tail(self):
+        t = '{"label": "WRONG", "reason": "x \'Brave\'."}\nilles\'."}\nilles\'."}\nil'
+        self.assertEqual(lrs.first_json_object(t), {"label": "WRONG", "reason": "x 'Brave'."})
+        self.assertEqual(lrs.first_json_object(' {"label": "CORRECT"}'), {"label": "CORRECT"})
+
+    def _run_judge(self, first_result):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            p = lrs.paths(out, lrs.DEFAULT_MODEL)
+            rec = {"question": "q", "gold": "g", "prediction": "p"}
+            p["records"].write_text(json.dumps(rec) + "\n")
+            capped = {"ok": True, "parsed": {"label": "WRONG", "reason": "r"}, "model_version": "v",
+                      "finish_reason": "MAX_TOKENS"}
+            import locomo_provenance_validation as lpv
+            with mock.patch.object(lpv, "call", return_value=first_result), \
+                 mock.patch.object(lpv, "load_key", return_value="k"), \
+                 mock.patch.object(lpv, "ctx", return_value=None), \
+                 mock.patch.object(lrs, "call_capped", return_value=capped) as cc:
+                lrs.cmd_judge(type("A", (), {"out_dir": out, "model": lrs.DEFAULT_MODEL})())
+            rows = [json.loads(l) for l in p["judge"].read_text().splitlines()]
+            return rows, cc.call_count
+
+    def test_success_is_untouched(self):
+        rows, n = self._run_judge({"ok": True, "parsed": {"label": "CORRECT", "reason": "r"}, "model_version": "v"})
+        self.assertEqual(n, 0)
+        self.assertEqual(rows[0]["label"], "CORRECT")
+        self.assertNotIn("fallback", rows[0])
+
+    def test_decode_error_and_timeout_use_fallback(self):
+        for err in ("JSONDecodeError", "timeout"):
+            rows, n = self._run_judge({"ok": False, "error": err})
+            self.assertEqual(n, 1)
+            self.assertTrue(rows[0]["ok"])
+            self.assertTrue(rows[0]["fallback"])
+            self.assertEqual(rows[0]["label"], "WRONG")
+
+    def test_other_errors_do_not_use_fallback(self):
+        rows, n = self._run_judge({"ok": False, "error": "HTTP 400"})
+        self.assertEqual(n, 0)
+        self.assertFalse(rows[0]["ok"])
+
+
 if __name__ == "__main__":
     unittest.main()
