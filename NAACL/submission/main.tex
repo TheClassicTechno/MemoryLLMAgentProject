@@ -595,7 +595,10 @@ rather than reported: it has no held-out split and its reward reads the answer k
 This work uses public datasets (SQuAD v1.1, CC BY-SA 4.0; LoCoMo, CC BY-NC 4.0, used
 non-commercially and unmodified; LongMemEval-S, MIT) and synthetic text containing no personal information. The encoder, the cross-encoder, and both
 readers are open models released under Apache-2.0 licenses; the LLM judge (Gemini 2.5 Flash Lite)
-was accessed through its commercial API. All uses are within the intended research use. Better memory evaluation could inform agents that retain user information; our
+was accessed through its commercial API. All uses are within the intended research use. The 80 audit
+items were labelled by two annotators, an author and an unpaid volunteer, who agreed to the anonymous
+release of their labels; the items are excerpts of LoCoMo's generated dialogues and contain no
+personal information. Better memory evaluation could inform agents that retain user information; our
 recommendations concern measurement and do not increase what an agent stores. AI assistants helped with code, citation checks and editing.
 
 \bibliography{custom}
@@ -917,7 +920,7 @@ within cells.
 \paragraph{Human audit.} Two annotators labelled the same 80 items, in the same form and under the
 same rubric, each on their own copy and blind to the cell, the judge's selection, the model audit's
 labels, and each other's labels. One is an author and knew the aggregate figures above; the other is
-not involved in the project. Both sets of labels were committed before any key was opened. The
+not involved in the project and received one later clarification of the note-id format. Both sets of labels were committed before any key was opened. The
 annotators agree on 71 of 80 items (Cohen's $\kappa = 0.74$ $[0.57, 0.89]$). Population-weighted
 coverage is 56.7\% $[43.7, 66.9]$ and 50.6\% $[36.7, 63.6]$ for the two annotators and 57.5\%
 $[43.3, 69.4]$ on the items where they agree; resampling conversations instead gives $[45.9, 65.5]$,
