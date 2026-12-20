@@ -553,7 +553,8 @@ facts change (Appendix~\ref{app:update}), full history shows the reader both val
 99.8\% of questions and changes accuracy by $-17.2$ pp $[-21.7, -12.5]$ against a five-fact recency store
 ($+35.8$ pp without updates).
 
-\paragraph{Evaluation.} Match storage budgets or report the access gap. Report retention alongside recall, break down recall by delay and check for shortcuts with uninformative queries.
+% Source: robustness_dec19/results.json, locomo_K50 and longmemeval
+\paragraph{Evaluation.} Dense retrieval gained more over recency when it could search the full history. On LoCoMo the gain grew by 44.0 points (Appendix~\ref{app:interaction}). Compare selectors at the same storage budget and report how much evidence survived.
 
 % Source: matched-access gains +4.0 (LongMemEval), +7.0 (LoCoMo), +15.5 (synthetic) vs mixed +33.2,
 % +51.0, +68.7 (Sections 4-5); retention headroom +53.4 vs dense-below-oracle 1.9 pp at K=50 (LoCoMo).
@@ -1029,5 +1030,31 @@ Recency + recency & 45.3 & 16.2 & 6.3 & 30.5 \\
 \caption{Updated facts under matched access (600 questions, \%, exact match; recency keeps $K{=}5$). Both: both values shown; Stale: stale answers.}
 \label{tab:update-g2}
 \end{table}
+
+\section{How access changes the benefit of retrieval}
+\label{app:interaction}
+A retriever can only find evidence that remains in memory. To measure how much this affects the comparison, we first subtract recency recall from dense recall within each store. We then subtract the bounded store's gain from the full history's gain. A positive difference means that access to older items helps dense retrieval more than it helps recency.
+
+% Source: robustness_dec19/results.json, synthetic, locomo_K50 and longmemeval
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Task & $K$ & Change & 95\% interval\\
+\midrule
+Synthetic & 5 & 53.17 & [49.50, 56.83]\\
+LoCoMo & 50 & 44.03 & [39.38, 49.22]\\
+LongMemEval & 50 & 29.15 & [25.11, 33.40]\\
+\bottomrule
+\end{tabular}
+\caption{Increase in the dense retrieval advantage with full history, in percentage points of recall. We use informative queries on the synthetic task and require all evidence turns on LongMemEval.}
+\label{tab:accessinteraction}
+\end{table}
+
+% Source: robustness_dec19/audit.py and results.json
+For this exploratory comparison we drew 20,000 paired bootstrap samples. Each draw kept the four retrieval conditions together. We sampled 300 episodes on the synthetic task, 10 conversations on LoCoMo and 470 questions on LongMemEval. Table~\ref{tab:accessinteraction} gives pointwise percentile intervals.
+
+% Source: robustness_dec19/results.json, locomo_K50
+On LoCoMo, both stores contain the five latest turns, so recency returns the same items in either condition. Giving each conversation equal weight instead of each question changed the estimate to 43.92 points. Omitting one conversation at a time gave 42.31 to 45.20 points. These checks address sensitivity to individual conversations. With only ten conversations, uncertainty across dialogue settings remains hard to estimate. The outcome here is evidence recall. A reader can still choose an outdated answer.
 
 \end{document}
