@@ -1,0 +1,47 @@
+{
+  "order_sensitivity": {
+    "n": [
+      44,
+      57
+    ],
+    "keep_all": [
+      0.04,
+      0.24489795918367346
+    ],
+    "recency": [
+      0.0,
+      0.0
+    ]
+  },
+  "all": {
+    "n": 283,
+    "more_than_five": 6,
+    "keep_all": {
+      "any": 178,
+      "all": 35,
+      "retained": 283
+    },
+    "recency": {
+      "any": 48,
+      "all": 0,
+      "retained": 2
+    }
+  },
+  "session_disjoint": {
+    "n": 54,
+    "more_than_five": 4,
+    "keep_all": {
+      "any": 33,
+      "all": 7,
+      "retained": 54
+    },
+    "recency": {
+      "any": 15,
+      "all": 0,
+      "retained": 0
+    }
+  },
+  "date_exclusions": 68,
+  "shared_sessions": 1603,
+  "shared_support": 7
+}

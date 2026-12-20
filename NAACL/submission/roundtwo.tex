@@ -1,0 +1,14 @@
+\section{When the evidence spans sessions}
+\label{app:sessioncheck}
+Finding one relevant turn can leave a reader without the rest of the evidence. Inspired by the distinction between retrieval and long-range understanding in MemoryAgentBench \citep{hu2025memoryagentbench}, we measured how often the same five retrieved turns cover every marked turn in LongMemEval-S \citep{wu2025longmemeval}.
+
+% Source: round2/history.py and round2/result.json
+Among questions with answers, 283 had marked turns in at least two distinct sessions. We sorted sessions by their supplied timestamps, keeping the original order within ties. With the same dense ranker, full history retrieved some evidence for 178 questions and all marked turns for 35. Searching only the last 50 turns retrieved some evidence for 48 and all for none. Only two of the 283 histories still contained every marked turn in that window.
+
+% Source: round2/result.json, session_disjoint
+We found 1,603 distinct sessions repeated across histories. We excluded 68 histories with a session dated after the question. In ascending order of the SHA-256 digest of each question ID, we kept a history only if no earlier retained history shared an identical sequence of roles and messages with any of its sessions. This left 54 histories. Full history retrieved some evidence for 33 and all for seven. The recent window retrieved some for 15 and all for none. Four questions had more than five marked turns, making complete retrieval impossible at this depth.
+
+% Source: round2/result.json, order_sensitivity
+Which history we keep matters. Across 100 alternative hash orders, we retained 44 to 57 histories. Complete retrieval ranged from 4.0\% to 24.5\% with full history and stayed at zero with the recent window. These ranges describe sensitivity to selection order.
+
+These histories share no exact sessions, but may share templates or paraphrases. Their dates come from the benchmark. We cannot infer independence across users or assume every marked turn is necessary to answer a question.
