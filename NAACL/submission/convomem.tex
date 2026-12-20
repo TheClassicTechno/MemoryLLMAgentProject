@@ -1,0 +1,32 @@
+\section{Does finding the evidence improve the answer?}
+\label{app:convomem}
+% Source: extensions_dec20/transfer.json and memory_summary.json
+In a separate pilot using ConvoMem \citep{pakhomov2025convomem}, searching the full history instead of the last 50 messages produced 39 more retrieval hits but only seven more exact answers. The comparison holds the questions and the reader fixed.
+
+% Source: extensions_dec20/transfer.py, fetch.py and memory_checked.json
+\paragraph{Constructing the histories.}
+We took one question from each of 86 distinct persona IDs in the single-evidence user-fact subset. We kept sessions in which the annotated evidence text appeared exactly once. Within each persona we removed duplicate sessions, shuffled eligible sessions and sampled a contiguous 100-message window containing the selected evidence. The marked text occurred once in each window. We preserved the order within sessions but changed the order between sessions. These are constructed histories, separate from LoCoMo. Selecting literal matches may favor retrieval, and personas may share templates.
+
+% Source: extensions_dec20/transfer.py and transfer.json
+\paragraph{Retrieval and reading.}
+Each method returned five messages. Dense retrieval ranked normalized MPNet embeddings by cosine similarity. The lexical baseline used Jaccard similarity between sets of lowercase word tokens. Ties favored earlier messages. We counted a hit when the marked message appeared in the five. For the two dense conditions with reader scores, we gave FLAN-T5-large \citep{chung2024scaling} the question and the ranked messages. We decoded greedily for up to 32 new tokens and compared lowercase word sequences with the reference. This strict measure can reject valid paraphrases.
+
+% Source: extensions_dec20/transfer.json and memory_checked.json
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Messages available & 25 & 50 & 75 & 100\\
+\midrule
+Most recent five & 7 & 7 & 7 & 7\\
+Lexical hits & 24 & 40 & 52 & 71\\
+Dense hits & 24 & 44 & 59 & 83\\
+Exact answers (dense) & --- & 5 & --- & 12\\
+\bottomrule
+\end{tabular}
+\caption{Counts on the same 86 questions. Each column uses a longer suffix of the same history. Dashes mark reader conditions we did not run.}
+\label{tab:convomem}
+\end{table}
+
+% Source: extensions_dec20/memory_summary.json and transfer.json
+The marked message lay outside the last 50 messages in 41 cases. Full retrieval recovered 40 of them and lost one hit elsewhere. The paired gain was 45.35 percentage points (95\% percentile interval 34.88 to 55.81, resampling personas 20,000 times). All seven new exact matches came from the older group. The reader kept all five previous matches. These counts describe this reader and scoring rule on the constructed histories.

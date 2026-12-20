@@ -1,0 +1,15 @@
+{
+  "n": 86,
+  "full": 83,
+  "bounded": 44,
+  "recent": 7,
+  "older": 41,
+  "older_retrieved": 40,
+  "only_full": 40,
+  "only_bounded": 1,
+  "delta_pp": 45.348837209302324,
+  "interval_pp": [
+    34.883720930232556,
+    55.81395348837209
+  ]
+}

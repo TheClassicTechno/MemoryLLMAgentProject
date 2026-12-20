@@ -554,7 +554,7 @@ facts change (Appendix~\ref{app:update}), full history shows the reader both val
 ($+35.8$ pp without updates).
 
 % Source: robustness_dec19/results.json, locomo_K50 and longmemeval
-\paragraph{Evaluation.} Dense retrieval gained more over recency when it could search the full history. On LoCoMo the gain grew by 44.0 points (Appendix~\ref{app:interaction}). Compare selectors at the same storage budget and report how much evidence survived.
+\paragraph{Evaluation.} Dense retrieval gained more over recency when it could search the full history. On LoCoMo the gain grew by 44.0 points (Appendix~\ref{app:interaction}). In a separate ConvoMem pilot, the reader gained fewer exact answers than the retriever gained hits (Appendix~\ref{app:convomem}).
 
 % Source: matched-access gains +4.0 (LongMemEval), +7.0 (LoCoMo), +15.5 (synthetic) vs mixed +33.2,
 % +51.0, +68.7 (Sections 4-5); retention headroom +53.4 vs dense-below-oracle 1.9 pp at K=50 (LoCoMo).
@@ -600,7 +600,7 @@ was accessed through its commercial API. All uses are within the intended resear
 items were labelled by two annotators, an author and an unpaid volunteer, who agreed to the anonymous
 release of their labels; the items are excerpts of LoCoMo's generated dialogues and contain no
 personal information. Better memory evaluation could inform agents that retain user information; our
-recommendations concern measurement and do not increase what an agent stores. AI assistants helped with code, citation checks and editing.
+recommendations concern measurement and do not increase what an agent stores. AI assistants helped with code, citation checks, editing and the ConvoMem pilot.
 
 \bibliography{custom}
 
@@ -1063,4 +1063,5 @@ For this exploratory comparison we drew 20,000 paired bootstrap samples. Each dr
 % Source: robustness_dec19/results.json, locomo_K50
 On LoCoMo, both stores contain the five latest turns, so recency returns the same items in either condition. Giving each conversation equal weight instead of each question changed the estimate to 43.92 points. Omitting one conversation at a time gave 42.31 to 45.20 points. These checks address sensitivity to individual conversations. With only ten conversations, uncertainty across dialogue settings remains hard to estimate. The outcome here is evidence recall. A reader can still choose an outdated answer.
 
+\input{convomem}
 \end{document}
