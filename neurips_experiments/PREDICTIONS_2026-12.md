@@ -340,3 +340,108 @@ The new rules change only which retained notes are selected; retention is unchan
    - Not applicable where dense had no gap (synthetic with informative queries; SQuAD with recency retention).
    - Not held on synthetic data with uninformative queries: the gaps are large and the new rules do not consistently narrow them. Under recency retention both score below dense (BM25 31.3, dense_rerank 35.3, dense 35.8; point estimates, no paired interval).
 4. Largest gain on LoCoMo: held. The stated reason (rewording and dates) was not tested, because there is no breakdown by question category.
+
+---
+
+# Task 2: human labels for the LoCoMo retention audit (Annotator A)
+
+**Written 2026-12-04, emailed that day, committed 2026-12-16.** Copied from the prediction file
+Annotator A (an author; the second annotator, Annotator B, is external) wrote on 2026-12-04, before
+opening their annotation sheet or seeing any labels. Only the annotator's name has been removed.
+
+> Dec 4: I predict human coverage will be higher than 53%, roughly between 68% and 74%.
+>
+> (Reference points known at time of writing, from the onboarding doc: citation rule 82%, Gemini
+> judge 74%, model-labelled audit 53%.)
+
+Freeze before unblinding: this section and the label-only copies of both completed sheets
+(`results/naacl/human_audit/labels_annotator_{A,B}.csv`, written by
+`neurips_experiments/human_audit_freeze.py`) are committed and pushed before
+`results/naacl/judge_audit/key.json`, `annotations.json`, `results/naacl/locomo_judge_audit*.json`
+or `locomo_judge_audit.py` are read, and before anything is scored.
+
+### Task 2 outcome (appended 2026-12-16 AFTER scoring; the prediction above is unchanged)
+Source: `results/naacl/locomo_human_audit.json` (`neurips_experiments/locomo_human_audit.py`); claim map rows H1–H10.
+Population-weighted coverage with the cell weights and bootstrap of `locomo_judge_audit.py`; brackets are 95% CIs.
+- Annotator A 56.7% [43.7, 66.9]; Annotator B 50.6% [36.7, 63.6]; items where both agree (71/80) 57.5% [43.3, 69.4].
+- **68–74%: failed** for A, B and the agreed items. All three are within 5 pp of the model-labelled audit (52.9%).
+- **Above 53%:** holds on the point estimate for A and the agreed items, not for B; every CI includes 53%.
+- Inter-annotator agreement: Cohen's kappa 0.74 [0.57, 0.89], raw agreement 88.8%.
+
+## Study F: matched-access decomposition by LongMemEval question type (written 2026-12-17, before computing)
+
+Script: `neurips_experiments/longmemeval_by_type.py`. Input: the committed per-question records
+`results/extensions/longmemeval_stream_records.jsonl` (Study A). No new retention or retrieval runs.
+
+- **Status: descriptive, not confirmatory.** The per-type point values at K=50 for three cells
+  (recency+dense, recency+recency, keep_all+dense) are already in
+  `results/extensions/longmemeval_stream_results.json` (`by_type_headline`), and the
+  knowledge-update row was seen while planning. Per-type intervals have not been computed.
+- **Computed:** for each of the six question types and K in {25, 50, 100, 200}, the mixed contrast
+  (keep_all+dense minus recency+recency), its paper-order split into access (keep_all+dense minus
+  recency+dense) and query awareness at matched access (recency+dense minus recency+recency), and
+  the Shapley average of both orders. Strict recall (`rec_all`). 95% percentile bootstrap over
+  questions within the type, 2,000 resamples, seed 20261208, same resampling code as Study A.
+- **Sanity check before any per-type number is written:** the all-question contrasts must reproduce
+  `contrasts/<K>/all` in the committed JSON exactly (difference 0).
+- **Expectations (not tests):** in every type the access term is larger than query awareness at
+  matched access at K=50; types with few questions (single-session-preference, n=30) have wide
+  intervals and are reported, not interpreted.
+- **Output:** `results/naacl/longmemeval_by_type.json` and `.csv`, opened with mode "x".
+
+## Study G: updated facts under matched access (written 2026-12-17, before any code or run)
+
+Script: `neurips_experiments/update_study.py` (imports `study.py`, does not edit it). Reader:
+`qwen3.5:9b` via Ollama (digest c97eb11d70b1), `think: false`, temperature 0, seed 0,
+`num_predict` 32, the RQ4 system prompt and template. Seed 20261217.
+
+**Construction.** Episodes from `study.generate_episode` (10 facts, 2 questions, distractor density
+0.3). For each question's slot, an *update* fact with the same slot and a different value from the
+same pool is inserted at a uniformly random position after the original. The gold answer is the
+new value; the original value is *stale*. Every fact text and question text is already in the
+dense-embedding cache. Each context line carries its arrival position, `[turn t] The <slot> is
+<value>.`, listed in arrival order, so the order needed to resolve an update is visible to the
+reader in every condition.
+
+**G1: evidence intervention (reader only).** 200 questions, each shown under four contexts of
+exactly 3 lines, filled with that episode's other facts in arrival order: A current only,
+B stale only, C both (stale before current), D neither. Outcome per answer (normalized exact match,
+as in RQ4): *current* (new value), *stale* (old value), *abstain* (no answer: "no information",
+"unknown" or similar, listed in the script before the run), *other*.
+
+**G2: decomposition on update questions.** 300 episodes x 2 questions (600), stream length 12.
+Cells (k=3): keep_all+dense (full access, query-aware), recency(K=5)+dense, recency(K=5)+recency.
+Exposure state per question (current only / stale only / both / neither), then the reader answers
+from the exposed facts. Mixed contrast, access and query awareness at matched access (paper order)
+on current-answer accuracy; 95% percentile bootstrap over episodes, 2,000 resamples.
+
+**Predictions (fixed now).**
+- P1 (G1): current-answer rate A >= 90%; under B the stale answer is given in >= 80% (the reader
+  cannot know the fact is outdated); under C the current-answer rate is below A; under D most
+  answers are abstentions or other.
+- P2 (G2): full access exposes the stale fact together with the current one more often than the
+  recency store does (both-state rate keep_all+dense > recency+dense), because recency eviction
+  tends to drop the older fact.
+- P3 (G2): on update questions the access term on current-answer accuracy is smaller than on
+  ordinary questions in RQ4's setting, and may be negative; this is the case where more history
+  can mislead.
+- P4: stale answers are reported separately from other errors in every cell.
+
+**Limitations stated in advance.** Synthetic slots and values; one reader; the turn labels make
+order explicit, which is easier than real dialogue; no abstention-only (truly unanswerable) questions.
+**Output:** `results/naacl/update_study.json` and `update_study_records.jsonl`, mode "x".
+
+## Study G outcomes (appended 2026-12-17 AFTER the single run; predictions above unchanged)
+
+Primary (pre-registered exact-match scoring), `results/naacl/update_study.json`, 4,400 records:
+- **P1:** A current 88.5% (**fails** the >= 90% bar); B stale 89.0% (holds); C current 38.5% < A
+  (holds); D abstain or other 94.0% (holds). With both facts shown, stale answers 28.0%.
+- **P2 holds:** keep_all+dense exposes both facts for 99.8% of questions, recency(K=5)+dense 35.2%.
+- **P3 holds, and the access term is negative:** on update questions, current-answer accuracy
+  mixed -8.7 pp [-13.7, -4.0], access -17.2 [-21.7, -12.5], query awareness at matched access
+  +8.5 [+4.3, +12.7]; on the same episodes without updates, access +35.8 [+31.7, +40.3].
+- **P4:** stale answers reported per cell (update_study.json, outcome_stale).
+Post hoc (written after the results; `update_study_posthoc.py`): many "other" answers repeat the
+whole fact ("The query is queued."). Counting an answer by which of the two values it contains:
+A 97.5%, B 99.0% stale, C 40.0% current vs 41.0% stale; G2 access -19.7 [-24.5, -14.7] vs +42.0
+[+38.0, +46.0] without updates. The direction and the conclusions are unchanged.

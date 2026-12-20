@@ -40,19 +40,9 @@
 %    contrasts.jaccard_vs_recency_given_keep_all.diff = 0.6867 (mixed; recency recall is 31.3 under either buffer);
 %    contrasts.jaccard_vs_recency_given_recency_buffer.diff = 0.1550
 %  +53.4: results/extensions/future_oracle_results.json locomo.50.headroom_vs_best_online.diff = 0.5339 (best online: random)
+% Source: results/extensions/longmemeval_stream_results.json, results/neurips/study_results.json, results/extensions/future_oracle_results.json
 \begin{abstract}
-An agent with bounded memory makes two decisions: what to \emph{retain} as
-observations arrive, before any query is known, and what to \emph{retrieve} once a query appears.
-End-to-end scores mix the two, and comparisons can let one system read history that another had
-to discard. We cross retention with selection rules on identical streams, observe exactly whether
-each evidence item survived, and split a memory advantage into access and query awareness. On
-LongMemEval, a query-aware retriever reading the full history beats a recency baseline with a
-50-turn store by $+33.2$ percentage points (pp) of evidence recall; with both reading that store, its
-gain is $+4.0$ pp $[+2.3, +6.0]$. A controlled benchmark ($+68.7$ versus $+15.5$ pp), SQuAD, and
-LoCoMo show the same pattern. On LoCoMo, a privileged rule that knows the future questions retains
-evidence for $53.4$ pp more questions than the best query-blind rule, so the headroom lies in
-retention, not retrieval. These results measure evidence availability, not answer accuracy.
-Bounded-memory evaluations should hold access fixed and report retention beside recall.
+A retrieval system can find more evidence simply because it can search more history. How much of its advantage remains when both systems search the same store? We vary what an agent keeps before a question arrives and how it selects evidence afterward. For each question, we track whether the evidence survived and whether the retriever found it. On LongMemEval, a query-aware retriever with full access beats a recency baseline limited to 50 turns by $+33.2$ percentage points (pp) of evidence recall. When both search those 50 turns, the gain falls to $+4.0$ pp $[+2.3, +6.0]$. We see a similar pattern on a controlled benchmark ($+68.7$ versus $+15.5$ pp), SQuAD and LoCoMo. On LoCoMo, a rule that sees future questions retains evidence for $53.4$ pp more questions than the best rule without that information. This upper bound concerns evidence availability. Whether a reader can answer from that evidence is a separate question.
 \end{abstract}
 
 % ------------------------------------------------------------------------------------------------
@@ -73,52 +63,54 @@ report end-to-end question-answering accuracy over long interactions
 %  contrasts.50.all.paper_order.query_awareness.diff = 0.0404); +68.7/+15.5 from
 % results/neurips/study_results.json; 53.4 from results/extensions/future_oracle_results.json
 % (locomo.50.headroom_vs_best_online.diff = 0.5339); 127--26,031 tokens: ACL/lit_search.txt (Mem0 table).
-Under a memory budget, these systems make two separate decisions. \textbf{Retention} decides, as
-each observation arrives, which items stay in a store of fixed size; it cannot see the future query.
-\textbf{Selection} decides, once a query arrives, which stored items reach the reader; it can use
-the query. One system can beat another because it retains better, because it selects better, or
-because it read history that its competitor had to discard, and a single end-to-end score does not
-say which. Published rankings do place systems whose per-query context differs by two orders of
-magnitude side by side (Section~\ref{sec:related}), and the gap matters. On LongMemEval, a query-aware
+Consider a question about a fact mentioned early in a conversation.
+If the agent discarded the fact before the question arrived, even a perfect
+retriever will miss it. If the agent kept the fact but failed to show it to the
+reader, the retrieval rule may be at fault. An incorrect answer alone cannot
+distinguish these failures. We call the first decision \emph{retention} and
+the second \emph{selection}.
+
+% Source: ACL/lit_search.txt, results/extensions/longmemeval_stream_results.json
+Published comparisons place systems side by side even when the amount of
+context they use per query differs by two orders of magnitude
+(Section~\ref{sec:related}). On LongMemEval, a query-aware
 retriever that reads the full history beats a bounded recency baseline by $+33.2$ pp of evidence
-recall; given the same 50-turn store, its gain is $+4.0$ pp (Section~\ref{sec:lme}). Chosen on the
-first comparison, it would lose most of its gain once memory is bounded. An earlier
+recall; given the same 50-turn store, its gain is $+4.0$ pp (Section~\ref{sec:lme}). The first comparison would overstate the benefit of changing the retriever in an agent limited to those 50 turns. An earlier
 version of the present benchmark shows how easily this happens: its strongest methods re-ranked the
-complete history while its weakest saw only a bounded buffer, and two generator defects
-(Section~\ref{sec:artifacts}) did the rest.
+complete history while its weakest saw only a bounded buffer, and two defects in the generator also favored particular rules (Section~\ref{sec:artifacts}).
 
 Recent work locates memory losses by stage, mainly through a reader's accuracy
 \citep{yu2026whenloss,huang2026contextfact}. We ask the question at the level of items:
 \emph{when one memory method beats another under a budget, how much of the gap comes from retention,
-from selection, and from unequal access?} We model bounded memory as a pair of rules, note the
-elementary bound that recall cannot exceed the retention rate, and cross five retention rules with
-five selection rules on identical seeded streams (Figure~\ref{fig:schematic}). Items are discrete on
-purpose, so whether a fact survived retention is observed, not inferred. On a controlled benchmark
-we ask how much of an apparent query-aware advantage remains at matched access (RQ1), whether
-selection loses ground as memory pressure rises (RQ2), whether benchmark properties create gains
-without query signal (RQ3), whether recall predicts reader accuracy (RQ4), and which failures remain
-(RQ5). We then ask whether the answers hold on natural text and dialogue, and how much a retention
-rule that knew the future questions could add.
+from selection, and from unequal access?} We vary five retention rules and five selection rules independently on the
+same streams (Figure~\ref{fig:schematic}). We use discrete items so we can
+check directly whether a fact survived. Since the selector can only return
+stored items, retention sets a ceiling on recall.
 
-Our contributions are:
+The controlled benchmark lets us change the budget and the delay between
+a fact and a question about it. We also remove information from the query
+to test whether the generator itself gives a selector an advantage.
+Two such shortcuts emerge (Section~\ref{sec:artifacts}). We then check
+whether recall predicts answer accuracy for two language-model readers
+(Section~\ref{sec:llm}).
+
 \begin{itemize}\itemsep1pt \parskip0pt \parsep0pt
-\item A \textbf{retention $\times$ selection benchmark} and a reporting protocol: state the access
-condition of every comparison and report recall beside the retention rate that bounds it
-(Section~\ref{sec:method}).
-\item Evidence that \textbf{mixed comparisons mislead}: $+33.2$ pp falls to $+4.0$ pp at matched
-access on LongMemEval and $+68.7$ to $+15.5$ pp on the controlled benchmark, with the same pattern on
-SQuAD and LoCoMo. Any split between the two depends on the attribution order and the budget
+% Source: results/extensions/longmemeval_stream_results.json, results/neurips/study_results.json, results/extensions/future_oracle_results.json
+\item How much of the retrieval gain survives equal access? On the controlled
+benchmark it falls from $+68.7$ to $+15.5$ pp. SQuAD and LoCoMo show the
+same pattern, though the attribution depends on the budget and the order
+in which we change access and selection
 (Sections~\ref{sec:results}--\ref{sec:transfer}).
-\item Evidence that \textbf{the headroom lies in retention}: under recency retention, recall falls to
-$0\%$ for old targets, and on LoCoMo a rule that knows the future questions retains evidence for
-$53.4$ pp more questions than the best query-blind rule (Section~\ref{sec:discussion}).
-\item Two \textbf{benchmark artifacts} that create query-aware gains without query signal, and a
-check with two LLM readers that recall predicts answer accuracy
-(Sections~\ref{sec:artifacts}--\ref{sec:llm}).
+% Source: results/neurips/study_results.json, results/extensions/future_oracle_results.json
+\item How much evidence could a different retention policy save? Under
+recency retention, recall falls to $0\%$ for old targets in the controlled
+benchmark. On LoCoMo, a rule with advance knowledge of the questions retains
+evidence for $53.4$ pp more questions than the best query-blind rule
+(Section~\ref{sec:discussion}).
 \end{itemize}
 
 % ------------------------------------------------------------------------------------------------
-\section{Related Work}
+\section{Related work}
 \label{sec:related}
 % ------------------------------------------------------------------------------------------------
 
@@ -156,22 +148,27 @@ sessions. Full access can therefore lower
 accuracy: Zep's 1.6k-token memory outperforms a 115k-token full-context baseline on LongMemEval
 \citep{rasmussen2025zep}. MemoryAgentBench also compares architectures at matched compute budgets
 and finds that their ranking changes with the budget \citep{hu2025memoryagentbench}; matching the
-total budget, however, cannot show whether a remaining gap arose at retention or at selection. Synthetic diagnostics with controlled generators, such as bAbI
-\citep{weston2016babi} and RULER \citep{hsieh2024ruler}, motivate our design choice to make
-selection exactly solvable so that retention effects are measurable without noise from the retriever.
-Retrieval-augmented generation \citep{lewis2020retrieval}, with lexical
-\citep{robertson2009probabilistic} or dense \citep{karpukhin-etal-2020-dense} retrievers, assumes a
-fixed corpus from which nothing is discarded. Bounded memory removes that assumption.
+total budget, however, cannot show whether a remaining gap arose at retention or at selection.
+Like bAbI \citep{weston2016babi} and RULER \citep{hsieh2024ruler}, our synthetic benchmark uses a
+controlled generator, here so that selection is exactly solvable.
 
 % Source: full texts in ACL/citation_check/dl/ (2605.24579 Sec. 3, Tables 3 and 6; 2611.29155 Sec. 3;
 % 2607.17545 abstract and Sec. 1). Checked 2026-12-09; see ACL/citation_audit.txt, section C.
+% Added 2026-12-17 (ACL/plan_external_review.txt B0), full texts in the same folder: 2609.22231,
+% 2608.20400, 2606.12945, 2604.20006, 2605.06527, 2606.27472, 2611.01718.
 \paragraph{Locating memory failures by stage.} WhenLoss \citep{yu2026whenloss} gives one reader oracle evidence, a system's complete
 stored memory, or its retrieved memory; on LongMemEval most systems lose more when writing memory
 than when retrieving from it, and the balance shifts with the budget. On LoCoMo, complete memory
 banks already fall below full context on single-hop questions, so retrieval alone cannot close the
 gap \citep{huang2026contextfact}. Under tight budgets, consolidating records beats packing raw ones,
-and under loose budgets the reverse holds \citep{kang2026retain}. These studies measure losses mainly
-through a reader's accuracy, each system with its own retriever. We cross query-blind retention
+and under loose budgets the reverse holds \citep{kang2026retain}. EvalMem assigns each error to encoding, retrieval, or
+generation \citep{liu-etal-2026-evalmem}; \citet{song2026retrieval} shows on a synthetic benchmark
+that an evicted prerequisite cannot be recovered downstream; and \citet{chen2026learning} learn which
+turns to keep before the question on LongMemEval. Work on stale, updated, and unused memory studies
+what happens after evidence is stored
+\citep{uddin-etal-2026-recall,chao2026stale,patel2026supersede,xu2026delivered}. These studies
+measure losses through a reader's accuracy, with each system's own retriever, or study one stage at
+a time. We cross query-blind retention
 rules with selection rules on identical streams, observe whether each evidence item survived, and
 separate the access difference that a comparison with unequal history hides.
 
@@ -181,7 +178,7 @@ overlap \citep{mccoy-etal-2019-right}; where evidence sits in a context also mat
 \citep{liu2024lost}. Section~\ref{sec:artifacts} documents analogous memory-evaluation artifacts.
 
 % ------------------------------------------------------------------------------------------------
-\section{Problem Formulation and Benchmark}
+\section{Problem formulation and benchmark}
 \label{sec:method}
 % ------------------------------------------------------------------------------------------------
 
@@ -206,8 +203,7 @@ overlap \citep{mccoy-etal-2019-right}; where evidence sits in a context also mat
 \draw[arr, dashed] (s.south) |- node[pos=0.75, below, font=\scriptsize, align=center]
   {full-history access\\(mixed comparisons)} (e.west);
 \end{tikzpicture}
-\caption{Bounded memory as two decisions. Retention runs online without the query; selection runs
-at query time over what retention kept. Because $E \subseteq M_T$, recall cannot exceed the
+\caption{The agent decides what to keep before it sees the question. Once the question arrives, the selector searches those stored items. Because $E \subseteq M_T$, recall cannot exceed the
 retention rate (Eq.~\ref{eq:ceiling}). A comparison in which some methods read the full history
 (dashed path) mixes an access difference with a selection difference.}
 \label{fig:schematic}
@@ -247,7 +243,7 @@ The identity
 is one way to split the gap, and only its second term holds access fixed. The split is not
 unique. If the factors interact, measuring query awareness under full access and access under
 recency selection gives different terms. We therefore report both orders and their average, the
-two-factor Shapley allocation.
+two-factor Shapley allocation. This controlled comparison cannot tell us how often published evaluations mix the two factors.
 
 \paragraph{Environment.} An episode streams $T{=}10$ facts and then asks 2 queries. Every fact has
 the surface form \texttt{"The }\textit{slot}\texttt{ is }\textit{value}\texttt{."} Slots are sampled without
@@ -395,17 +391,16 @@ present stays roughly constant across memory conditions. We placed two readers a
 pipeline: FLAN-T5-large \citep{chung2024scaling} and Qwen3.5-9B \citep{qwen2026qwen35}, a recent open instruction-tuned decoder model released
 in 2026. Both used greedy decoding (temperature $0$) on the same 300 queries, and answers
 were scored by normalized exact match (Appendix~\ref{app:llm}). The 780M-parameter FLAN-T5 and the larger, recent
-Qwen3.5-9B test whether the recall--accuracy relation holds for a weak and a strong reader. Both are
-open-weight, so the check is exactly reproducible; they are objects of study, not components we propose.
+Qwen3.5-9B test whether the recall--accuracy relation holds for a weak and a strong reader. Using the same questions and greedy decoding lets us compare readers while holding the retrieval task fixed.
 
 \input{tables/tab_llm}
 
 With no memory both readers scored $0.0\%$, so the task requires memory. Across the bounded and
 full-context conditions, accuracy given that the required fact reached the reader was nearly constant
 within each reader: $70.7$--$73.7\%$ for FLAN-T5 and $98.6$--$100.0\%$ for Qwen3.5-9B
-(Table~\ref{tab:llm}). Answer accuracy is therefore approximately recall scaled by a reader-specific
-factor, which is what licenses recall as the primary metric: the stronger reader raises the factor,
-not the recall it multiplies. With query selection, the bounded agent recalled the target for
+(Table~\ref{tab:llm}). Accuracy is thus roughly recall times the rate at which a reader uses
+evidence it received, separating available from used evidence
+\citep{liu-etal-2026-evalmem,xu2026delivered}; this licenses recall as the primary metric. With query selection, the bounded agent recalled the target for
 $47.3\%$ of queries; FLAN-T5 answered $36.3\%$ and Qwen3.5-9B $49.7\%$ correctly. Accuracy can
 slightly exceed recall: in every case where a reader was correct without the required fact (9 for
 Qwen3.5-9B, 5 for FLAN-T5), the same value also appeared in another retained fact, since values are
@@ -481,21 +476,12 @@ Intervals bootstrap over the ten conversations.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_decomp_k.pdf}
-\caption{Access and query-awareness terms of the mixed comparison (Eq.~\ref{eq:decomp}) against
-buffer size $K$, with 95\% bootstrap intervals. Access dominates small buffers.}
+% Source: results/naacl/decomposition_orders.json
+\caption{The curves show what happens when we restrict access first and then change the selector (95\% bootstrap intervals). At $K{=}50$, averaging both orders assigns 22.0 points to access and 29.0 to selection on LoCoMo. On LongMemEval the split is 14.6 and 18.6 points.}
 \label{fig:decompk}
 \end{figure}
 
-\paragraph{The ceiling holds and the mixed comparison overstates the matched-budget gain.} Recall never exceeded the
-retention rate in any of the 80 cells. At $K{=}50$ the mixed contrast of Eq.~\ref{eq:decomp},
-$+51.0$ pp $[+46.3, +56.3]$, splits into $+44.0$ pp $[+39.4, +49.3]$ of access and $+7.0$ pp
-$[+5.5, +8.4]$ of query awareness at matched access (Figure~\ref{fig:decompk}; Table~\ref{tab:locomo} in
-Appendix~\ref{app:locomo-conv}). In the reverse order access
-contributes nothing at any $K$, because a recency selector reads the most recent turns either way;
-the Shapley average at $K{=}50$ is $+22.0$ pp access and $+29.0$ pp query awareness. Access exceeds query awareness in each of the ten conversations
-(Appendix~\ref{app:locomo-conv}). As the buffer grows, the
-access term shrinks and the query-awareness term grows, so any split is specific to a budget and an
-attribution order, and should be reported with both.
+\paragraph{Matching access on LoCoMo.} Recall stayed within the retention bound in all 80 cells. At $K{=}50$, restricting dense retrieval to the buffer removes 44.0 pp $[39.4,49.3]$ of the 51.0 pp gap $[46.3,56.3]$. Switching selectors then accounts for 7.0 pp $[5.5,8.4]$ (Figure~\ref{fig:decompk}, Table~\ref{tab:locomo}). In this order, access contributes more in all ten conversations. Reversing the order assigns the entire gap to selection because recency reads the same turns from either store.
 
 % Source: results/naacl/locomo_stream_results_task3.json (grid.50.keep_all, contrasts.50.dense_rerank_vs_dense_given_keep_all,
 % gap_to_oracle.50.recency.dense_rerank, rerank_pool_recall); claim map T8, T11-T13.
@@ -508,13 +494,14 @@ it reaches 64.1\%, $+12.9$ pp $[+9.8, +16.0]$, yet the evidence is not among the
 questions, and at $K{=}50$ it is still $1.2$ pp $[0.7, 1.6]$ below the oracle. Both stages thus fail measurably on dialogue.
 
 % Source: observation coverage and matched-budget numbers: results/naacl/locomo_stream_results.json
-% (compressed.*) and the audit result files (claim map L8-L9, D-rows); summaries and notes:
+% (compressed.*) and the audit result files (claim map L8-L9, D-rows); human audit: results/naacl/locomo_human_audit.json
+% (coverage.{A,B}.point; claim map H5); summaries and notes:
 % results/extensions/locomo_released_summary_results.json and locomo_notes_results.json (claim map D, E rows).
 \paragraph{Derived memories hold more per token.} LoCoMo also releases memories derived from the
 dialogue: per-session \emph{observations}, extracted facts that cite their source turns, and session
 summaries. Whether such a store keeps an answer depends on the matching rule: an unbounded
 observation store covers 81.7\% $[79.3, 84.4]$ of evidence turns by citation, 74.3\% $[69.9, 77.7]$
-of questions by an LLM judge, and 52.9\% $[39.4, 65.6]$ by a second-model audit of 80 questions
+of questions by an LLM judge, and 50.6--56.7\% by two human annotators of 80 questions
 (Appendix~\ref{app:locomo-conv}). In the space of 50 raw turns, derived memories still hold more:
 observations cover 26.1\% of evidence by citation against 9.0\% for raw turns; on non-temporal
 questions, released summaries contain the answer for 18.5\% and our query-blind notes for 29.6\%,
@@ -535,24 +522,23 @@ budget; intervals bootstrap over questions. Design and predictions were committe
 (Appendix~\ref{app:lme}).
 
 
-\paragraph{Access again dominates the mixed gap.} The ceiling held in all 100 cells. At $K{=}50$ a
-recency buffer retained all evidence for 6.4\% $[4.3, 8.7]$ of questions, and the mixed contrast,
-$+33.2$ pp $[+28.9, +37.4]$, splits into $+29.1$ pp $[+24.9, +33.2]$ of access and $+4.0$ pp
-$[+2.3, +6.0]$ of query awareness at matched access (Figure~\ref{fig:decompk}; Table~\ref{tab:lme}); the Shapley average is
-$+14.6$ pp access and $+18.6$ pp query awareness.
-Retrieval is far from saturated: with the full history, dense
+% Source (last sentence): results/naacl/longmemeval_by_type.csv, K=50 (Study F); recency retention from
+% results/extensions/longmemeval_stream_results.json by_type_headline (1.4% knowledge-update, 0.8% multi-session).
+\paragraph{Matching access on LongMemEval.} The bound held in all 100 cells. At $K{=}50$, the buffer retained all evidence for 6.4\% $[4.3,8.7]$ of questions. Restricting dense retrieval to that buffer removes 29.1 pp $[24.9,33.2]$ of the 33.2 pp gap $[28.9,37.4]$, leaving 4.0 pp $[2.3,6.0]$ for selection (Table~\ref{tab:lme}). Switching selectors first assigns all 33.2 pp to selection.
+With the full history, dense
 retrieval exposes every evidence turn for only 33.4\% $[29.1, 37.7]$ of questions, not distinguishably
 more than lexical overlap ($+3.6$ pp
-$[-1.9, +8.9]$).
+$[-1.9, +8.9]$). On knowledge-update and multi-session questions, query awareness at matched access adds
+0.0 pp: a 50-turn recency store keeps their evidence for under 2\% (Table~\ref{tab:lme-type}).
 
-\section{Discussion and Conclusion}
+\section{Discussion and conclusion}
 \label{sec:discussion}
 % ------------------------------------------------------------------------------------------------
 
 \paragraph{Beyond fact buffers.} Memories that summarize, extract, or rewrite observations
 \citep{wang2023recursively,chhikara2025mem0,xu2025amem} are retention rules with derived items,
-bounded by whether the needed information survives into the store; since that depends on the
-matching rule (Section~\ref{sec:locomo}), the rule must be reported.
+bounded by whether the needed information survives under a stated matching rule
+(Section~\ref{sec:locomo}).
 
 \paragraph{How much could better retention add?} A privileged \emph{future oracle} that knows every
 question to be asked and keeps the $K$ items completing the most of them (Belady's offline policy;
@@ -560,23 +546,19 @@ Appendix~\ref{app:lme}) bounds the headroom. On LoCoMo, where about 112 question
 evidence turn for 62.6\% $[58.6, 67.7]$ of questions at $K{=}50$, $+53.4$ pp $[+49.8, +57.8]$ above
 the best query-blind rule (random admission, 9.2\%).
 
+% Source: results/naacl/update_study.json (Study G, PREDICTIONS_2026-12.md), primary scoring.
 \paragraph{Availability is not accuracy.} Our access terms measure whether evidence reaches the
-reader, not whether answers improve: readers can do worse with a long context than with a short,
-relevant one \citep{liu2024lost,wu2025longmemeval,rasmussen2025zep}. An accuracy gap between
-full-context and bounded systems mixes availability with reader degradation; reporting retention
-and recall beside accuracy separates the two.
+reader, not whether answers improve \citep{liu2024lost,wu2025longmemeval,rasmussen2025zep}. When
+facts change (Appendix~\ref{app:update}), full history shows the reader both values for
+99.8\% of questions and changes accuracy by $-17.2$ pp $[-21.7, -12.5]$ against a five-fact recency store
+($+35.8$ pp without updates).
 
-\paragraph{Recommendations for bounded-memory evaluation.} (i) Hold access fixed: every method in a
-comparison should read from a store produced under the same budget, or the access term of
-Eq.~\ref{eq:decomp} should be reported separately. (ii) Report the retention rate beside recall or
-accuracy, to show whether a gap arises at retention or at selection. (iii) Stratify
-recall by delay, where retention failures concentrate. (iv) Test for query-free shortcuts by scoring
-methods under uninformative queries.
+% Source: robustness_dec19/results.json, locomo_K50 and longmemeval
+\paragraph{Evaluation.} Dense retrieval gained more over recency when it could search the full history. On LoCoMo the gain grew by 44.0 points (Appendix~\ref{app:interaction}). Compare selectors at the same storage budget and report how much evidence survived.
 
 % Source: matched-access gains +4.0 (LongMemEval), +7.0 (LoCoMo), +15.5 (synthetic) vs mixed +33.2,
 % +51.0, +68.7 (Sections 4-5); retention headroom +53.4 vs dense-below-oracle 1.9 pp at K=50 (LoCoMo).
-\paragraph{Conclusion.} Held to the same store, query-aware retrieval gains far less than mixed
-comparisons suggest, and the larger headroom lies in what an agent keeps, not in how it retrieves.
+\paragraph{Conclusion.} Across all three tasks, the gain from query-aware retrieval shrank when both methods searched the same bounded store. Tracking what survived lets us tell when a better retriever could have helped.
 
 % ------------------------------------------------------------------------------------------------
 \section*{Limitations}
@@ -584,21 +566,17 @@ comparisons suggest, and the larger headroom lies in what an agent keeps, not in
 
 \textbf{Benchmark realism.} The main environment is synthetic and small (10 facts, 2 queries per
 episode) and is built so that selection is exactly solvable under informative queries; the 100\%
-entries are construction ceilings. Section~\ref{sec:transfer} answers the strongest form of this
-objection. LoCoMo (Section~\ref{sec:locomo}) adds multi-session dialogue, but with only ten
+entries are construction ceilings. We therefore repeat the comparison on natural text and dialogue (Section~\ref{sec:transfer}). LoCoMo (Section~\ref{sec:locomo}) adds multi-session dialogue, but with only ten
 conversations, so its intervals rest on ten independent units, and all its questions are asked at
-the end of the conversation. Our numbers therefore \emph{bound} what selection contributes rather than estimating it on a
-realistic corpus; with paraphrase, partial overlap, or multi-hop queries the matched-access effect of
-query awareness would likely exceed the $+15.5$ pp we measure.
+the end of the conversation. The synthetic gain of $+15.5$ pp depends on the query generator. We cannot infer how large the gain would be for other query types.
 \textbf{Scope of ``delay''.} Delay is positional distance within a stream, not elapsed time or
 cross-session persistence; this is bounded streaming memory, not long-term memory.
 \textbf{Memory forms.} Besides item-level stores, we test two derived memories released with LoCoMo,
 which we did not generate (extracted observations and session summaries), and one summarizer of our
-own. Whether the observations retain an answer is measured by citation, by an LLM judge, and by a
-model audit of 80 questions; the summaries only by answer containment, which is unreliable on date
-questions. No
-human labels were collected; the audit rests on one model annotator that knew our hypotheses, and
-its intervals are wide. The rules agree only partly, so the exact item-level bound of Eq.~\ref{eq:ceiling} does
+own. Whether the observations retain an answer is measured by citation, by an LLM judge, and by an
+audit of 80 questions labelled by two humans and one model; the summaries only by answer containment,
+which is unreliable on date questions. The audit's intervals are wide; one human annotator is an
+author, and the model annotator knew our hypotheses. The rules agree only partly, so the exact item-level bound of Eq.~\ref{eq:ceiling} does
 not carry over to such memories. Our summarizer is one model, prompt pair, and seed, and 28\% of its
 merges overran their length limit. Memories without provenance are covered by the formalism but not
 by our experiments. No language-model reader was run on LoCoMo or LongMemEval.
@@ -616,16 +594,20 @@ rather than reported: it has no held-out split and its reward reads the answer k
 
 \section*{Ethics Statement}
 This work uses public datasets (SQuAD v1.1, CC BY-SA 4.0; LoCoMo, CC BY-NC 4.0, used
-non-commercially and unmodified; LongMemEval-S, MIT) and synthetic text containing no personal information, and open models released under Apache-2.0 licenses, all within their intended
-research use. Better memory evaluation could inform agents that retain user information; our
-recommendations concern measurement and do not increase what an agent stores.
+non-commercially and unmodified; LongMemEval-S, MIT) and synthetic text containing no personal information. The encoder, the cross-encoder, and both
+readers are open models released under Apache-2.0 licenses; the LLM judge (Gemini 2.5 Flash Lite)
+was accessed through its commercial API. All uses are within the intended research use. The 80 audit
+items were labelled by two annotators, an author and an unpaid volunteer, who agreed to the anonymous
+release of their labels; the items are excerpts of LoCoMo's generated dialogues and contain no
+personal information. Better memory evaluation could inform agents that retain user information; our
+recommendations concern measurement and do not increase what an agent stores. AI assistants helped with code, citation checks and editing.
 
 \bibliography{custom}
 
 \appendix
 
 % ------------------------------------------------------------------------------------------------
-\section{Synthetic Benchmark Specification}
+\section{Synthetic benchmark specification}
 \label{app:generator}
 % ------------------------------------------------------------------------------------------------
 
@@ -683,7 +665,7 @@ for episode in episodes:      # same 300 per cell
 }
 
 % ------------------------------------------------------------------------------------------------
-\section{SQuAD Stream Construction}
+\section{SQuAD stream construction}
 \label{app:squad}
 % ------------------------------------------------------------------------------------------------
 
@@ -698,7 +680,8 @@ by the privileged \textsc{type-oracle}). Questions and sentences were embedded w
 \texttt{all-mpnet-base-v2} model. The independent unit is the question (one per stream).
 
 % ------------------------------------------------------------------------------------------------
-\section{Language-Model Reader Details}
+
+\section{Language-model reader details}
 \label{app:llm}
 % ------------------------------------------------------------------------------------------------
 
@@ -729,7 +712,7 @@ gold value, this cell rises to $95.3\%$ while the two bounded Qwen cells change 
 We report exact match as pre-specified.
 
 % ------------------------------------------------------------------------------------------------
-\section{Additional Tables}
+\section{Additional tables}
 \label{app:tables}
 Tables~\ref{tab:budget}--\ref{tab:marking} give the full grids behind the budget, delay, density,
 uninformative-query, and marker analyses of Section~\ref{sec:results}.
@@ -746,8 +729,34 @@ one that needs the answer key to do so.
 \input{tables/tab_uninformative}
 \input{tables/tab_marking}
 
-\section{LongMemEval and Future-Oracle Details}
+\section{LongMemEval and future-oracle details}
 \label{app:lme}
+
+% Source: results/naacl/longmemeval_by_type.csv (K=50) and results/extensions/longmemeval_stream_results.json
+% (by_type_headline and grid/50/recency/dense, recency+dense retention); Study F in neurips_experiments/PREDICTIONS_2026-12.md.
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Question type & $n$ & Ret. & Mixed & Access & Query awareness \\
+\midrule
+All & 470 & 6.4 & $+33.2$ & $+29.1$ $[24.9, 33.2]$ & $+4.0$ $[2.3, 6.0]$ \\
+\midrule
+Knowledge update & 72 & 1.4 & $+16.7$ & $+16.7$ $[8.3, 26.4]$ & $0.0$ $[0.0, 0.0]$ \\
+Multi-session & 121 & 0.8 & $+9.9$ & $+9.9$ $[5.0, 15.7]$ & $0.0$ $[0.0, 0.0]$ \\
+Single-session (assistant) & 56 & 12.5 & $+89.3$ & $+76.8$ $[64.3, 87.5]$ & $+12.5$ $[5.4, 21.4]$ \\
+Single-session (preference) & 30 & 10.0 & $+56.7$ & $+46.7$ $[26.7, 63.3]$ & $+10.0$ $[0.0, 20.0]$ \\
+Single-session (user) & 64 & 14.1 & $+70.3$ & $+62.5$ $[48.4, 75.0]$ & $+7.8$ $[0.0, 15.6]$ \\
+Temporal reasoning & 127 & 7.1 & $+15.7$ & $+12.6$ $[7.1, 18.9]$ & $+3.1$ $[0.8, 6.3]$ \\
+\bottomrule
+\end{tabular}
+\caption{LongMemEval by question type at $K{=}50$ (pp, strict recall, 95\% bootstrap intervals over
+questions). Ret.: share of questions whose evidence a recency buffer retains in full. Mixed:
+full history with dense selection minus recency with recency selection; it splits into access and
+query awareness at matched access (paper order).}
+\label{tab:lme-type}
+\end{table*}
+
 
 \paragraph{LongMemEval.} We used the cleaned release of LongMemEval-S
 (\texttt{longmemeval\_s\_cleaned.json}, MIT license, SHA-256 prefix \texttt{d6f21ea9}). Of 500
@@ -780,7 +789,7 @@ evidence turns. Future-oracle retention is 40.2\%, 62.6\%, 96.9\%, and 100.0\% a
 $K = 25, 50, 100, 200$, and the online rules reproduce the committed LoCoMo retention rates exactly. We predicted 40--80\% at $K{=}50$, at least
 30~pp above the best online rule, below 100\% at $K{=}25$, and at least 90\% at $K{=}200$; all held.
 
-\section{LoCoMo: Per-Conversation Results and Retention Audit}
+\section{LoCoMo: per-conversation results and retention audit}
 \label{app:locomo-conv}
 
 \input{tables/tab_locomo}
@@ -840,15 +849,16 @@ misses an answer the audit finds (recall 0.98) but credits observations the audi
 conversations instead of questions widens this to $[36.0, 65.5]$ (64.0\% if partly stated answers
 count). We had predicted that it would fall within 8~pp of the judge's figure. It falls 21~pp below,
 so under the second model's rubric the first judge systematically over-credits, and its 74.3\% should not be read as a retention estimate. Missing absolute dates explain part of the gap but not all of it (61\% versus
-85\% on non-temporal questions; post hoc). The audit is itself one model's labels, not human adjudication, and its
-intervals are wide, but both automatic rules over-credit relative to it. An unbounded extracted store
-thus loses at least a fifth, and by the audit closer to half, of the needed information before any
-query arrives.
+85\% on non-temporal questions; post hoc). Two human annotators then labelled the same 80 items (below). Their
+coverage estimates, 56.7\% $[43.7, 66.9]$ and 50.6\% $[36.7, 63.6]$, are close to the model audit's
+and far below the judge's, so both automatic rules over-credit relative to human labels as well. An
+unbounded extracted store thus loses at least a fifth, and by both audits closer to half, of the
+needed information before any query arrives.
 
 \paragraph{Extracted memory at a matched budget.} At a matched token budget, the extracted store still holds more evidence by both automatic rules:
 26.1\% (citation) or 23.9\% $[20.1, 27.9]$ (judge) versus 9.0\% for raw turns at $K{=}50$; 78
 observations fit in the space of 50 turns. Under the citation rule, the advantage holds in all ten conversations. The ordering
-would reverse only if fewer than 35\% of credited observations conveyed the answer. The audit
+would reverse only if fewer than 35\% of credited observations conveyed the answer. The model audit
 estimates 57\% for citation. It sampled the unbounded store, however, not the matched-budget buffer,
 and the raw-turn rule is lenient in the same way for relative dates. The efficiency advantage therefore holds under the automatic rules and is untested under the audited criterion. Dense recall
 rises by $+15.3$ pp $[+12.3, +18.4]$ under the citation rule. LoCoMo results measure whether evidence is available to a reader, not whether a
@@ -886,8 +896,7 @@ $+24.8$ pp $[+21.6, +27.8]$ over raw turns in all ten conversations and $32.4$ p
 below all raw turns. Their control, 8.7\%, is the highest of the bounded memories; on temporal
 questions it is 23.2\% against an own rate of 49.6\% (post hoc). Without temporal questions the notes
 exceed raw turns by $+17.0$ pp $[+13.9, +19.8]$, with a control of 3.9\%, and also exceed the
-released summaries and observations (Table~\ref{tab:summaries}; exploratory). One model, one
-prompt pair, and one seed were used.
+released summaries and observations (Table~\ref{tab:summaries}; exploratory). We used one summarizer, one prompt pair and one seed. The intervals reflect sampling variation for these summaries. They do not measure variation across summarizers or generations.
 
 \paragraph{Retention audit.} The 1{,}121 judged questions fall into four cells: cited and judged
 answerable (729), cited but not judged answerable (187), uncited but judged answerable (104), and
@@ -905,10 +914,28 @@ Per cell, the annotator agreed with the judge on 70\%, 95\%, 70\%, and 100\% of 
 The first prediction failed in the cited-and-judged-answerable cell (70\%) and held in the
 other, the second held, the third failed, and weighted judge agreement was 76.9\%
 $[63.3, 89.9]$. Estimates are population-weighted, with intervals from 5{,}000 bootstrap draws
-within cells. A blank sheet with the same 80 items is released for human annotation.
+within cells.
+
+% Source: results/naacl/locomo_human_audit.json (neurips_experiments/locomo_human_audit.py; claim map H1-H10);
+% prediction in neurips_experiments/PREDICTIONS_2026-12.md (Task 2). Labels frozen and pushed (794ca13) before scoring.
+\paragraph{Human audit.} Two annotators labelled the same 80 items, in the same form and under the
+same rubric, each on their own copy and blind to the cell, the judge's selection, the model audit's
+labels, and each other's labels. One is an author and knew the aggregate figures above; the other is
+not involved in the project and received one later clarification of the note-id format. Both sets of labels were committed before any key was opened. The
+annotators agree on 71 of 80 items (Cohen's $\kappa = 0.74$ $[0.57, 0.89]$). Population-weighted
+coverage is 56.7\% $[43.7, 66.9]$ and 50.6\% $[36.7, 63.6]$ for the two annotators and 57.5\%
+$[43.3, 69.4]$ on the items where they agree; resampling conversations instead gives $[45.9, 65.5]$,
+$[42.4, 58.2]$, and $[46.0, 67.7]$. Counting an item as answerable only when both, or when either,
+annotator says so bounds coverage between 46.0\% and 61.3\%. Against the two annotators, the judge
+reaches $\kappa = 0.65$ and $0.57$, the model audit $0.70$ and $0.61$, and citation $0.15$ and $0.07$.
+The judge credited 26 of the 26 items one annotator marked answerable and 24 of the other's 25, but
+also 14 and 16 of the items they rejected: its excess is over-crediting, not missed answers. The
+author-annotator had predicted, before labelling, coverage of 68--74\%; that prediction failed for
+both annotators. Two items whose question names a date that the notes do not attach to the event were
+rejected by both annotators; without them, coverage is 59.4\% and 53.0\%.
 
 % ------------------------------------------------------------------------------------------------
-\section{Stronger Selection Rules}
+\section{Stronger selection rules}
 \label{app:selectors}
 % ------------------------------------------------------------------------------------------------
 % Source: design/prespec_task3_selection.md; neurips_experiments/PREDICTIONS_2026-12.md (Task 3 and its outcomes);
@@ -944,5 +971,90 @@ dense stage never places among its 20 candidates and 6.6 pp is lost in reranking
 its 1.2 pp shortfall arises before reranking. With a pool of 20, a better reranker could therefore
 recover at most 6.6 pp. These results concern one cross-encoder trained on web search, applied to
 dialogue turns.
+
+\section{Updated facts}
+\label{app:update}
+% Source: results/naacl/update_study.json; post hoc: results/naacl/update_study_posthoc_lenient.json.
+% Design and predictions: neurips_experiments/PREDICTIONS_2026-12.md, Study G (committed before the run).
+Agent memories must handle facts that change. In a controlled variant of the synthetic benchmark
+(10 facts, 2 questions per episode), every queried fact is followed, at a random later position, by
+an \emph{update} with the same slot and a different value, so the old value becomes stale. The
+reader is Qwen3.5-9B with the RQ4 prompt. Each context line carries its arrival position (``[turn
+$t$] The color is red.''), so the order needed to resolve an update is visible. Answers are scored
+by normalized exact match as in RQ4: current value, stale value, abstention, or other. Design and
+predictions were committed before the run.
+
+\paragraph{The reader does not reliably pick the current value.} For 200 questions we varied only the
+evidence in a three-line context (Table~\ref{tab:update-g1}). Given only the stale fact, the reader
+returns it 89.0\% of the time. Given both facts in arrival order, it returns the current value for
+only 38.5\% and the stale one for 28.0\%. Given neither, it rarely abstains (11.5\%); most answers (82.5\%) are
+neither value.
+
+\paragraph{More history lowers accuracy on updates.} On 300 episodes (600 questions, $k{=}3$),
+full access shows both values for 99.8\% of questions (Table~\ref{tab:update-g2}), and access
+changes current-answer accuracy by $-17.2$ pp $[-21.7, -12.5]$; on the same episodes without updates it adds
+$+35.8$ pp $[+31.7, +40.3]$. Query awareness at matched access still helps, $+8.5$ pp $[+4.3, +12.7]$. Many answers
+repeat the whole fact (``The query is queued.''), which exact match scores as other; a post hoc
+rescoring by which value the answer contains gives the same picture (access $-19.7$ pp $[-24.5, -14.7]$;
+with both facts shown, 40.0\% current and 41.0\% stale).
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Exact match} & \multicolumn{2}{c}{Post hoc} \\
+Evidence shown & Cur. & Stale & Abst. & Other & Cur. & Stale \\
+\midrule
+Current only & 88.5 & 0.0 & 0.0 & 11.5 & 97.5 & 0.0 \\
+Stale only & 0.0 & 89.0 & 0.0 & 11.0 & 0.0 & 99.0 \\
+Both & 38.5 & 28.0 & 0.0 & 33.5 & 40.0 & 41.0 \\
+Neither & 1.0 & 5.0 & 11.5 & 82.5 & 1.5 & 6.5 \\
+\bottomrule
+\end{tabular}
+\caption{Evidence intervention (200 questions per row, \%).}
+\label{tab:update-g1}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{With updates} & No upd. \\
+Memory + selection & Acc. & Both & Stale & Acc. \\
+\midrule
+Full history + dense & 36.7 & 99.8 & 29.3 & 81.8 \\
+Recency + dense & 53.8 & 35.2 & 9.5 & 46.0 \\
+Recency + recency & 45.3 & 16.2 & 6.3 & 30.5 \\
+\bottomrule
+\end{tabular}
+\caption{Updated facts under matched access (600 questions, \%, exact match; recency keeps $K{=}5$). Both: both values shown; Stale: stale answers.}
+\label{tab:update-g2}
+\end{table}
+
+\section{How access changes the benefit of retrieval}
+\label{app:interaction}
+A retriever can only find evidence that remains in memory. To measure how much this affects the comparison, we first subtract recency recall from dense recall within each store. We then subtract the bounded store's gain from the full history's gain. A positive difference means that access to older items helps dense retrieval more than it helps recency.
+
+% Source: robustness_dec19/results.json, synthetic, locomo_K50 and longmemeval
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Task & $K$ & Change & 95\% interval\\
+\midrule
+Synthetic & 5 & 53.17 & [49.50, 56.83]\\
+LoCoMo & 50 & 44.03 & [39.38, 49.22]\\
+LongMemEval & 50 & 29.15 & [25.11, 33.40]\\
+\bottomrule
+\end{tabular}
+\caption{Increase in the dense retrieval advantage with full history, in percentage points of recall. We use informative queries on the synthetic task and require all evidence turns on LongMemEval.}
+\label{tab:accessinteraction}
+\end{table}
+
+% Source: robustness_dec19/audit.py and results.json
+For this exploratory comparison we drew 20,000 paired bootstrap samples. Each draw kept the four retrieval conditions together. We sampled 300 episodes on the synthetic task, 10 conversations on LoCoMo and 470 questions on LongMemEval. Table~\ref{tab:accessinteraction} gives pointwise percentile intervals.
+
+% Source: robustness_dec19/results.json, locomo_K50
+On LoCoMo, both stores contain the five latest turns, so recency returns the same items in either condition. Giving each conversation equal weight instead of each question changed the estimate to 43.92 points. Omitting one conversation at a time gave 42.31 to 45.20 points. These checks address sensitivity to individual conversations. With only ten conversations, uncertainty across dialogue settings remains hard to estimate. The outcome here is evidence recall. A reader can still choose an outdated answer.
 
 \end{document}

@@ -185,3 +185,27 @@ Recall in %, contrasts and gaps in pp; brackets are 95% paired bootstrap CIs (ep
 | T12 | LoCoMo gap to oracle, the two named cells. All turns: `dense_rerank` 35.9 [32.2, 39.6], dense 48.8 [43.4, 53.7], `bm25` 46.7 [43.3, 49.8], Jaccard 75.5 [73.4, 77.8]. Recency buffer K = 50: `dense_rerank` 1.2 [0.7, 1.6], dense 1.9 [1.2, 2.6], `bm25` 3.0 [2.0, 4.0], Jaccard 4.5 [3.4, 5.8] | | `gap_to_oracle.50.{keep_all,recency}.*.diff` |
 | T13 | LoCoMo pool recall (evidence turn in the dense top 20), all turns: 70.7 [66.4, 74.9]. Of the 35.9 pp `dense_rerank` gap, 29.3 pp is lost before the cross-encoder sees the turn and 6.6 pp in reranking. Recency buffer K = 50: pool 8.2 of 9.0 retained; 0.8 pp lost before, 0.4 pp in reranking | | `rerank_pool_recall.K.ret.{pool_recall, lost_before_reranking, lost_in_reranking}` |
 | T14 | **Post hoc** (comparison chosen after seeing results; not a pre-specified contrast, no paired interval computed): on LoCoMo with all turns, `bm25` (53.3) is above dense (51.2) on point estimates; in every bounded LoCoMo cell `bm25` is at or below dense, and on SQuAD in every retention rule except random (40.0 vs 39.7) | 53.3 vs 51.2 | `grid.*.keep_all.{bm25,dense}.recall`, `grid.K.ret.*`, SQuAD `matrix.*` |
+
+### Task 2: human labels for the LoCoMo retention audit (in the paper: Section 5 "Derived memories" uses H5; Limitations; appendix "Auditing the rules" uses H5; appendix "Human audit" paragraph uses H1-H7, H9-H10)
+Prediction: `neurips_experiments/PREDICTIONS_2026-12.md` (Task 2 section; written 2026-12-04, emailed that day,
+committed 2026-12-16). Labels frozen as label-only copies, `results/naacl/human_audit/labels_annotator_{A,B}.csv`
+(`neurips_experiments/human_audit_freeze.py`), and pushed in 794ca13 before the audit key, the model annotations or the
+audit results were opened. Annotator A is an author; Annotator B is external. Neither saw the other's labels.
+Source: `results/naacl/locomo_human_audit.json` (`neurips_experiments/locomo_human_audit.py`). Definitions, cell weights
+and bootstrap are those of `locomo_judge_audit.py` (5,000 draws, seed 20261012, resampling within stratum); the script
+reproduces the model audit's 52.9% [39.4, 65.6] and its conversation-clustered CI exactly (`tests/test_human_audit.py`).
+Kappa and raw agreement are over the 80 audited items (20 per stratum, so judge and citation labels are 50/50 by design);
+weighted agreement is population-weighted, the R2 metric. Brackets are 95% bootstrap CIs.
+
+| ID | Claim | Value | Source / field |
+|---|---|---|---|
+| H1 | Annotators A and B agree on 71 of 80 items (88.8% [81.2, 95.0]); Cohen's kappa 0.74 [0.57, 0.89]; population-weighted agreement 84.7 [71.7, 95.4] | 0.741 | `agreement.A_vs_B.{kappa,raw_agreement,weighted_agreement}` + `_ci95` |
+| H2 | Human vs. Gemini judge: kappa A 0.65 [0.50, 0.80], B 0.57 [0.43, 0.73]; raw agreement 82.5 / 78.8; weighted agreement 82.4 [69.3, 92.6] / 75.4 [61.5, 88.4] (model audit: 76.9, R2) | | `agreement.{A,B}_vs_judge.*` |
+| H3 | Human vs. citation rule: kappa A 0.15 [0.00, 0.30], B 0.07 [−0.07, 0.23]; raw agreement 57.5 / 53.8; weighted agreement 65.7 [53.1, 76.4] / 58.7 [44.8, 71.3] (model audit: 58.1, R2) | | `agreement.{A,B}_vs_citation.*` |
+| H4 | Human vs. model-labelled audit: kappa A 0.70 [0.52, 0.85], B 0.61 [0.42, 0.78]; raw agreement 86.2 / 82.5; weighted agreement 77.8 [64.4, 90.4] / 76.4 [62.9, 89.3] | | `agreement.{A,B}_vs_model_audit.*` |
+| H5 | Human-labelled coverage: A 56.7% [43.7, 66.9]; B 50.6% [36.7, 63.6]; on the 71 items where they agree 57.5% [43.3, 69.4]. Conversation-clustered CIs: [45.9, 65.5] / [42.4, 58.2] / [46.0, 67.7] | 0.567 / 0.506 / 0.575 | `coverage.{A,B,agreed_items}.{point,ci95_stratified,ci95_conversation_cluster}` |
+| H6 | Bounds from the two labellings: both say yes 46.0% [31.6, 59.5]; either says yes 61.3% [49.7, 70.6] | | `coverage.{both_yes,either_yes}` |
+| H7 | Every item A labelled answerable was also credited by the judge (26/26); for B, 24/25. 8 of the 9 A–B disagreements are on items the judge credited (4 cited, 4 uncited), 1 is uncited & judge-no, none is cited & judge-no | 0 / 1 judge-no yeses; 4/4/1/0 | `agreement.{A,B}_vs_judge.confusion`, `a_b_disagreements` |
+| H8 | Borderline items: none (neither annotator used the "no (borderline: …)" form) | 0 / 0 | `borderline` |
+| H9 | Items A tagged "date in question not in notes" (M032, M043): both annotators say no (the judge credited M043). Excluding them: kappa 0.74 [0.56, 0.88]; coverage A 59.4 [47.3, 69.2], B 53.0 [38.9, 65.1], agreed 61.0 [47.7, 70.6] | | `date_in_question_items` |
+| H10 | Pre-registered prediction (68–74%, above 53%): **range failed** for A, B and agreed items; "above 53%" holds on the point estimate for A (56.7) and agreed items (57.5) but not for B (50.6), and every CI includes 53% | | `prediction.outcome` |

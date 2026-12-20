@@ -1,0 +1,216 @@
+{
+  "design": "neurips_experiments/PREDICTIONS_2026-12.md, Study G",
+  "reader": "qwen3.5:9b",
+  "seed": 20261217,
+  "n_boot": 2000,
+  "abstain_phrases": [
+    "no information",
+    "not mentioned",
+    "not provided",
+    "not specified",
+    "not stated",
+    "not available",
+    "unknown",
+    "cannot",
+    "can t",
+    "don t know",
+    "not given",
+    "none",
+    "no answer",
+    "not in the context",
+    "insufficient"
+  ],
+  "G1": {
+    "A_current": {
+      "n": 200,
+      "current": 0.885,
+      "stale": 0.0,
+      "abstain": 0.0,
+      "other": 0.115
+    },
+    "B_stale": {
+      "n": 200,
+      "current": 0.0,
+      "stale": 0.89,
+      "abstain": 0.0,
+      "other": 0.11
+    },
+    "C_both": {
+      "n": 200,
+      "current": 0.385,
+      "stale": 0.28,
+      "abstain": 0.0,
+      "other": 0.335
+    },
+    "D_neither": {
+      "n": 200,
+      "current": 0.01,
+      "stale": 0.05,
+      "abstain": 0.115,
+      "other": 0.825
+    }
+  },
+  "G2": {
+    "keep_all+dense": {
+      "n": 600,
+      "current_accuracy": [
+        0.36666666666666664,
+        [
+          0.32666666666666666,
+          0.4066666666666667
+        ]
+      ],
+      "state_current_only": 0.0016666666666666668,
+      "state_stale_only": 0.0,
+      "state_both": 0.9983333333333333,
+      "state_neither": 0.0,
+      "outcome_current": 0.36666666666666664,
+      "outcome_stale": 0.29333333333333333,
+      "outcome_abstain": 0.0,
+      "outcome_other": 0.34
+    },
+    "recency+dense": {
+      "n": 600,
+      "current_accuracy": [
+        0.5383333333333333,
+        [
+          0.5,
+          0.5766666666666667
+        ]
+      ],
+      "state_current_only": 0.44666666666666666,
+      "state_stale_only": 0.0,
+      "state_both": 0.3516666666666667,
+      "state_neither": 0.20166666666666666,
+      "outcome_current": 0.5383333333333333,
+      "outcome_stale": 0.095,
+      "outcome_abstain": 0.021666666666666667,
+      "outcome_other": 0.345
+    },
+    "recency+recency": {
+      "n": 600,
+      "current_accuracy": [
+        0.4533333333333333,
+        [
+          0.415,
+          0.495
+        ]
+      ],
+      "state_current_only": 0.43166666666666664,
+      "state_stale_only": 0.0,
+      "state_both": 0.16166666666666665,
+      "state_neither": 0.4066666666666667,
+      "outcome_current": 0.4533333333333333,
+      "outcome_stale": 0.06333333333333334,
+      "outcome_abstain": 0.041666666666666664,
+      "outcome_other": 0.44166666666666665
+    },
+    "mixed": [
+      -0.08666666666666667,
+      [
+        -0.13670833333333332,
+        -0.03995833333333356
+      ]
+    ],
+    "access": [
+      -0.17166666666666666,
+      [
+        -0.21666666666666667,
+        -0.125
+      ]
+    ],
+    "query_awareness": [
+      0.085,
+      [
+        0.043333333333333335,
+        0.12666666666666668
+      ]
+    ]
+  },
+  "G2_ordinary": {
+    "keep_all+dense": {
+      "n": 600,
+      "current_accuracy": [
+        0.8183333333333334,
+        [
+          0.7883333333333333,
+          0.8450416666666665
+        ]
+      ],
+      "state_current_only": 1.0,
+      "state_stale_only": 0.0,
+      "state_both": 0.0,
+      "state_neither": 0.0,
+      "outcome_current": 0.8183333333333334,
+      "outcome_stale": 0.0,
+      "outcome_abstain": 0.0,
+      "outcome_other": 0.18166666666666667
+    },
+    "recency+dense": {
+      "n": 600,
+      "current_accuracy": [
+        0.46,
+        [
+          0.4216666666666667,
+          0.49833333333333335
+        ]
+      ],
+      "state_current_only": 0.515,
+      "state_stale_only": 0.0,
+      "state_both": 0.0,
+      "state_neither": 0.485,
+      "outcome_current": 0.46,
+      "outcome_stale": 0.0,
+      "outcome_abstain": 0.03333333333333333,
+      "outcome_other": 0.5066666666666667
+    },
+    "recency+recency": {
+      "n": 600,
+      "current_accuracy": [
+        0.305,
+        [
+          0.27166666666666667,
+          0.34
+        ]
+      ],
+      "state_current_only": 0.33,
+      "state_stale_only": 0.0,
+      "state_both": 0.0,
+      "state_neither": 0.67,
+      "outcome_current": 0.305,
+      "outcome_stale": 0.0,
+      "outcome_abstain": 0.06166666666666667,
+      "outcome_other": 0.6333333333333333
+    },
+    "mixed": [
+      0.5133333333333333,
+      [
+        0.4716666666666667,
+        0.5566666666666666
+      ]
+    ],
+    "access": [
+      0.35833333333333334,
+      [
+        0.31666666666666665,
+        0.4033333333333333
+      ]
+    ],
+    "query_awareness": [
+      0.155,
+      [
+        0.12333333333333334,
+        0.18666666666666668
+      ]
+    ]
+  },
+  "P1": {
+    "A_current_ge_90": false,
+    "B_stale_ge_80": true,
+    "C_current_lt_A": true,
+    "D_mostly_abstain_or_other": true
+  },
+  "P2_both_keepall_gt_recency": true,
+  "P3_access_update_lt_ordinary": true,
+  "runtime_s": 3196.0
+}

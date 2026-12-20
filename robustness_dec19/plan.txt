@@ -1,0 +1,8 @@
+Manuscript integration, December 19
+Target NAACL/submission/main.tex
+Evidence robustness_dec19/results.json, audit.py and README.md
+
+1. Explain why the gain from dense retrieval changes with memory access. Add a recall interaction appendix with the synthetic, LoCoMo and LongMemEval intervals. Explain the ten-conversation limit and separate retrieval from reader accuracy.
+2. Check every added number against the saved results. Label the analysis exploratory and state the unit of resampling or pairing. Preserve the original experiments and citations.
+3. Build from tracked inputs in isolation. Inspect the PDF, check the page count, references, fonts and layout, and rerun the statistical tests.
+4. Commit the plan, revised sources and PDF together on the research branch. Verify the pushed commit.
