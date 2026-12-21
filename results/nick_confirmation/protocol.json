@@ -1,0 +1,76 @@
+{
+  "hashes": {
+    "nick_confirmation.py": "f816379b130cb9c94922cf4a96f6bfa898b3265db99cdc02d2164a97b3adc375",
+    "score_nick_followup.py": "4d3fb014eb02781649a4875f93b73fa4e4e6260c1a0378a5418163d5f65c9709",
+    "nick_followup.py": "5fc6d1578e884a4977b63a8d3821943142cbf2b6d109c9160ae1aa60204f8f49",
+    "longmemeval_s_cleaned.json": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
+  },
+  "cases": [
+    {
+      "id": "gpt4_b5700ca9",
+      "sid": "answer_a17423e7_1",
+      "date": "6 April 2023",
+      "question": "On what date did I attend the Maundy Thursday service at the Episcopal Church?",
+      "gold": "6 April 2023"
+    },
+    {
+      "id": "gpt4_8279ba02",
+      "sid": "answer_56521e65_1",
+      "date": "15 March 2023",
+      "question": "On what date did I buy a smoker?",
+      "gold": "15 March 2023"
+    },
+    {
+      "id": "gpt4_468eb063",
+      "sid": "answer_9b09d95b_1",
+      "date": "11 April 2023",
+      "question": "On what date did I meet Emma?",
+      "gold": "11 April 2023"
+    },
+    {
+      "id": "8077ef71",
+      "sid": "answer_0dd54b7c_1",
+      "date": "9 March 2022",
+      "question": "On what date did I attend a networking event?",
+      "gold": "9 March 2022"
+    },
+    {
+      "id": "gpt4_af6db32f",
+      "sid": "answer_184c8f56_1",
+      "date": "12 February 2023",
+      "question": "On what date did I watch the Super Bowl?",
+      "gold": "12 February 2023"
+    },
+    {
+      "id": "gpt4_7ddcf75f",
+      "sid": "answer_ad8a76cb_1",
+      "date": "17 June 2023",
+      "question": "On what date did I go on a whitewater rafting trip in the Oregon mountains?",
+      "gold": "17 June 2023"
+    },
+    {
+      "id": "gpt4_a2d1d1f6",
+      "sid": "answer_f6d6e33f_1",
+      "date": "15 April 2023",
+      "question": "On what date did I harvest my first batch of fresh herbs from the herb garden kit?",
+      "gold": "15 April 2023"
+    },
+    {
+      "id": "gpt4_b0863698",
+      "sid": "answer_550bb2d1_1",
+      "date": "19 March 2023",
+      "question": "On what date did I participate in the 5K charity run?",
+      "gold": "19 March 2023"
+    },
+    {
+      "id": "gpt4_7bc6cf22",
+      "sid": "answer_e22d6aef_1",
+      "date": "20 March 2023",
+      "question": "On what date did I read the March 15th issue of The New Yorker?",
+      "gold": "20 March 2023"
+    }
+  ],
+  "primary": "paired calendar-normalized exact match, dated plus frozen resolver versus undated",
+  "secondary": "dated reader alone",
+  "writer": "one question-blind 35-word note per support session"
+}

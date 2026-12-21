@@ -1,0 +1,56 @@
+{
+  "punctuation_normalized": {
+    "pairs": {
+      "00": 265,
+      "11": 9,
+      "01": 5,
+      "10": 1
+    },
+    "cluster_interval": [
+      0.0033333333333333335,
+      0.027777777777777776
+    ]
+  },
+  "calendar_normalized": {
+    "pairs": {
+      "00": 265,
+      "11": 9,
+      "01": 5,
+      "10": 1
+    },
+    "cluster_interval": [
+      0.0033333333333333335,
+      0.027777777777777776
+    ]
+  },
+  "reader_plus_date_resolver": {
+    "pairs": {
+      "00": 221,
+      "01": 49,
+      "11": 9,
+      "10": 1
+    },
+    "cluster_interval": [
+      0.10543130990415335,
+      0.24333333333333335
+    ]
+  },
+  "moves": {
+    "both_city_names_in_note": 10,
+    "current_exact": 12,
+    "previous_exact": 10,
+    "both_exact": 10
+  },
+  "benchmark": {
+    "compressed": {
+      "previous": 1,
+      "current": 2,
+      "both": 0
+    },
+    "raw": {
+      "previous": 3,
+      "current": 3,
+      "both": 2
+    }
+  }
+}

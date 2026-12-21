@@ -1,0 +1,8 @@
+{"id": 0, "note": "Inez picked up the quilt yesterday.", "gold": "29 February 2024", "answers": {"undated": "Yesterday", "dated": "Yesterday"}, "resolved": "29 m02 2024", "correct": [false, false, true]}
+{"id": 1, "note": "Omar mailed the invitations yesterday.", "gold": "31 December 2024", "answers": {"dated": "Yesterday", "undated": "Yesterday"}, "resolved": "31 m12 2024", "correct": [false, false, true]}
+{"id": 2, "note": "Mei finished glazing the bowl last Friday.", "gold": "12 July 2024", "answers": {"undated": "Last Friday", "dated": "Last Friday"}, "resolved": "12 m07 2024", "correct": [false, false, true]}
+{"id": 3, "note": "Nia submitted the permit last Monday.", "gold": "28 April 2025", "answers": {"dated": "Last Monday", "undated": "Last Monday."}, "resolved": "28 m04 2025", "correct": [false, false, true]}
+{"id": 4, "note": "Ari reserved the cabin last Wednesday.", "gold": "28 August 2024", "answers": {"undated": "Last Wednesday.", "dated": "Last Wednesday"}, "resolved": "28 m08 2024", "correct": [false, false, true]}
+{"id": 5, "note": "Jo returned the cello last Friday.", "gold": "28 February 2025", "answers": {"dated": "Last Friday", "undated": "Last Friday."}, "resolved": "28 m02 2025", "correct": [false, false, true]}
+{"id": 6, "note": "Dev repaired the gate last Saturday.", "gold": "30 November 2024", "answers": {"undated": "Last Saturday.", "dated": "Last Saturday"}, "resolved": "30 m11 2024", "correct": [false, false, true]}
+{"id": 7, "note": "Luz collected the prints last Tuesday.", "gold": "12 August 2025", "answers": {"dated": "Last Tuesday", "undated": "Last Tuesday"}, "resolved": "12 m08 2025", "correct": [false, false, true]}
