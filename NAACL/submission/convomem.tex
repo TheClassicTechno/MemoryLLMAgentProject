@@ -40,3 +40,31 @@ In a separate check, we processed personas in filename order and kept a history 
 We gave Claude Haiku 5.5 the question and five messages, withholding the gold answer and retrieval method. We requested the shortest exact answer or \texttt{UNKNOWN}. Dense retrieval ordered messages by similarity. The recency control preserved chronological order. We reused identical prompts (228 distinct inputs for 258 observations). We compared case-folded word sequences, so valid paraphrases may fail. Claude returned \texttt{UNKNOWN} on 2 full-history, 39 bounded and 77 recency inputs.
 
 Seven answers matched only with full access and none only with bounded access. The paired gain was 8.14 percentage points (95\% percentile interval 3.49 to 13.95 from 10,000 persona draws, seed 20261221). An exploratory two-sided exact McNemar test gave $p=0.0156$ without multiplicity adjustment. The interval assumes independent personas. On the 56 histories retained by the overlap check, exact counts were 10, 5 and 1 for full, bounded and recency inputs.
+
+% Source: checks_dec21/semantic.json, folds.json and reconstruct.py
+\paragraph{How much text do personas share?}
+We linked histories if they shared a complete normalized message or question, matched after masking numbers in lowercased questions, or had a pair of messages or a pair of questions with MPNet cosine similarity of at least 0.95. We grouped histories connected by any chain of links. The largest of 39 groups contained 46 of 86 histories. Allocating whole groups, largest first, to the smallest of five folds gave sizes 46, 10, 10, 10 and 10. At thresholds of 0.99, 0.90 and 0.85 the largest group contained 44, 57 and 69 histories. These folds describe overlap. Common phrases can link unrelated histories, and separate groups may still share templates.
+
+% Source: checks_dec21/downstream.json and reader_check.py
+\paragraph{Holding the reader's input order fixed.}
+In a separate experiment, we showed Claude the five selected messages in their order within each constructed history. We asked for a minimal answer, giving later updates precedence. Table~\ref{tab:fixedreader} compares MPNet, BM25, reciprocal rank fusion of both rankings (constant 60) and the latest five messages. We broke ties by earlier position. BM25 used case-folded Unicode word tokens here. Replacing the earlier ASCII letters and digits with this tokenizer changed full-history retrieval from 80 hits to 79. Across both datasets, we reused identical inputs within this run (1,218 distinct prompts for 1,488 rows).
+
+% Source: checks_dec21/downstream.json
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Method & Last 50 & All 100 & bAbI\\
+\midrule
+MPNet & 44/6/39 & 83/13/3 & 198/197/1\\
+BM25 & 44/7/40 & 79/14/6 & 172/179/0\\
+Fusion & 44/7/38 & 82/14/3 & 181/183/0\\
+Recent & 7/2/76 & 7/2/76 & 200/183/17\\
+\bottomrule
+\end{tabular}
+\caption{Counts of evidence hits, exact answers and explicit abstentions, in that order. The first two columns use the same 86 ConvoMem histories. The last uses 200 bAbI queries with ten facts each. The counts can overlap.}
+\label{tab:fixedreader}
+\end{table}
+
+% Source: checks_dec21/reader_check.py and reconstruct.py
+With equal weight for each group at the 0.95 threshold, dense retrieval yielded 13.3\% exact answers with full access and 5.4\% with bounded access. For an external check, we used the last question of each English bAbI task 1 test story \citep{weston2016babi}. The latest five facts always contained the supporting fact, yet the reader abstained 17 times. Conversely, a reader can match a location without seeing the marked fact. The synthetic task tests short state updates separately from personal recall.

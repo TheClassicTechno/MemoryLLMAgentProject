@@ -534,8 +534,8 @@ $[-1.9, +8.9]$). On knowledge-update and multi-session questions, query awarenes
 % Source: chronology_dec21/results.json, truncated and ranges_available
 \paragraph{Checking timestamps.} Removing sessions dated after the question reduced full-history dense hits from 157 to 151 of 470. The bounded dense retriever still found all evidence for 20 questions. Its advantage over recency varied in sign across subsets with no repeated sessions (Appendix~\ref{app:chronology}).
 
-% Source: api_review/outcomes.json, ConvoMem reader comparison
-\paragraph{Does the reader benefit?} On 86 constructed ConvoMem histories, searching all 100 messages instead of the last 50 gave the reader the evidence on 39 more questions (83 versus 44). Claude Haiku 5.5 returned only seven more exact answers (14 versus 7). With the five most recent messages it returned two (Appendix~\ref{app:convomem}).
+% Source: api_review/outcomes.json, checks_dec21/downstream.json, ConvoMem reader comparison
+\paragraph{Does the reader benefit?} On 86 constructed ConvoMem histories, searching all 100 messages instead of the last 50 gave the reader the evidence on 39 more questions (83 versus 44). Claude Haiku 5.5 returned only seven more exact answers (14 versus 7). In a separate test presenting messages in history order, dense search found the evidence more often than BM25 (83 versus 79), yet Claude gave 13 exact answers with dense search and 14 with BM25 (Appendix~\ref{app:convomem}).
 
 \section{Discussion and conclusion}
 \label{sec:discussion}
@@ -600,7 +600,7 @@ rather than reported: it has no held-out split and its reward reads the answer k
 
 \section*{Ethics Statement}
 This work uses public datasets (SQuAD v1.1, CC BY-SA 4.0; LoCoMo, CC BY-NC 4.0, used
-non-commercially and unmodified; LongMemEval-S, MIT) and synthetic text containing no personal information. We used ConvoMem (CC BY-NC 4.0) for a separate research pilot. We accessed the Gemini 2.5 Flash-Lite judge and the Claude Haiku 5.5 reader through commercial APIs. The 80 audit
+non-commercially and unmodified; LongMemEval-S, MIT) and synthetic text containing no personal information. We used bAbI (CC BY 3.0) for a synthetic reader check and ConvoMem (CC BY-NC 4.0) for a separate research pilot. We accessed the Gemini 2.5 Flash-Lite judge and the Claude Haiku 5.5 reader through commercial APIs. The 80 audit
 items were labelled by two annotators, an author and an unpaid volunteer, who agreed to the anonymous
 release of their labels; the items are excerpts of LoCoMo's generated dialogues and contain no
 personal information. Better memory evaluation could inform agents that retain user information; our
