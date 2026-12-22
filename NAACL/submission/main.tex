@@ -166,11 +166,10 @@ generation \citep{liu-etal-2026-evalmem}; \citet{song2026retrieval} shows on a s
 that an evicted prerequisite cannot be recovered downstream; and \citet{chen2026learning} learn which
 turns to keep before the question on LongMemEval. Work on stale, updated, and unused memory studies
 what happens after evidence is stored
-\citep{uddin-etal-2026-recall,chao2026stale,patel2026supersede,xu2026delivered}. These studies
-measure losses through a reader's accuracy, with each system's own retriever, or study one stage at
-a time. We cross query-blind retention
-rules with selection rules on identical streams, observe whether each evidence item survived, and
-separate the access difference that a comparison with unequal history hides.
+\citep{uddin-etal-2026-recall,chao2026stale,patel2026supersede,xu2026delivered}. StaleBench tests whether search returns superseded facts when the query omits the current value \citep{murshed2026stalebench}.
+
+% Source: Huang (2026), arXiv:2610.00366 and Appendix on fixed-order retrieval
+An earlier version of this study crossed retention and selection rules on identical streams and measured how unequal access changes the estimated gain from selection \citep{huang2026bounded}. Here we also examine dependence across histories and trace individual answers back to the evidence available to the reader. This lets us distinguish a missing update from an update that the reader saw but did not use.
 
 \paragraph{Benchmark artifacts.} Hypothesis-only models solve much of NLI
 \citep{gururangan-etal-2018-annotation}, and models can be right for the wrong reasons via lexical
@@ -534,8 +533,8 @@ $[-1.9, +8.9]$). On knowledge-update and multi-session questions, query awarenes
 % Source: chronology_dec21/results.json, truncated and ranges_available
 \paragraph{Checking timestamps.} Removing sessions dated after the question reduced full-history dense hits from 157 to 151 of 470. The bounded dense retriever still found all evidence for 20 questions. Its advantage over recency varied in sign across subsets with no repeated sessions (Appendix~\ref{app:chronology}).
 
-% Source: api_review/outcomes.json, checks_dec21/downstream.json, ConvoMem reader comparison
-\paragraph{Does the reader benefit?} On 86 constructed ConvoMem histories, searching all 100 messages instead of the last 50 gave the reader the evidence on 39 more questions (83 versus 44). Claude Haiku 5.5 returned only seven more exact answers (14 versus 7). In a separate test presenting messages in history order, dense search found the evidence more often than BM25 (83 versus 79), yet Claude gave 13 exact answers with dense search and 14 with BM25 (Appendix~\ref{app:convomem}).
+% Source: api_review/outcomes.json, checks_dec21/downstream.json, benchmark_review/results.json and synthetic_scores.json, ConvoMem reader comparison
+\paragraph{Does the reader benefit?} On 86 constructed ConvoMem histories, searching all 100 messages instead of the last 50 gave the reader the evidence on 39 more questions (83 versus 44). Claude Haiku 5.5 returned only seven more exact answers (14 versus 7). With messages in history order and equal weight for groups of overlapping histories, the gain was 7.9 percentage points. In a synthetic test of 100 updates, full-history dense search missed three updates. In each case Claude repeated the old value (Appendix~\ref{app:convomem}).
 
 \section{Discussion and conclusion}
 \label{sec:discussion}
@@ -600,11 +599,11 @@ rather than reported: it has no held-out split and its reward reads the answer k
 
 \section*{Ethics Statement}
 This work uses public datasets (SQuAD v1.1, CC BY-SA 4.0; LoCoMo, CC BY-NC 4.0, used
-non-commercially and unmodified; LongMemEval-S, MIT) and synthetic text containing no personal information. We used bAbI (CC BY 3.0) for a synthetic reader check and ConvoMem (CC BY-NC 4.0) for a separate research pilot. We accessed the Gemini 2.5 Flash-Lite judge and the Claude Haiku 5.5 reader through commercial APIs. The 80 audit
+non-commercially and unmodified; LongMemEval-S, MIT) and synthetic text containing no personal information. We analyzed MultiWOZ 2.2 locally and used bAbI (CC BY 3.0) for a synthetic reader check and ConvoMem (CC BY-NC 4.0) for a separate research pilot. We accessed the Gemini 2.5 Flash-Lite judge and the Claude Haiku 5.5 reader through commercial APIs. The 80 audit
 items were labelled by two annotators, an author and an unpaid volunteer, who agreed to the anonymous
 release of their labels; the items are excerpts of LoCoMo's generated dialogues and contain no
 personal information. Better memory evaluation could inform agents that retain user information; our
-recommendations concern measurement and do not increase what an agent stores. AI assistants helped with code, citation checks, editing and the ConvoMem pilot.
+recommendations concern measurement and do not increase what an agent stores. AI assistants helped with code, citation checks, editing and the additional retrieval and reader experiments.
 
 \bibliography{custom}
 

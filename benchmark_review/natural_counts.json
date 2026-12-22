@@ -1,0 +1,26 @@
+{
+  "total": 1000,
+  "n": 763,
+  "counts": {
+    "full_available": 763,
+    "full_dense": 515,
+    "full_bm25": 269,
+    "full_fusion": 424,
+    "full_recent": 60,
+    "last4_available": 321,
+    "last4_dense": 276,
+    "last4_bm25": 210,
+    "last4_fusion": 255,
+    "last4_recent": 60
+  },
+  "shared": {
+    "full_dense": 233,
+    "full_bm25": 125,
+    "full_fusion": 191,
+    "full_recent": 60,
+    "last4_dense": 276,
+    "last4_bm25": 210,
+    "last4_fusion": 255,
+    "last4_recent": 60
+  }
+}
