@@ -42,7 +42,7 @@
 %  +53.4: results/extensions/future_oracle_results.json locomo.50.headroom_vs_best_online.diff = 0.5339 (best online: random)
 % Source: results/extensions/longmemeval_stream_results.json, results/neurips/study_results.json, results/extensions/future_oracle_results.json
 \begin{abstract}
-A retrieval system can find more evidence simply because it can search more history. How much of its advantage remains when both systems search the same store? We vary what an agent keeps before a question arrives and how it selects evidence afterward. For each question, we track whether the evidence survived and whether the retriever found it. On LongMemEval, a query-aware retriever with full access beats a recency baseline limited to 50 turns by $+33.2$ percentage points (pp) of evidence recall. When both search those 50 turns, the gain falls to $+4.0$ pp $[+2.3, +6.0]$. We see a similar pattern on a controlled benchmark ($+68.7$ versus $+15.5$ pp), SQuAD and LoCoMo. On LoCoMo, a rule that sees future questions retains evidence for $53.4$ pp more questions than the best of three tested rules without that information. This upper bound concerns evidence availability. Whether a reader can answer from that evidence is a separate question.
+A retriever that searches a longer history may find more evidence even if it ranks messages no better. How much does the ranking rule matter when both systems search the same history? We vary what an agent keeps before a question arrives and how it selects evidence afterward. For each question, we track whether the evidence survived and whether the retriever found it. On LongMemEval, a query-aware retriever with full access beats a recency baseline limited to 50 turns by $+33.2$ percentage points (pp) of evidence recall. When both search those 50 turns, the gain falls to $+4.0$ pp $[+2.3, +6.0]$. We see a similar pattern on a controlled benchmark ($+68.7$ versus $+15.5$ pp), SQuAD and LoCoMo. On LoCoMo, a rule that sees future questions retains evidence for $53.4$ pp more questions than the best of three tested rules without that information. A reader can still miss the answer when the retriever finds the evidence.
 \end{abstract}
 
 % ------------------------------------------------------------------------------------------------
@@ -534,7 +534,7 @@ $[-1.9, +8.9]$). On knowledge-update and multi-session questions, query awarenes
 \paragraph{Checking timestamps.} Removing sessions dated after the question reduced full-history dense hits from 157 to 151 of 470. The bounded dense retriever still found all evidence for 20 questions. Its advantage over recency varied in sign across subsets with no repeated sessions (Appendix~\ref{app:chronology}).
 
 % Source: api_review/outcomes.json, checks_dec21/downstream.json, benchmark_review/results.json and synthetic_scores.json, ConvoMem reader comparison
-\paragraph{Does the reader benefit?} On 86 constructed ConvoMem histories, searching all 100 messages instead of the last 50 gave the reader the evidence on 39 more questions (83 versus 44). Claude Haiku 5.5 returned only seven more exact answers (14 versus 7). With messages in history order and equal weight for groups of overlapping histories, the gain was 7.9 percentage points. In a synthetic test of 100 updates, full-history dense search missed three updates. In each case Claude repeated the old value (Appendix~\ref{app:convomem}).
+\paragraph{Does the reader benefit?} On 86 constructed ConvoMem histories, searching all 100 messages instead of the last 50 gave the reader the evidence on 39 more questions (83 versus 44). Claude Haiku 5.5 returned only seven more exact answers (14 versus 7). With messages in history order and equal weight for groups of overlapping histories, the gain was 7.9 percentage points. In a synthetic test, full-history dense search missed three of 100 updates. Claude repeated the old value each time (Appendix~\ref{app:convomem}).
 
 \section{Discussion and conclusion}
 \label{sec:discussion}
@@ -552,8 +552,7 @@ evidence turn for 62.6\% $[58.6, 67.7]$ of questions at $K{=}50$, $+53.4$ pp $[+
 the best of three tested query-blind rules (random admission, 9.2\%). The interval holds that choice fixed across resamples.
 
 % Source: results/naacl/update_study.json (Study G, PREDICTIONS_2026-12.md), primary scoring.
-\paragraph{Availability is not accuracy.} Our access terms measure whether evidence reaches the
-reader, not whether answers improve \citep{liu2024lost,wu2025longmemeval,rasmussen2025zep}. When
+\paragraph{When can more evidence hurt?} A reader may receive conflicting evidence \citep{liu2024lost,wu2025longmemeval,rasmussen2025zep}. When
 facts change (Appendix~\ref{app:update}), full history shows the reader both values for
 99.8\% of questions and changes accuracy by $-17.2$ pp $[-21.7, -12.5]$ against a five-fact recency store
 ($+35.8$ pp without updates).

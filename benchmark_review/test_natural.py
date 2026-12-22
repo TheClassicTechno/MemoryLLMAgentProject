@@ -49,3 +49,17 @@ class Study(unittest.TestCase):
         for m in ("dense", "recent", "bm25", "fusion"):
             self.assertEqual(a["last4_" + m], b["last4_" + m])
             self.assertLessEqual(b["full_" + m], a["last4_available"])
+
+
+class Domains(unittest.TestCase):
+    def test_deletion(self):
+        from domain_review import summarize
+
+        x = summarize(dict(one=[(1, 0, False)], two=[(0, 1, True)]))
+        self.assertEqual(x["all"]["matched"], [0, 1])
+        self.assertEqual(x["two"]["overall"], [1, 0])
+        data = read(HERE / "domain.json")
+        self.assertEqual(sum(data["all"]["n"] - v["n"] for v in data.values()), 763)
+        for v in data.values():
+            self.assertGreater(*v["overall"])
+            self.assertLess(*v["matched"])

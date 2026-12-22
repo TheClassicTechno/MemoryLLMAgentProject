@@ -86,3 +86,6 @@ We screened all 1,000 MultiWOZ 2.2 test dialogues \citep{zang-etal-2020-multiwoz
 
 % Source: benchmark_review/natural_counts.json
 Dense search found a hit in 515 dialogues with full history and 276 with only the last four user turns. In 442 dialogues, the short window contained no qualifying message. Full search found 282 of these. Among the other 321 dialogues, dense search found 233 hits with full history and 276 with the short window. Expanding the candidate set can displace a recent match from the top two even when its score stays fixed. This exploratory subset favors recent evidence by construction. Literal overlap can miss paraphrases or count incidental mentions. We measured retrieval only.
+
+% Source: benchmark_review/domain_review.py and domain.json
+We repeated the comparison four times, omitting each target domain in turn (attractions, hotels, restaurants and trains). Full search found more matches overall in every run. Within the subset with recent evidence, the shorter window always found more matches. The direction therefore survived removal of any one domain.

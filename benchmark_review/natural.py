@@ -66,7 +66,7 @@ def sample(d):
     return query, ms, found
 
 
-def evaluate(data):
+def evaluate(data, domains=None):
     import torch
     from sentence_transformers import SentenceTransformer
 
@@ -89,15 +89,22 @@ def evaluate(data):
     shared = Counter()
     for q, ms, hits in data:
         scores = np.array([vec[m].astype(float) @ vec[q].astype(float) for m in ms])
+        pair = []
         for tag, k in [("full", len(ms)), ("last4", 4)]:
             shift = len(ms) - k
             totals[tag + "_available"] += int(max(hits) >= shift)
             for method, ix in select(q, ms[-k:], scores[-k:]).items():
                 pick = ix[:2] if method != "recent" else ix[-2:]
                 hit = int(any(j + shift in hits for j in pick))
+                if method == "dense":
+                    pair.append(hit)
                 totals[tag + "_" + method] += hit
                 if max(hits) >= len(ms) - 4:
                     shared[tag + "_" + method] += hit
+        if domains is not None:
+            domains.setdefault(q.split()[-1].rstrip("?"), []).append(
+                (*pair, max(hits) >= len(ms) - 4)
+            )
     return dict(n=len(data), counts=dict(totals), shared=dict(shared))
 
 

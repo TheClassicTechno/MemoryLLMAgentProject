@@ -1,0 +1,62 @@
+{
+  "all": {
+    "n": 763,
+    "shared": 321,
+    "overall": [
+      515,
+      276
+    ],
+    "matched": [
+      233,
+      276
+    ]
+  },
+  "attraction": {
+    "n": 659,
+    "shared": 284,
+    "overall": [
+      452,
+      248
+    ],
+    "matched": [
+      205,
+      248
+    ]
+  },
+  "hotel": {
+    "n": 589,
+    "shared": 238,
+    "overall": [
+      393,
+      203
+    ],
+    "matched": [
+      174,
+      203
+    ]
+  },
+  "restaurant": {
+    "n": 550,
+    "shared": 238,
+    "overall": [
+      374,
+      204
+    ],
+    "matched": [
+      177,
+      204
+    ]
+  },
+  "train": {
+    "n": 491,
+    "shared": 203,
+    "overall": [
+      326,
+      173
+    ],
+    "matched": [
+      143,
+      173
+    ]
+  }
+}

@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parents[1]
 def build(target):
     files = {}
     for folder, names in {
-        "benchmark_review": "PROTOCOL.md README.md LICENSE_AUDIT.md input_hashes.json synthetic.py synthetic_scores.json results.json rebuild.py analyze.py test_review.py package.py natural.py natural_counts.json test_natural.py",
+        "benchmark_review": "PROTOCOL.md README.md LICENSE_AUDIT.md input_hashes.json synthetic.py synthetic_scores.json results.json rebuild.py analyze.py test_review.py package.py natural.py natural_counts.json test_natural.py domain.json domain_review.py",
         "checks_dec21": "README.md reconstruct.py downstream.json semantic.json folds.json reader_check.py test_reader.py",
         "extensions_dec20": "fetch.py transfer.py",
     }.items():
