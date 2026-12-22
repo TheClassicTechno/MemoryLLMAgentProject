@@ -1,0 +1,18 @@
+{
+  "all": {
+    "n": 86,
+    "dense_full": 83,
+    "dense_fifo": 44,
+    "recent": 7,
+    "bm25_full": 80,
+    "bm25_fifo": 44
+  },
+  "disjoint": {
+    "n": 56,
+    "dense_full": 56,
+    "dense_fifo": 30,
+    "recent": 6,
+    "bm25_full": 53,
+    "bm25_fifo": 30
+  }
+}

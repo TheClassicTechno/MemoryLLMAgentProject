@@ -42,7 +42,7 @@
 %  +53.4: results/extensions/future_oracle_results.json locomo.50.headroom_vs_best_online.diff = 0.5339 (best online: random)
 % Source: results/extensions/longmemeval_stream_results.json, results/neurips/study_results.json, results/extensions/future_oracle_results.json
 \begin{abstract}
-A retrieval system can find more evidence simply because it can search more history. How much of its advantage remains when both systems search the same store? We vary what an agent keeps before a question arrives and how it selects evidence afterward. For each question, we track whether the evidence survived and whether the retriever found it. On LongMemEval, a query-aware retriever with full access beats a recency baseline limited to 50 turns by $+33.2$ percentage points (pp) of evidence recall. When both search those 50 turns, the gain falls to $+4.0$ pp $[+2.3, +6.0]$. We see a similar pattern on a controlled benchmark ($+68.7$ versus $+15.5$ pp), SQuAD and LoCoMo. On LoCoMo, a rule that sees future questions retains evidence for $53.4$ pp more questions than the best rule without that information. This upper bound concerns evidence availability. Whether a reader can answer from that evidence is a separate question.
+A retrieval system can find more evidence simply because it can search more history. How much of its advantage remains when both systems search the same store? We vary what an agent keeps before a question arrives and how it selects evidence afterward. For each question, we track whether the evidence survived and whether the retriever found it. On LongMemEval, a query-aware retriever with full access beats a recency baseline limited to 50 turns by $+33.2$ percentage points (pp) of evidence recall. When both search those 50 turns, the gain falls to $+4.0$ pp $[+2.3, +6.0]$. We see a similar pattern on a controlled benchmark ($+68.7$ versus $+15.5$ pp), SQuAD and LoCoMo. On LoCoMo, a rule that sees future questions retains evidence for $53.4$ pp more questions than the best of three tested rules without that information. This upper bound concerns evidence availability. Whether a reader can answer from that evidence is a separate question.
 \end{abstract}
 
 % ------------------------------------------------------------------------------------------------
@@ -105,7 +105,7 @@ in which we change access and selection
 \item How much evidence could a different retention policy save? Under
 recency retention, recall falls to $0\%$ for old targets in the controlled
 benchmark. On LoCoMo, a rule with advance knowledge of the questions retains
-evidence for $53.4$ pp more questions than the best query-blind rule
+evidence for $53.4$ pp more questions than the best of three tested query-blind rules
 (Section~\ref{sec:discussion}).
 \end{itemize}
 
@@ -531,6 +531,12 @@ more than lexical overlap ($+3.6$ pp
 $[-1.9, +8.9]$). On knowledge-update and multi-session questions, query awareness at matched access adds
 0.0 pp: a 50-turn recency store keeps their evidence for under 2\% (Table~\ref{tab:lme-type}).
 
+% Source: chronology_dec21/results.json, truncated and ranges_available
+\paragraph{Checking timestamps.} Removing sessions dated after the question reduced full-history dense hits from 157 to 151 of 470. The bounded dense retriever still found all evidence for 20 questions. Its advantage over recency varied in sign across subsets with no repeated sessions (Appendix~\ref{app:chronology}).
+
+% Source: api_review/outcomes.json, ConvoMem reader comparison
+\paragraph{Does the reader benefit?} On 86 constructed ConvoMem histories, searching all 100 messages instead of the last 50 gave the reader the evidence on 39 more questions (83 versus 44). Claude Haiku 5.5 returned only seven more exact answers (14 versus 7). With the five most recent messages it returned two (Appendix~\ref{app:convomem}).
+
 \section{Discussion and conclusion}
 \label{sec:discussion}
 % ------------------------------------------------------------------------------------------------
@@ -541,10 +547,10 @@ bounded by whether the needed information survives under a stated matching rule
 (Section~\ref{sec:locomo}).
 
 \paragraph{How much could better retention add?} A privileged \emph{future oracle} that knows every
-question to be asked and keeps the $K$ items completing the most of them (Belady's offline policy;
+question to be asked and keeps the $K$ turns covering the most questions (a static upper bound;
 Appendix~\ref{app:lme}) bounds the headroom. On LoCoMo, where about 112 questions share each buffer, it retains the
 evidence turn for 62.6\% $[58.6, 67.7]$ of questions at $K{=}50$, $+53.4$ pp $[+49.8, +57.8]$ above
-the best query-blind rule (random admission, 9.2\%).
+the best of three tested query-blind rules (random admission, 9.2\%). The interval holds that choice fixed across resamples.
 
 % Source: results/naacl/update_study.json (Study G, PREDICTIONS_2026-12.md), primary scoring.
 \paragraph{Availability is not accuracy.} Our access terms measure whether evidence reaches the
@@ -554,7 +560,7 @@ facts change (Appendix~\ref{app:update}), full history shows the reader both val
 ($+35.8$ pp without updates).
 
 % Source: robustness_dec19/results.json, locomo_K50 and longmemeval
-\paragraph{Evaluation.} Dense retrieval gained more over recency when it could search the full history. On LoCoMo the gain grew by 44.0 points (Appendix~\ref{app:interaction}). In a separate ConvoMem pilot, the reader gained fewer exact answers than the retriever gained hits (Appendix~\ref{app:convomem}).
+\paragraph{Evaluation.} Dense retrieval gained more over recency when it could search the full history. On LoCoMo the gain grew by 44.0 points (Appendix~\ref{app:interaction}).
 
 % Source: matched-access gains +4.0 (LongMemEval), +7.0 (LoCoMo), +15.5 (synthetic) vs mixed +33.2,
 % +51.0, +68.7 (Sections 4-5); retention headroom +53.4 vs dense-below-oracle 1.9 pp at K=50 (LoCoMo).
@@ -579,7 +585,7 @@ which is unreliable on date questions. The audit's intervals are wide; one human
 author, and the model annotator knew our hypotheses. The rules agree only partly, so the exact item-level bound of Eq.~\ref{eq:ceiling} does
 not carry over to such memories. Our summarizer is one model, prompt pair, and seed, and 28\% of its
 merges overran their length limit. Memories without provenance are covered by the formalism but not
-by our experiments. No language-model reader was run on LoCoMo or LongMemEval.
+by our experiments. We report no reader scores on LoCoMo or LongMemEval. Shared sessions can make question-level intervals too narrow.
 LongMemEval histories are assembled from sampled sessions rather than one continuous conversation,
 and the dense encoder sees only the first 384 word pieces of a long turn. Our strongest
 selector is one cross-encoder reranking a pool of 20 dense candidates; another reranker or a larger
@@ -594,9 +600,7 @@ rather than reported: it has no held-out split and its reward reads the answer k
 
 \section*{Ethics Statement}
 This work uses public datasets (SQuAD v1.1, CC BY-SA 4.0; LoCoMo, CC BY-NC 4.0, used
-non-commercially and unmodified; LongMemEval-S, MIT) and synthetic text containing no personal information. The encoder, the cross-encoder, and both
-readers are open models released under Apache-2.0 licenses; the LLM judge (Gemini 2.5 Flash Lite)
-was accessed through its commercial API. All uses are within the intended research use. The 80 audit
+non-commercially and unmodified; LongMemEval-S, MIT) and synthetic text containing no personal information. We used ConvoMem (CC BY-NC 4.0) for a separate research pilot. We accessed the Gemini 2.5 Flash-Lite judge and the Claude Haiku 5.5 reader through commercial APIs. The 80 audit
 items were labelled by two annotators, an author and an unpaid volunteer, who agreed to the anonymous
 release of their labels; the items are excerpts of LoCoMo's generated dialogues and contain no
 personal information. Better memory evaluation could inform agents that retain user information; our
@@ -1065,4 +1069,5 @@ On LoCoMo, both stores contain the five latest turns, so recency returns the sam
 
 \input{convomem}
 \input{roundtwo}
+\input{chronology}
 \end{document}

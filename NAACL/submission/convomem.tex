@@ -30,3 +30,13 @@ Exact answers (dense) & --- & 5 & --- & 12\\
 
 % Source: extensions_dec20/memory_summary.json and transfer.json
 The marked message lay outside the last 50 messages in 41 cases. Full retrieval recovered 40 of them and lost one hit elsewhere. The paired gain was 45.35 percentage points (95\% percentile interval 34.88 to 55.81, resampling personas 20,000 times). All seven new exact matches came from the older group. The reader kept all five previous matches. These counts describe this reader and scoring rule on the constructed histories.
+
+% Source: chronology_dec21/persona.py and persona.json
+\paragraph{Do the histories share messages?}
+In a separate check, we processed personas in filename order and kept a history only if its question and messages had nonempty token sequences and shared no complete sequence with an earlier retained history. We lowercased the text and compared alphanumeric tokens. Of 56 retained histories, dense retrieval found the marked message in 56 with full access and 30 with the latest 50 messages. BM25 found 53 and 30, respectively, compared with 80 and 44 on all 86 histories. Each search returned five messages. This selection removes exact text overlap across histories but may favor distinctive language. Shared templates can still induce dependence.
+
+% Source: api_review/outcomes.json and verify.py
+\paragraph{A second reader.}
+We gave Claude Haiku 5.5 the question and five messages, withholding the gold answer and retrieval method. We requested the shortest exact answer or \texttt{UNKNOWN}. Dense retrieval ordered messages by similarity. The recency control preserved chronological order. We reused identical prompts (228 distinct inputs for 258 observations). We compared case-folded word sequences, so valid paraphrases may fail. Claude returned \texttt{UNKNOWN} on 2 full-history, 39 bounded and 77 recency inputs.
+
+Seven answers matched only with full access and none only with bounded access. The paired gain was 8.14 percentage points (95\% percentile interval 3.49 to 13.95 from 10,000 persona draws, seed 20261221). An exploratory two-sided exact McNemar test gave $p=0.0156$ without multiplicity adjustment. The interval assumes independent personas. On the 56 histories retained by the overlap check, exact counts were 10, 5 and 1 for full, bounded and recency inputs.

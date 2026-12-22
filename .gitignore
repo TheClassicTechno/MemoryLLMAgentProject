@@ -60,3 +60,5 @@ results/*.png
 *.fls
 *.out
 *.synctex.gz
+
+/KDD2027/private-sensitivity.zip

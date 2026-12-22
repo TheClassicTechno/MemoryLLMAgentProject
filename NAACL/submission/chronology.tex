@@ -1,0 +1,38 @@
+\section{What was available at question time?}
+\label{app:chronology}
+
+% Source: chronology_dec21/replay.py and results.json
+We revisited all 470 answerable LongMemEval-S questions \citep{wu2025longmemeval} after inspecting their timestamps. We first reproduced every original dense and recency hit indicator at $K{=}50$. We then removed sessions dated later than each question before rebuilding the stores and ranking the turns. We kept the three sessions tied with their question's timestamp. We used the original session order to resolve ties.
+
+% Source: chronology_dec21/results.json, losses
+In 69 histories the last session postdated the question. Removing these sessions dropped 64 marked turns. Of the affected questions, 22 lost some required turns and 18 lost all of them. For the main sensitivity check we counted each of these 40 questions as a miss, since no retriever could recover every original label. Among the remaining 430 questions the dense selector's gain over recency in the same 50-turn store was 4.42 pp. A timestamp conflict need not mean that an answer leaked to a reader.
+
+% Source: chronology_dec21/results.json, truncated
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Selector & Full & Latest 50 & Diverse 50\\
+\midrule
+Recency & 1 & 1 & 0\\
+Dense & 151 & 20 & 10\\
+BM25 & 242 & 23 & 10\\
+Rank fusion & 208 & 24 & 10\\
+\midrule
+All evidence stored & 430 & 30 & 10\\
+\bottomrule
+\end{tabular}
+\caption{Questions with all marked turns in the five retrieved turns after truncation ($n=470$). The last row counts availability before retrieval.}
+\label{tab:truncated}
+\end{table}
+
+% Source: chronology_dec21/replay.py, evaluate and diverse
+We scored BM25 \citep{robertson2009probabilistic} within each store with $k_1=1.5$, $b=0.75$ and the library's IDF floor factor of 0.25. Reciprocal rank fusion \citep{cormack2009rrf} sums $1/(60+r)$ over the one-based dense and BM25 ranks. Ties favor newer turns. The diversity control uses no query. On overflow it discards the older turn in the most similar pair by dense cosine similarity. All stores count turns, whose token lengths vary. BM25 retrieved complete evidence more often than dense retrieval with full access, while the latest 50 turns left both methods little evidence to find (Table~\ref{tab:truncated}).
+
+% Source: chronology_dec21/results.json, ranges_available, ranges_clean
+\paragraph{Repeated sessions.}
+We applied the exact-session exclusion rule from Appendix~\ref{app:sessioncheck} to the 430 histories with all labels available after truncation. Across 100 orders, 54--68 histories remained. The mixed dense gain ranged from 22.22 to 49.18 pp and the matched gain from $-1.67$ to $+15.79$ pp. Excluding all 69 histories with later sessions before overlap removal left 53--66 histories per order and matched gains of $-1.72$ to $+14.04$ pp. These ranges measure sensitivity to which questions survive. The resulting samples can differ in question type and may still share paraphrases.
+
+% Source: chronology_dec21/replay.py, power and results.json, design_power
+\paragraph{Precision and planning.}
+These comparisons are exploratory. We make no significance claim across the grid. For planning a new study \citep{card2020power}, suppose three paired tests compare the bounded selectors against recency, each with 10\% discordance and a four-point true gain. A two-sided exact McNemar test at $0.05/3$ would have about 60\% power with 470 independent histories and 81\% with 700, averaging over binomial discordance counts. This calculation assumes independent histories and gives power for each test separately.
