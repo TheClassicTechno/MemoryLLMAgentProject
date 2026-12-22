@@ -305,3 +305,19 @@ Predictions (Nick, 2026-12-22, before any run)
    run it on the machine you used before, with the same model digest?
 9. **Code.** `nick_followup.py` is only on `related-work-2026`. Merge that branch to `main` first,
    or copy the file here?
+
+## Amendment 1 (2026-12-22, Nick), before any run
+
+No model has been run. The text above is unchanged. Where it differs from this amendment, the
+amendment applies.
+
+1. **Section 4, count corrected.** 25 of the 52 counting questions accept a count that includes the
+   last day, not 26.
+2. **Sections 3 and 7, failed calls.** A failed call counts as wrong. It is listed separately and
+   not put in an error group, because there is no answer to sort.
+3. **Section 3, notes that hit the output limit.** If the model hits the output limit while writing
+   a note, the first 35 words are kept and the note is used as normal. This applies to both kinds
+   of note, and how often it happens is reported for each kind. An empty note is still a failure. A
+   reader call that hits the limit still counts as wrong.
+4. **Section 4, replies with two answers.** A reply that seems to give two answers goes to a person
+   who can't see the version, instead of being marked wrong by code.

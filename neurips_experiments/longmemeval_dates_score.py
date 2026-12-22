@@ -1,6 +1,6 @@
 """Score the relative-date experiment and sort its errors.
 
-Design: design/prespec_longmemeval_dates.md, sections 4, 6 and 7. No step here calls a model.
+Design: design/prespec_longmemeval_dates.md, sections 4, 6 and 7, with Amendment 1. No step here calls a model.
 
 Before the run (people finish both files by hand):
     python neurips_experiments/longmemeval_dates_score.py draft-key     # data/longmemeval_dates/answer_key.json
@@ -86,6 +86,8 @@ def decide(answer, entry):
         return True
     if is_unknown(answer):
         return False
+    if re.search(r"\b(?:or|either)\b", str(answer).lower()):  # may be two answers (Amendment 1, point 4)
+        return None
     return {"count": decide_count, "pick": decide_pick, "list": decide_list, "text": lambda a, e: None}[entry["kind"]](answer, entry)
 
 
@@ -254,7 +256,7 @@ def review(private=R.PRIVATE, public=R.PUBLIC, name="full"):
                  answer=items[i][1]) for i in sorted(items)]  # sorted by hash, so the order says nothing
     path = private / name / "review.csv"
     R.write_new(path, as_csv(REVIEW_FIELDS, rows))
-    print(f"{len(rows)} answers to decide in {path}")
+    print(f"{len(rows)} answers to decide in {path}. Section 4 still applies: two different answers is wrong")
 
 
 def judge(key, answers, review_path):
@@ -347,7 +349,8 @@ def note_lengths(notes):
         out[kind] = dict(notes=len(rows), failed=sum(k == kind and bool(n["failure"]) for (_, k), n in notes.items()),
                          mean_words=round(float(np.mean([len(n["note"].split()) for n in rows])), 1) if rows else None,
                          mean_words_before_cut=round(float(np.mean([n["raw_words"] for n in rows])), 1) if rows else None,
-                         cut=sum(n["cut"] for n in rows))
+                         cut=sum(n["cut"] for n in rows),
+                         hit_limit=sum(n["hit_limit"] for (_, k), n in notes.items() if k == kind))
     return out
 
 
@@ -443,10 +446,13 @@ def errors(private=R.PRIVATE, public=R.PUBLIC, name="full"):
         R.stop("report agreement before settling differences")
     items = json.loads((private / name / "sort_key.json").read_text())
     settled = read_groups(private / name / "errors_settled.csv", items)
+    scored = [json.loads(x) for x in (public / name / "per_question.jsonl").read_text().splitlines()]
     labels = {v: Counter(settled[i] for i, (_, w) in items.items() if w == v) for v in SORTED_VERSIONS}
     groups = {v: {g: sum(n for label, n in c.items() if GROUPS[label] == g) for g in ("missing", "wrong_date", "good_note", "benchmark")}
               for v, c in labels.items()}
     result = dict(groups=groups, missing_split={v: dict(event_missing=c["1a"], date_missing=c["1b"]) for v, c in labels.items()},
+                  failed_calls={v: [r["id"] for r in scored if r["version"] == v and r["decided_by"] == "failed call"]
+                                for v in SORTED_VERSIONS},
                   prediction_3_held=prediction_3(groups["note_written"]))
     R.write_new(public / name / "errors.json", json.dumps(result, indent=1) + "\n")
     return result

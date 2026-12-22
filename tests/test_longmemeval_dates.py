@@ -353,6 +353,33 @@ class Running(Case):
         self.run_it(again)
         self.assertEqual(again.calls, [])
 
+    def test_note_that_hits_the_output_limit_keeps_its_first_35_words(self):
+        long = " ".join(f"w{i}" for i in range(50))
+
+        def reply(s, p):
+            if "Question:" not in p and "ordered glaze" in p:
+                raise ValueError({"done_reason": "length", "message": {"content": long}})
+        m = FakeModel(reply=reply)
+        self.run_it(m)
+        limited = {(r["sid"], r["kind"]): r for r in self.rows("notes.jsonl") if r["hit_limit"]}
+        self.assertEqual(set(limited), {("s2", "plain"), ("s2", "dated")})
+        for r in limited.values():
+            self.assertEqual((r["note"], r["raw"], r["failure"], r["cut"]), (" ".join(long.split()[:35]), long, None, True))
+        self.assertFalse([r for r in self.rows("answers.jsonl") if r["failure"]])
+        shown = [p for s, p in m.calls if s == R.READER and "w34" in p]
+        self.assertEqual(len(shown), 3)
+        self.assertFalse([p for p in shown if "w35" in p])
+
+    def test_empty_note_at_the_output_limit_still_fails(self):
+        def reply(s, p):
+            if s == R.WRITER and "ordered glaze" in p:
+                raise ValueError({"done_reason": "length", "message": {"content": " \n"}})
+        self.run_it(FakeModel(reply=reply))
+        note = next(r for r in self.rows("notes.jsonl") if (r["sid"], r["kind"]) == ("s2", "plain"))
+        self.assertEqual((note["note"], note["failure"], note["hit_limit"]), (None, "length", True))
+        bad = {(r["id"], r["version"]): r["failure"] for r in self.rows("answers.jsonl") if r["failure"]}
+        self.assertEqual(bad, {("c1", "never"): "note failed", ("c1", "question_answered"): "note failed"})
+
     def test_failed_note_fails_only_the_answers_that_need_it(self):
         def reply(s, p):
             if s not in (R.READER, R.WRITER) and "ordered glaze" in p:
@@ -477,6 +504,16 @@ class ScoringAnswers(unittest.TestCase):
             ("Unknown.", False), ("21 days (2030-03-04 to 2030-03-25)", True), ("21 days, from March 4 to 25 March 2030", True),
             ("21 or 30 days", None), ("20-21 days", None), ("more than 21 days", None), ("not 21 days", None),
             ("some time", None), ("Unknown, maybe 21 days", None), ("21 and a half days", None)])
+
+    def test_replies_that_seem_to_give_two_answers_go_to_a_person(self):
+        count = dict(kind="count", accepts=[[21, "day"], [22, "day"]], variants=["21 or 22 days"])
+        pick = dict(kind="pick", correct=["zither"], others=["lathe"], variants=[])
+        order = dict(kind="list", items=[["kiln"], ["glaze"]], variants=[])
+        self.check_all(count, [("21 days or 22 days", None), ("21 days, or a couple of weeks", None), ("either 21 days", None),
+                               ("21 days. 30 days.", None), ("21 or 22 days", True)])
+        self.check_all(pick, [("The zither or the lathe", None), ("The zither or the drum", None), ("zither, lathe", None)])
+        self.check_all(order, [("kiln, glaze or glaze, kiln", None), ("kiln, glaze, or maybe the reverse", None)])
+        self.check_all(dict(kind="text", variants=["kiln"]), [("kiln or lathe", None)])
 
     def test_counting_weeks_months_and_words(self):
         self.check_all(dict(kind="count", accepts=[[1, "week"]], variants=[]),
@@ -637,6 +674,13 @@ class ScoringARun(Case):
         self.assertIn("without_overlap", r["comparisons"])
         self.assertEqual(set(r["notes"]), {"plain", "dated"})
 
+    def test_notes_that_hit_the_limit_are_reported_for_each_kind(self):
+        path = self.private / "full" / "notes.jsonl"
+        rows = [dict(r, hit_limit=r["kind"] == "dated" and r["sid"] in ("s1", "s2")) for r in self.rows("notes.jsonl")]
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        notes = self.score()["notes"]
+        self.assertEqual((notes["plain"]["hit_limit"], notes["dated"]["hit_limit"]), (0, 2))
+
     def test_published_scores_have_no_text(self):
         self.score()
         for p in (self.public / "full").iterdir():
@@ -669,9 +713,16 @@ class ScoringARun(Case):
         path.write_text("".join(json.dumps(r) + "\n" for r in rows))
         r = self.score()
         self.assertEqual((r["right"]["note_written"], r["failures"]["note_written"]), (1, 1))
+        self.assertEqual(r["percent_right"]["all"]["note_written"], 33.33)
         S.sort_sheets(**self.at)
         key = json.loads((self.private / "full" / "sort_key.json").read_text())
         self.assertNotIn(["x1", "note_written"], list(key.values()))
+        for name in ("sorter_1", "sorter_2"):
+            self.fill(self.private / "full" / f"errors_{name}.csv", group="2")
+        S.agreement(**self.at)
+        e = S.errors(**self.at)
+        self.assertEqual(e["failed_calls"], {"note_written": ["x1"], "question_answered": []})
+        self.assertEqual(sum(e["groups"]["note_written"].values()), 1)
 
     def sheets(self):
         self.score()

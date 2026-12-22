@@ -1,6 +1,6 @@
 """Write the notes and answers for the relative-date experiment.
 
-Design: design/prespec_longmemeval_dates.md. Scoring: longmemeval_dates_score.py.
+Design: design/prespec_longmemeval_dates.md, with Amendment 1. Scoring: longmemeval_dates_score.py.
 
     python neurips_experiments/longmemeval_dates_run.py hashes             # print prompt hashes, no model
     python neurips_experiments/longmemeval_dates_run.py check --set full   # start-up checks only, no model
@@ -341,7 +341,8 @@ def freeze(protocol, path, saved_rows):
 # ---------------------------------------------------------------- running
 
 def call(generate, system, prompt):
-    """Return (text, failure). Only an empty or cut-off output is a failure. Anything else stops the run."""
+    """Return (text, failure). Only an empty or cut-off output is a failure, and its text is returned too.
+    Anything else that goes wrong stops the run."""
     try:
         return generate(system, prompt), None
     except ValueError as e:
@@ -349,7 +350,7 @@ def call(generate, system, prompt):
         if not (e.args and isinstance(e.args[0], dict)):
             raise
         reason = e.args[0].get("done_reason")
-        return None, "empty" if reason == "stop" else str(reason)
+        return e.args[0].get("message", {}).get("content"), "empty" if reason == "stop" else str(reason)
 
 
 def run(which, cfg, generate, dataset=DATASET, private=PRIVATE, public=PUBLIC, get_digest=installed_digest, name=None):
@@ -395,10 +396,14 @@ def write_notes(questions, cfg, generate, notes):
                 else:
                     text, failure = call(generate, *writer_messages(kind, s["day"], s["text"], cfg))
                 words = (text or "").split()
+                hit_limit = failure == "length"
+                if hit_limit and words and kind != "resolved":  # Amendment 1, point 3
+                    failure = None
                 # The 35-word limit is on what is stored. The rewrite happens after storage, so it is not cut.
                 kept = words if kind == "resolved" else words[:NOTE_WORDS]
                 notes.add(dict(sid=s["sid"], kind=kind, note=None if failure else " ".join(kept), raw=text,
-                               raw_words=len(words), cut=len(kept) < len(words), failure=failure))
+                               raw_words=len(words), cut=len(kept) < len(words), hit_limit=hit_limit,
+                               failure=failure))
 
 
 def write_answers(questions, cfg, generate, notes, answers):
@@ -416,7 +421,8 @@ def write_answers(questions, cfg, generate, notes, answers):
                 shown = reader_notes(version, pairs, cfg)
                 text, failure = call(generate, READER, reader_prompt(version, pairs, c["asked"], c["question"], cfg))
             answers.add(dict(id=c["id"], version=version, session_order=[s["sid"] for s in ordered], notes_shown=shown,
-                             question_date=show_date(c["asked"], cfg), answer=text, failure=failure))
+                             question_date=show_date(c["asked"], cfg), answer=None if failure else text,
+                             failure=failure))
 
 
 def main():
