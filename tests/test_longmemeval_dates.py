@@ -541,6 +541,13 @@ class ScoringAnswers(unittest.TestCase):
             ("The zither", True), ("lathe", False), ("The electric zither.", False), ("unknown", False),
             ("The zither came before the lathe", None), ("The instrument", None), ("not the zither", None)])
 
+    def test_wrong_option_in_a_longer_reply_goes_to_a_person(self):
+        entry = dict(kind="pick", correct=["evening pottery class"], others=["lathe demonstration"], variants=[])
+        self.check_all(entry, [
+            ("The pottery class, before the lathe demonstration", None), ("You ran the pottery class first; the lathe demonstration came later", None),
+            ("The lathe demonstration came first", None), ("The lathe demonstration.", False), ("lathe demonstration", False),
+            ("The evening pottery class", True), ("The evening pottery class came first", True)])
+
     def test_full_list(self):
         self.check_all(dict(kind="list", items=[["kiln", "oven"], ["glaze"], ["fig"]], variants=[]), [
             ("Kiln, glaze, fig", True), ("1. oven 2. glaze 3. fig", True), ("glaze, kiln, fig", False),

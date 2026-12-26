@@ -116,10 +116,14 @@ def find_names(answer, options):
 
 
 def decide_pick(answer, entry):
+    bare = lambda x: re.sub(r"^(?:the|an?) ", "", norm(x))  # noqa: E731
+    if bare(answer) in {bare(n) for n in entry["others"]}:
+        return False
+    # A longer reply that names only a wrong option may give the right one in other words (Amendment 2, point 1).
     named = set(find_names(answer, {"right": entry["correct"], "wrong": entry["others"]}))
-    if len(named) != 1 or re.search(r"\b(?:not|neither|never)\b|n't\b", str(answer).lower()):
+    if named != {"right"} or re.search(r"\b(?:not|neither|never)\b|n't\b", str(answer).lower()):
         return None
-    return named == {"right"}
+    return True
 
 
 def decide_list(answer, entry):

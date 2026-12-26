@@ -325,3 +325,22 @@ amendment applies.
 ## Local review addendum, December 25, 2026, before the nine-question pilot
 
 The original predictions and all 118 main questions remain unchanged. Keep both published counts for f0853d11 and report a separate comparison excluding it. Also repeat all paired comparisons for the 78 questions without a labeled support session strictly after the question timestamp, keeping ties. Use full timestamps for this check and calendar dates in prompts. Send unrecognized quantity units and ambiguous bare-number phrases to blinded review. Writer and reader prompts, note length and generation settings remain unchanged. This local addendum awaits coauthor review. No full run until the private key and reference sheet are completed and checked.
+
+## Amendment 2 (2026-12-26, Nick), after the nine-question trial, before the full run
+
+The trial used only the 9 excluded questions. None of the 118 main questions has been run. The
+predictions and all earlier text are unchanged. This change was not based on the trial's answers.
+Where the text above differs from this amendment, the amendment applies.
+
+1. **Section 4, order questions that ask for one option.** Code marks a reply wrong only if the
+   whole reply is a wrong option's name. Before this, a longer reply that named a wrong option and
+   gave the right one in words the key doesn't list was also marked wrong. That reply now goes to a
+   person who can't see the version. An example is "The pottery class, before the lathe demonstration" when
+   the key lists "evening pottery class". This can affect the 30 questions of this kind.
+2. **Section 10, decisions agreed with Juli on December 25.** All 118 questions stay the main
+   result, with the same-day and earlier-session split reported. `never` and `question_answered`
+   share the undated notes. The reader works out dates while answering. Dates are written as
+   YYYY-MM-DD. The four question types in section 5 stay as they are. Both published counts for
+   `f0853d11` are accepted. Nick writes the answer key and the reference sheet, and Juli checks both
+   on her own before the full run. Both sort the errors separately. Juli runs the experiment on her
+   machine. The copied `nick_followup.py` stays.
