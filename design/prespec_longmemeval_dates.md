@@ -344,3 +344,25 @@ Where the text above differs from this amendment, the amendment applies.
    `f0853d11` are accepted. Nick writes the answer key and the reference sheet, and Juli checks both
    on her own before the full run. Both sort the errors separately. Juli runs the experiment on her
    machine. The copied `nick_followup.py` stays.
+
+## Amendment 3 (2026-12-26, Nick), after the nine-question trial, before the full run
+
+**Section 4, how the answer key is written.** Code filled in 76 of the 118 entries from the
+reference answers. An AI model (Claude) drafted the other 42 from the question and the reference
+answer, mostly as short names for each option or event. It also
+added other wordings of the reference answer to 24 text entries. It didn't see any model's answers to the
+118 questions, because none exist yet. Nick checks all 118 entries before the full run, and Juli
+then checks them on her own. No other rule changes.
+
+## Amendment 4 (2026-12-26, Nick), after the nine-question trial, before the full run
+
+An AI agent (Claude) checked the scoring code and the answer key against the reference answers and
+the conversations. It found two scoring mistakes. No model has answered any of the 118 questions,
+and this change was not based on the trial's answers.
+
+1. **Section 4, order questions.** A reply that may be saying it doesn't know goes to a person who
+   can't see the version. Before this, "Unknown. The notes only mention the zither" was marked right
+   when the zither was the right option. This can affect the 39 order questions, in every version. A
+   reply of just "unknown" is still wrong.
+2. **Section 4, counting questions.** "5 1/2" is read as 5.5. Before this, the code read "1/2" as a
+   date and dropped it.
