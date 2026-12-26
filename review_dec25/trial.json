@@ -1,0 +1,14 @@
+{
+  "questions": 9,
+  "notes": 18,
+  "answers": 27,
+  "failed_notes": 0,
+  "failed_answers": 0,
+  "cut": {},
+  "limit": {},
+  "protocol_sha256": "c5bb2c19075cb097b13ec44fa43a3bdfced1996f76d49f2c9e37510eee4858a2",
+  "raw_sha256": {
+    "notes.jsonl": "890958883ffe2b882807e18aa5153c18438e109be1d1327955e3c56dc1315e77",
+    "answers.jsonl": "10e27e806375bb2518becb73dfcd9fc958cf31047840a545776b5e3220a1b483"
+  }
+}

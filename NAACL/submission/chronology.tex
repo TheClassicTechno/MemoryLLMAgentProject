@@ -36,3 +36,7 @@ We applied the exact-session exclusion rule from Appendix~\ref{app:sessioncheck}
 % Source: chronology_dec21/replay.py, power and results.json, design_power
 \paragraph{Precision and planning.}
 These comparisons are exploratory. We make no significance claim across the grid. For planning a new study \citep{card2020power}, suppose three paired tests compare the bounded selectors against recency, each with 10\% discordance and a four-point true gain. A two-sided exact McNemar test at $0.05/3$ would have about 60\% power with 470 independent histories and 81\% with 700, averaging over binomial discordance counts. This calculation assumes independent histories and gives power for each test separately.
+
+% Source: review_dec25/chronology.json
+\paragraph{Paired uncertainty after overlap removal.}
+The existing unprefixed hash order retained 65 of 430 histories, including 28 with one labeled turn and two with six. Against bounded recency, dense retrieval gained $40.0$ pp $[29.2,52.3]$ with full history and $7.7$ pp $[1.5,15.4]$ with matched access on complete recall. Averaging the fraction of required turns exposed within each question gave gains of $52.4$ pp $[41.9,62.9]$ and $12.6$ pp $[6.2,20.3]$. Removing the two questions requiring six turns gave complete-recall gains of $41.3$ and $7.9$ pp. We used 10,000 paired bootstrap samples of selected histories (seed 42). These exploratory intervals condition on a single order and assume independent retained histories. The order ranges above show how much the cohort choice matters.

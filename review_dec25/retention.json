@@ -1,0 +1,331 @@
+{
+  "split": {
+    "train": 282,
+    "validation": 94,
+    "test": 94,
+    "test_clean": 92,
+    "test_strict": 65
+  },
+  "learned": {
+    "test_all": {
+      "n": 94,
+      "strict": 0.35106382978723405,
+      "ci95": [
+        0.2553191489361702,
+        0.44680851063829785
+      ],
+      "any": 0.6595744680851063,
+      "best_baseline": "user_recency",
+      "best_baseline_strict": 0.1595744680851064,
+      "vs_best_baseline": {
+        "diff": 0.19148936170212766,
+        "ci95": [
+          0.07446808510638298,
+          0.3191489361702128
+        ]
+      },
+      "headroom_closed": 0.22784810126582278
+    },
+    "test_clean": {
+      "n": 92,
+      "strict": 0.358695652173913,
+      "ci95": [
+        0.2608695652173913,
+        0.45652173913043476
+      ],
+      "any": 0.6521739130434783,
+      "best_baseline": "user_recency",
+      "best_baseline_strict": 0.16304347826086957,
+      "vs_best_baseline": {
+        "diff": 0.1956521739130435,
+        "ci95": [
+          0.07608695652173914,
+          0.31521739130434784
+        ]
+      },
+      "headroom_closed": 0.2337662337662338
+    },
+    "test_strict": {
+      "n": 65,
+      "strict": 0.4,
+      "ci95": [
+        0.2923076923076923,
+        0.5230769230769231
+      ],
+      "any": 0.5846153846153846,
+      "best_baseline": "user_recency",
+      "best_baseline_strict": 0.15384615384615385,
+      "vs_best_baseline": {
+        "diff": 0.24615384615384617,
+        "ci95": [
+          0.09230769230769231,
+          0.4
+        ]
+      },
+      "headroom_closed": 0.29090909090909095
+    }
+  },
+  "qa": {
+    "test_clean": {
+      "n": 92,
+      "conditions": {
+        "C1_recency": {
+          "accuracy": 0.18478260869565216,
+          "dense_recall_all_evidence": 0.021739130434782608,
+          "accuracy_secondary_judge": 0.06521739130434782,
+          "acc_given_all_evidence": 1.0,
+          "n_all_evidence": 2,
+          "acc_given_not_all_evidence": 0.16666666666666666,
+          "by_type": {
+            "knowledge-update": 0.2857142857142857,
+            "multi-session": 0.16666666666666666,
+            "single-session-assistant": 0.09090909090909091,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.5384615384615384,
+            "temporal-reasoning": 0.041666666666666664
+          }
+        },
+        "C2_user_recency": {
+          "accuracy": 0.17391304347826086,
+          "dense_recall_all_evidence": 0.14130434782608695,
+          "accuracy_secondary_judge": 0.15217391304347827,
+          "acc_given_all_evidence": 0.6153846153846154,
+          "n_all_evidence": 13,
+          "acc_given_not_all_evidence": 0.10126582278481013,
+          "by_type": {
+            "knowledge-update": 0.35714285714285715,
+            "multi-session": 0.08333333333333333,
+            "single-session-assistant": 0.18181818181818182,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.46153846153846156,
+            "temporal-reasoning": 0.041666666666666664
+          }
+        },
+        "C3_learned_L1": {
+          "accuracy": 0.2717391304347826,
+          "dense_recall_all_evidence": 0.22826086956521738,
+          "accuracy_secondary_judge": 0.2391304347826087,
+          "acc_given_all_evidence": 0.8571428571428571,
+          "n_all_evidence": 21,
+          "acc_given_not_all_evidence": 0.09859154929577464,
+          "by_type": {
+            "knowledge-update": 0.6428571428571429,
+            "multi-session": 0.2916666666666667,
+            "single-session-assistant": 0.0,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.38461538461538464,
+            "temporal-reasoning": 0.16666666666666666
+          }
+        },
+        "C4_future_oracle": {
+          "accuracy": 0.5434782608695652,
+          "dense_recall_all_evidence": 0.75,
+          "accuracy_secondary_judge": 0.5108695652173914,
+          "acc_given_all_evidence": 0.6666666666666666,
+          "n_all_evidence": 69,
+          "acc_given_not_all_evidence": 0.17391304347826086,
+          "by_type": {
+            "knowledge-update": 0.7142857142857143,
+            "multi-session": 0.5,
+            "single-session-assistant": 1.0,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.7692307692307693,
+            "temporal-reasoning": 0.2916666666666667
+          }
+        },
+        "C5_evidence_only": {
+          "accuracy": 0.6630434782608695,
+          "dense_recall_all_evidence": 0.9891304347826086,
+          "accuracy_secondary_judge": 0.6413043478260869,
+          "acc_given_all_evidence": 0.6703296703296703,
+          "n_all_evidence": 91,
+          "acc_given_not_all_evidence": 0.0,
+          "by_type": {
+            "knowledge-update": 0.8571428571428571,
+            "multi-session": 0.75,
+            "single-session-assistant": 1.0,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.6923076923076923,
+            "temporal-reasoning": 0.4583333333333333
+          }
+        }
+      },
+      "C3_minus_C2": {
+        "diff": 0.09782608695652174,
+        "ci95": [
+          -0.010869565217391304,
+          0.20652173913043478
+        ]
+      },
+      "C3_minus_C1": {
+        "diff": 0.08695652173913043,
+        "ci95": [
+          -0.010869565217391304,
+          0.18478260869565216
+        ]
+      },
+      "C3_minus_C2_dense_recall": {
+        "diff": 0.08695652173913043,
+        "ci95": [
+          -0.010869565217391304,
+          0.1956521739130435
+        ]
+      },
+      "judge_agreement": 0.9369565217391305,
+      "P1_order": false,
+      "P2_C3_gt_C2": false,
+      "P3_acc_gain_lt_recall_gain": false,
+      "P4_judge_agreement_ge_85": true
+    },
+    "test_all": {
+      "n": 94,
+      "conditions": {
+        "C1_recency": {
+          "accuracy": 0.18085106382978725,
+          "dense_recall_all_evidence": 0.02127659574468085,
+          "accuracy_secondary_judge": 0.06382978723404255,
+          "acc_given_all_evidence": 1.0,
+          "n_all_evidence": 2,
+          "acc_given_not_all_evidence": 0.16304347826086957,
+          "by_type": {
+            "knowledge-update": 0.26666666666666666,
+            "multi-session": 0.16666666666666666,
+            "single-session-assistant": 0.09090909090909091,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.5384615384615384,
+            "temporal-reasoning": 0.04
+          }
+        },
+        "C2_user_recency": {
+          "accuracy": 0.18085106382978725,
+          "dense_recall_all_evidence": 0.13829787234042554,
+          "accuracy_secondary_judge": 0.1595744680851064,
+          "acc_given_all_evidence": 0.6153846153846154,
+          "n_all_evidence": 13,
+          "acc_given_not_all_evidence": 0.1111111111111111,
+          "by_type": {
+            "knowledge-update": 0.4,
+            "multi-session": 0.08333333333333333,
+            "single-session-assistant": 0.18181818181818182,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.46153846153846156,
+            "temporal-reasoning": 0.04
+          }
+        },
+        "C3_learned_L1": {
+          "accuracy": 0.2765957446808511,
+          "dense_recall_all_evidence": 0.22340425531914893,
+          "accuracy_secondary_judge": 0.24468085106382978,
+          "acc_given_all_evidence": 0.8571428571428571,
+          "n_all_evidence": 21,
+          "acc_given_not_all_evidence": 0.1095890410958904,
+          "by_type": {
+            "knowledge-update": 0.6666666666666666,
+            "multi-session": 0.2916666666666667,
+            "single-session-assistant": 0.0,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.38461538461538464,
+            "temporal-reasoning": 0.16
+          }
+        },
+        "C4_future_oracle": {
+          "accuracy": 0.5425531914893617,
+          "dense_recall_all_evidence": 0.7446808510638298,
+          "accuracy_secondary_judge": 0.5106382978723404,
+          "acc_given_all_evidence": 0.6714285714285714,
+          "n_all_evidence": 70,
+          "acc_given_not_all_evidence": 0.16666666666666666,
+          "by_type": {
+            "knowledge-update": 0.7333333333333333,
+            "multi-session": 0.5,
+            "single-session-assistant": 1.0,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.7692307692307693,
+            "temporal-reasoning": 0.28
+          }
+        },
+        "C5_evidence_only": {
+          "accuracy": 0.6595744680851063,
+          "dense_recall_all_evidence": 0.9893617021276596,
+          "accuracy_secondary_judge": 0.6382978723404256,
+          "acc_given_all_evidence": 0.6666666666666666,
+          "n_all_evidence": 93,
+          "acc_given_not_all_evidence": 0.0,
+          "by_type": {
+            "knowledge-update": 0.8666666666666667,
+            "multi-session": 0.75,
+            "single-session-assistant": 1.0,
+            "single-session-preference": 0.0,
+            "single-session-user": 0.6923076923076923,
+            "temporal-reasoning": 0.44
+          }
+        }
+      },
+      "C3_minus_C2": {
+        "diff": 0.09574468085106383,
+        "ci95": [
+          0.0,
+          0.20212765957446807
+        ]
+      },
+      "C3_minus_C1": {
+        "diff": 0.09574468085106383,
+        "ci95": [
+          0.0,
+          0.19148936170212766
+        ]
+      },
+      "C3_minus_C2_dense_recall": {
+        "diff": 0.0851063829787234,
+        "ci95": [
+          -0.010638297872340425,
+          0.18085106382978725
+        ]
+      },
+      "judge_agreement": 0.9382978723404255,
+      "P1_order": true,
+      "P2_C3_gt_C2": false,
+      "P3_acc_gain_lt_recall_gain": false,
+      "P4_judge_agreement_ge_85": true
+    }
+  },
+  "locomo": {
+    "n": 1122,
+    "reservoir": 0.08632609824972061,
+    "oracle": 0.6256684491978609,
+    "gap": 0.5393423509481404,
+    "intervals": {
+      "reservoir": [
+        0.07705354917993913,
+        0.09868185018635389
+      ],
+      "oracle": [
+        0.5872871866234698,
+        0.6748491661268401
+      ],
+      "gap": [
+        0.5049738165251574,
+        0.5823690207865216
+      ]
+    },
+    "transfer": {
+      "retention": 0.22014260249554368,
+      "ci95": [
+        0.1863916468364734,
+        0.25798464754180844
+      ],
+      "best_baseline": "random",
+      "best_baseline_retention": 0.09180035650623886,
+      "future_oracle_retention": 0.6256684491978609,
+      "vs_best_baseline": {
+        "diff": 0.12834224598930483,
+        "ci95": [
+          0.08984591345692977,
+          0.16487535341301301
+        ]
+      },
+      "headroom_closed": 0.24040066777963276
+    },
+    "oracle_minus_transfer": 0.4055258467023172
+  }
+}

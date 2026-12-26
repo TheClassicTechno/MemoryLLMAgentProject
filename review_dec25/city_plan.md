@@ -1,0 +1,3 @@
+# Relocation follow-up
+
+Exploratory paired intervention decided after the original 12-case pilot and before the new calls. Reuse the exact stored first note, new session, 35-word storage cap, model digest, decoding and two questions. Change only the rewrite instruction by asking the writer to preserve both values and avoid unsupported precision. Expect fewer former-city omissions without a loss on current city. Count exact normalized city matches separately and jointly, check both city names in notes, and inspect every dated rewrite for unsupported days. Keep the original arm frozen. Same template, so use counts only. This checks whether a targeted prompt can repair these cases and gives no estimate for new conversation types.

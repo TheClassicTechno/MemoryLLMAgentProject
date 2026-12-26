@@ -1,0 +1,330 @@
+{
+  "n": 6732,
+  "unique": 5121,
+  "missing": 2,
+  "fallback": 138,
+  "gates": {
+    "retrieval_reproduction": {
+      "recency50_recency": {
+        "recall": 0.0017825311942959,
+        "saved_recall": 0.0017825311942959,
+        "match": true
+      },
+      "recency50_jaccard": {
+        "recall": 0.044563279857397504,
+        "saved_recall": 0.044563279857397504,
+        "match": true
+      },
+      "recency50_dense": {
+        "recall": 0.07130124777183601,
+        "saved_recall": 0.07130124777183601,
+        "match": true
+      },
+      "keepall_dense": {
+        "recall": 0.5115864527629234,
+        "saved_recall": 0.5115864527629234,
+        "match": true
+      }
+    },
+    "reader_identity": {
+      "checked": true,
+      "digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+      "match": true
+    },
+    "reader_reproduction": {
+      "checked": true,
+      "condition": "bounded_query",
+      "n": 300,
+      "accuracy": 0.49666666666666665,
+      "saved_accuracy": 0.49666666666666665,
+      "predictions_identical": true,
+      "seconds": 211.2
+    },
+    "context_check": {
+      "longest_prompt_tokens": 494,
+      "limit": 1952
+    }
+  },
+  "conditions": {
+    "no_memory": {
+      "all": {
+        "n": 1122,
+        "judged": 1122,
+        "correct": 4,
+        "accuracy": 0.0035650623885918
+      },
+      "present": {
+        "n": 0,
+        "judged": 0,
+        "correct": 0,
+        "accuracy": null
+      },
+      "absent": {
+        "n": 1122,
+        "judged": 1122,
+        "correct": 4,
+        "accuracy": 0.0035650623885918
+      },
+      "fallback_rows": 9
+    },
+    "evidence_only": {
+      "all": {
+        "n": 1122,
+        "judged": 1122,
+        "correct": 625,
+        "accuracy": 0.5570409982174688
+      },
+      "present": {
+        "n": 1122,
+        "judged": 1122,
+        "correct": 625,
+        "accuracy": 0.5570409982174688
+      },
+      "absent": {
+        "n": 0,
+        "judged": 0,
+        "correct": 0,
+        "accuracy": null
+      },
+      "fallback_rows": 24
+    },
+    "recency50_recency": {
+      "all": {
+        "n": 1122,
+        "judged": 1121,
+        "correct": 15,
+        "accuracy": 0.013380909901873328
+      },
+      "present": {
+        "n": 2,
+        "judged": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      },
+      "absent": {
+        "n": 1120,
+        "judged": 1119,
+        "correct": 13,
+        "accuracy": 0.01161751563896336
+      },
+      "fallback_rows": 29
+    },
+    "recency50_jaccard": {
+      "all": {
+        "n": 1122,
+        "judged": 1121,
+        "correct": 46,
+        "accuracy": 0.04103479036574487
+      },
+      "present": {
+        "n": 50,
+        "judged": 50,
+        "correct": 28,
+        "accuracy": 0.56
+      },
+      "absent": {
+        "n": 1072,
+        "judged": 1071,
+        "correct": 18,
+        "accuracy": 0.01680672268907563
+      },
+      "fallback_rows": 43
+    },
+    "recency50_dense": {
+      "all": {
+        "n": 1122,
+        "judged": 1122,
+        "correct": 70,
+        "accuracy": 0.062388591800356503
+      },
+      "present": {
+        "n": 80,
+        "judged": 80,
+        "correct": 50,
+        "accuracy": 0.625
+      },
+      "absent": {
+        "n": 1042,
+        "judged": 1042,
+        "correct": 20,
+        "accuracy": 0.019193857965451054
+      },
+      "fallback_rows": 40
+    },
+    "keepall_dense": {
+      "all": {
+        "n": 1122,
+        "judged": 1122,
+        "correct": 377,
+        "accuracy": 0.3360071301247772
+      },
+      "present": {
+        "n": 574,
+        "judged": 574,
+        "correct": 330,
+        "accuracy": 0.5749128919860628
+      },
+      "absent": {
+        "n": 548,
+        "judged": 548,
+        "correct": 47,
+        "accuracy": 0.08576642335766424
+      },
+      "fallback_rows": 32
+    }
+  },
+  "contrasts": {
+    "mixed_keepall_dense_vs_recency50_recency": {
+      "judge": {
+        "diff": 0.3229259589652096,
+        "ci95": [
+          0.2811697267520236,
+          0.36647349586433503
+        ],
+        "n": 1121,
+        "all_row_bounds": [
+          0.32174688057041,
+          0.3226381461675579
+        ]
+      },
+      "f1": {
+        "diff": 0.33788924863556946,
+        "ci95": [
+          0.2964837011973233,
+          0.3837279866786179
+        ],
+        "n": 1122,
+        "all_row_bounds": [
+          0.3378892486355694,
+          0.3378892486355694
+        ]
+      },
+      "evidence_present": {
+        "diff": 0.5098039215686274,
+        "ci95": [
+          0.4629932191092756,
+          0.562810553769364
+        ],
+        "n": 1122,
+        "all_row_bounds": [
+          0.5098039215686274,
+          0.5098039215686274
+        ]
+      }
+    },
+    "access_keepall_dense_vs_recency50_dense": {
+      "judge": {
+        "diff": 0.2736185383244207,
+        "ci95": [
+          0.23063372351224468,
+          0.31934306569343063
+        ],
+        "n": 1122,
+        "all_row_bounds": [
+          0.2736185383244207,
+          0.2736185383244207
+        ]
+      },
+      "f1": {
+        "diff": 0.2867628961669662,
+        "ci95": [
+          0.2473351645155926,
+          0.3282999408583206
+        ],
+        "n": 1122,
+        "all_row_bounds": [
+          0.28676289616696615,
+          0.28676289616696615
+        ]
+      },
+      "evidence_present": {
+        "diff": 0.44028520499108736,
+        "ci95": [
+          0.3943386688401776,
+          0.4925248620549028
+        ],
+        "n": 1122,
+        "all_row_bounds": [
+          0.44028520499108736,
+          0.44028520499108736
+        ]
+      }
+    },
+    "query_awareness_recency50_dense_vs_recency50_recency": {
+      "judge": {
+        "diff": 0.04906333630686886,
+        "ci95": [
+          0.033805074253414495,
+          0.06476783040998399
+        ],
+        "n": 1121,
+        "all_row_bounds": [
+          0.0481283422459893,
+          0.049019607843137254
+        ]
+      },
+      "f1": {
+        "diff": 0.05112635246860326,
+        "ci95": [
+          0.03954368738701369,
+          0.06139402469625547
+        ],
+        "n": 1122,
+        "all_row_bounds": [
+          0.05112635246860321,
+          0.05112635246860321
+        ]
+      },
+      "evidence_present": {
+        "diff": 0.06951871657754011,
+        "ci95": [
+          0.05515832482124617,
+          0.08394230233465202
+        ],
+        "n": 1122,
+        "all_row_bounds": [
+          0.06951871657754011,
+          0.06951871657754011
+        ]
+      }
+    },
+    "dense_vs_jaccard_recency50": {
+      "judge": {
+        "diff": 0.02140945584299732,
+        "ci95": [
+          0.011032929152172377,
+          0.030711267632452854
+        ],
+        "n": 1121,
+        "all_row_bounds": [
+          0.020499108734402853,
+          0.0213903743315508
+        ]
+      },
+      "f1": {
+        "diff": 0.024274284837559307,
+        "ci95": [
+          0.015901250948069767,
+          0.03219428362137835
+        ],
+        "n": 1122,
+        "all_row_bounds": [
+          0.024274284837559265,
+          0.024274284837559265
+        ]
+      },
+      "evidence_present": {
+        "diff": 0.026737967914438505,
+        "ci95": [
+          0.017774509803921566,
+          0.03479705533350935
+        ],
+        "n": 1122,
+        "all_row_bounds": [
+          0.026737967914438502,
+          0.026737967914438502
+        ]
+      }
+    }
+  }
+}
