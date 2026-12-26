@@ -152,6 +152,10 @@ def day_of(stamp):
     return datetime.strptime(stamp[:10], "%Y/%m/%d").date()
 
 
+def timestamp(stamp):
+    return datetime.strptime(stamp, "%Y/%m/%d (%a) %H:%M")
+
+
 def cases(data, cfg, which):
     """The questions of one set, with the user turns of their support sessions."""
     decisions = cfg["decisions"]
@@ -170,15 +174,17 @@ def cases(data, cfg, which):
     built, turns = {}, {}
     for q, x in pool.items():
         sessions, turns[q] = [], set()
+        later_support = False
         for sid in x["answer_session_ids"]:
             i = x["haystack_session_ids"].index(sid)
+            later_support |= timestamp(x["haystack_dates"][i]) > timestamp(x["question_date"])
             said = [t["content"] for t in x["haystack_sessions"][i] if t["role"] == "user"]
             turns[q].update(said)
             sessions.append(dict(sid=sid, day=day_of(x["haystack_dates"][i]), text="\n".join(said)))
         asked = day_of(x["question_date"])
         built[q] = dict(id=q, type=types.get(q), question=x["question"], reference=str(x["answer"]), asked=asked,
                         sessions=sessions, same_day=all(s["day"] == asked for s in sessions),
-                        overlaps_excluded=False)
+                        overlaps_excluded=False, later_support=later_support)
     chosen = [q for q in pool if (q in excluded) == (which == "trial")]
     seen = {}
     for q in chosen:
@@ -307,7 +313,7 @@ def prepare(which, cfg, dataset, private, get_digest):
     protocol = dict(set=which, decisions=cfg["decisions"], model=MODEL, model_digest=digest,
                     dataset_sha256=cfg["dataset_sha256"], nick_followup_sha256=cfg["nick_followup_sha256"],
                     nick_followup_source=cfg["nick_followup_source"], prompt_sha256=prompts, seed=SEED, note_words=NOTE_WORDS,
-                    questions=[{k: c[k] for k in ("id", "type", "same_day", "group", "overlaps_excluded")} for c in questions])
+                    questions=[{k: c[k] for k in ("id", "type", "same_day", "group", "overlaps_excluded", "later_support")} for c in questions])
     if which == "full":
         wanted = {c["id"]: c["type"] for c in questions}
         key, sheet = private / "answer_key.json", private / "reference_sheet.csv"

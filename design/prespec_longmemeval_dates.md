@@ -321,3 +321,7 @@ amendment applies.
    reader call that hits the limit still counts as wrong.
 4. **Section 4, replies with two answers.** A reply that seems to give two answers goes to a person
    who can't see the version, instead of being marked wrong by code.
+
+## Local review addendum, December 25, 2026, before the nine-question pilot
+
+The original predictions and all 118 main questions remain unchanged. Keep both published counts for f0853d11 and report a separate comparison excluding it. Also repeat all paired comparisons for the 78 questions without a labeled support session strictly after the question timestamp, keeping ties. Use full timestamps for this check and calendar dates in prompts. Send unrecognized quantity units and ambiguous bare-number phrases to blinded review. Writer and reader prompts, note length and generation settings remain unchanged. This local addendum awaits coauthor review. No full run until the private key and reference sheet are completed and checked.

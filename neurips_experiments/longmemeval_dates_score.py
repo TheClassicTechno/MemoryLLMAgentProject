@@ -98,6 +98,8 @@ def decide_count(answer, entry):
         return None
     number, unit = found.pop()
     if unit is None:
+        if not re.fullmatch(r"\s*\d+(?:\.\d+)?[.!]?\s*", text):
+            return None
         return any(number == n for n, _ in entry["accepts"])
     return amount(number, unit) in {amount(float(n), u) for n, u in entry["accepts"]}
 
@@ -366,6 +368,8 @@ def score(private=R.PRIVATE, public=R.PUBLIC, name="full"):
     right = {v: {q: judged[q, v][0] for q in ids} for v in R.VERSIONS}
     subsets = {"all": ids, "earlier_session": [q for q in ids if not info[q]["same_day"]],
                "same_day": [q for q in ids if info[q]["same_day"]],
+               "no_later_support": [q for q in ids if not info[q]["later_support"]],
+               "without_f0853d11": [q for q in ids if q != "f0853d11"],
                "without_overlap": [q for q in ids if not info[q]["overlaps_excluded"]]}
     subsets.update({t: [q for q in ids if types[q] == t] for t in ("count", "order", "other")})
     how = lambda v, h: sum(judged[q, v][1] == h for q in ids)  # noqa: E731

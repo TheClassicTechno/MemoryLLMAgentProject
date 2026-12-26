@@ -217,6 +217,14 @@ class Questions(Case):
         c = R.cases(DATA, self.cfg, "full")[0]
         self.assertEqual(c["sessions"][0]["text"], "I fixed the kiln today.\nbye s1")
 
+    def test_later_within_day(self):
+        data = copy.deepcopy(DATA)
+        x = next(r for r in data if r["question_id"] == "o1")
+        for time, expected in [("09:00",False), ("09:01",True)]:
+            x["haystack_dates"][1] = x["question_date"][:-5]+time
+            row = next(c for c in R.cases(data,self.cfg,"full") if c["id"]=="o1")
+            self.assertEqual(row["later_support"],expected)
+
     def test_same_day_groups_and_overlap(self):
         cs = {c["id"]: c for c in R.cases(DATA, self.cfg, "full")}
         self.assertEqual({q: c["same_day"] for q, c in cs.items()}, {"c1": False, "o1": True, "x1": False})
@@ -496,6 +504,10 @@ class ScoringAnswers(unittest.TestCase):
             with self.subTest(answer=answer):
                 self.assertIs(S.decide(answer, entry), want)
 
+    def test_unrecognized_unit_needs_review(self):
+        self.check_all(dict(kind="count", accepts=[[14,"day"]], variants=[]),
+                       [("14 seconds",None),("14 business weeks",None),("14",True),("2 weeks",True)])
+
     def test_counting(self):
         entry = dict(kind="count", accepts=[[21, "day"], [22, "day"]], variants=[])
         self.check_all(entry, [
@@ -672,6 +684,8 @@ class ScoringARun(Case):
         self.assertEqual(r["comparisons"]["earlier_session"]["note_written minus never"]["net"], 2)
         self.assertEqual(r["main_population"], "all")
         self.assertIn("without_overlap", r["comparisons"])
+        for name in ("no_later_support", "without_f0853d11"):
+            self.assertEqual(r["comparisons"][name], r["comparisons"]["all"])
         self.assertEqual(set(r["notes"]), {"plain", "dated"})
 
     def test_notes_that_hit_the_limit_are_reported_for_each_kind(self):
