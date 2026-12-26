@@ -1,0 +1,105 @@
+{
+ "set": "trial",
+ "decisions": {
+  "main_population": "all",
+  "plain_writer_sees_session_date": false,
+  "question_time_resolution": "reader",
+  "date_format": "iso",
+  "question_type_changes": {},
+  "f0853d11_accepts": "as_listed",
+  "answer_key_author": "undecided",
+  "reference_sheet_author": "undecided",
+  "sorters": [
+   "sorter_1",
+   "sorter_2"
+  ]
+ },
+ "model": "qwen3.5:9b",
+ "model_digest": "c97eb11d70b1acdc88af01eef566c1fe4f7fbe93eb1afc06871132f293ff425a",
+ "dataset_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+ "nick_followup_sha256": "5fc6d1578e884a4977b63a8d3821943142cbf2b6d109c9160ae1aa60204f8f49",
+ "nick_followup_source": "origin/related-work-2026 commit 81d445e1a892aede8b20de1ae43f03568aa5b594, copied without edits",
+ "prompt_sha256": {
+  "writer_plain": "4df85ab0ac7911abdde835a3bc8288ba141991501ae3b1cfe5b0046c9af52490",
+  "writer_dated": "edbd6e698752f981b6aa28c0fd2f90a99a33374b0eb38ead0a833cb476d5620f",
+  "reader_never": "1f7a568be666056a039659c17514561beb8adfbd84e3088df70da2abf95cf6d0",
+  "reader_note_written": "1f7a568be666056a039659c17514561beb8adfbd84e3088df70da2abf95cf6d0",
+  "reader_question_answered": "53d58514343b0e3af865d4059e13fb17781e4158596872f660ef0d4fa96d3f60"
+ },
+ "seed": 42,
+ "note_words": 35,
+ "questions": [
+  {
+   "id": "gpt4_b5700ca9",
+   "type": null,
+   "same_day": false,
+   "group": "gpt4_b5700ca9",
+   "overlaps_excluded": false,
+   "later_support": false
+  },
+  {
+   "id": "gpt4_8279ba02",
+   "type": null,
+   "same_day": false,
+   "group": "gpt4_8279ba02",
+   "overlaps_excluded": false,
+   "later_support": false
+  },
+  {
+   "id": "gpt4_468eb063",
+   "type": null,
+   "same_day": false,
+   "group": "gpt4_468eb063",
+   "overlaps_excluded": false,
+   "later_support": false
+  },
+  {
+   "id": "8077ef71",
+   "type": null,
+   "same_day": false,
+   "group": "8077ef71",
+   "overlaps_excluded": false,
+   "later_support": false
+  },
+  {
+   "id": "gpt4_af6db32f",
+   "type": null,
+   "same_day": false,
+   "group": "gpt4_af6db32f",
+   "overlaps_excluded": false,
+   "later_support": false
+  },
+  {
+   "id": "gpt4_7ddcf75f",
+   "type": null,
+   "same_day": false,
+   "group": "gpt4_7ddcf75f",
+   "overlaps_excluded": false,
+   "later_support": false
+  },
+  {
+   "id": "gpt4_a2d1d1f6",
+   "type": null,
+   "same_day": false,
+   "group": "gpt4_a2d1d1f6",
+   "overlaps_excluded": false,
+   "later_support": false
+  },
+  {
+   "id": "gpt4_b0863698",
+   "type": null,
+   "same_day": false,
+   "group": "gpt4_b0863698",
+   "overlaps_excluded": false,
+   "later_support": false
+  },
+  {
+   "id": "gpt4_7bc6cf22",
+   "type": null,
+   "same_day": false,
+   "group": "gpt4_7bc6cf22",
+   "overlaps_excluded": false,
+   "later_support": false
+  }
+ ]
+}
