@@ -64,7 +64,7 @@ def main():
     x = list(range(len(KS)))
     for ax, name in zip(axes, ["LoCoMo", "LongMemEval"]):
         for term, col, mk, lab in [("access", ACCESS, "o", "access"),
-                                   ("query_awareness", QUERY, "s", "query awareness")]:
+                                   ("query_awareness", QUERY, "s", "selector change")]:
             d = [vals[name][k][term] for k in KS]
             y = [v["diff"] for v in d]
             ax.fill_between(x, [v["lo"] for v in d], [v["hi"] for v in d], color=col, alpha=0.18,

@@ -1,0 +1,106 @@
+{
+  "primary_user_prefix": [
+    {
+      "n": 112,
+      "hits": 33,
+      "oracle": 70
+    },
+    {
+      "n": 65,
+      "hits": 25,
+      "oracle": 56
+    },
+    {
+      "n": 114,
+      "hits": 25,
+      "oracle": 77
+    },
+    {
+      "n": 150,
+      "hits": 39,
+      "oracle": 84
+    },
+    {
+      "n": 127,
+      "hits": 16,
+      "oracle": 70
+    },
+    {
+      "n": 82,
+      "hits": 15,
+      "oracle": 58
+    },
+    {
+      "n": 116,
+      "hits": 25,
+      "oracle": 69
+    },
+    {
+      "n": 140,
+      "hits": 32,
+      "oracle": 78
+    },
+    {
+      "n": 102,
+      "hits": 16,
+      "oracle": 65
+    },
+    {
+      "n": 114,
+      "hits": 21,
+      "oracle": 75
+    }
+  ],
+  "secondary_speaker_prefix": [
+    {
+      "n": 112,
+      "hits": 31,
+      "oracle": 70
+    },
+    {
+      "n": 65,
+      "hits": 22,
+      "oracle": 56
+    },
+    {
+      "n": 114,
+      "hits": 16,
+      "oracle": 77
+    },
+    {
+      "n": 150,
+      "hits": 34,
+      "oracle": 84
+    },
+    {
+      "n": 127,
+      "hits": 15,
+      "oracle": 70
+    },
+    {
+      "n": 82,
+      "hits": 16,
+      "oracle": 58
+    },
+    {
+      "n": 116,
+      "hits": 18,
+      "oracle": 69
+    },
+    {
+      "n": 140,
+      "hits": 27,
+      "oracle": 78
+    },
+    {
+      "n": 102,
+      "hits": 20,
+      "oracle": 65
+    },
+    {
+      "n": 114,
+      "hits": 19,
+      "oracle": 75
+    }
+  ]
+}

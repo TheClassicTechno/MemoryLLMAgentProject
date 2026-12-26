@@ -1,4 +1,6 @@
-# December 25 research handoff
+# Research handoff
+
+See the [December 26 audit](AUDIT.md) for the current drafts and the clean-checkout workflow. The original December 25 handoff follows for provenance.
 
 Working draft on review/dec25, based on main 962a232. See KDD2027/main.pdf pp. 6–7. Review draft only. The pilot and missing-verdict table are in Appendix J, pages 14–15. Recheck the provisional claims after independent review.
 

@@ -1,0 +1,124 @@
+{
+  "tokenizer_sha256": "b8be2c30ba5dd723a6d5ee26d013da103d5408d92ddcb23747622f9e48f1d842",
+  "data_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "n": 1122,
+  "raw": 101,
+  "derived": 324,
+  "gain_pp": 19.875222816399287,
+  "ci95": [
+    16.177612083073537,
+    23.80952380952381
+  ],
+  "trace": [
+    {
+      "cid": 0,
+      "n": 112,
+      "cap": 1615,
+      "used": 1614,
+      "next_total": 1638,
+      "kept": 97,
+      "omitted": 87,
+      "raw": 16,
+      "derived": 36
+    },
+    {
+      "cid": 1,
+      "n": 65,
+      "cap": 1528,
+      "used": 1527,
+      "next_total": 1546,
+      "kept": 96,
+      "omitted": 73,
+      "raw": 5,
+      "derived": 27
+    },
+    {
+      "cid": 2,
+      "n": 114,
+      "cap": 1590,
+      "used": 1574,
+      "next_total": 1593,
+      "kept": 94,
+      "omitted": 230,
+      "raw": 7,
+      "derived": 33
+    },
+    {
+      "cid": 3,
+      "n": 150,
+      "cap": 1568,
+      "used": 1567,
+      "next_total": 1592,
+      "kept": 92,
+      "omitted": 174,
+      "raw": 18,
+      "derived": 51
+    },
+    {
+      "cid": 4,
+      "n": 127,
+      "cap": 1331,
+      "used": 1313,
+      "next_total": 1332,
+      "kept": 77,
+      "omitted": 190,
+      "raw": 12,
+      "derived": 25
+    },
+    {
+      "cid": 5,
+      "n": 82,
+      "cap": 1591,
+      "used": 1575,
+      "next_total": 1597,
+      "kept": 91,
+      "omitted": 186,
+      "raw": 9,
+      "derived": 29
+    },
+    {
+      "cid": 6,
+      "n": 116,
+      "cap": 1291,
+      "used": 1282,
+      "next_total": 1298,
+      "kept": 73,
+      "omitted": 195,
+      "raw": 8,
+      "derived": 24
+    },
+    {
+      "cid": 7,
+      "n": 140,
+      "cap": 1384,
+      "used": 1375,
+      "next_total": 1393,
+      "kept": 74,
+      "omitted": 217,
+      "raw": 8,
+      "derived": 27
+    },
+    {
+      "cid": 8,
+      "n": 102,
+      "cap": 1656,
+      "used": 1638,
+      "next_total": 1660,
+      "kept": 101,
+      "omitted": 139,
+      "raw": 8,
+      "derived": 32
+    },
+    {
+      "cid": 9,
+      "n": 114,
+      "cap": 1731,
+      "used": 1720,
+      "next_total": 1738,
+      "kept": 94,
+      "omitted": 161,
+      "raw": 10,
+      "derived": 40
+    }
+  ]
+}

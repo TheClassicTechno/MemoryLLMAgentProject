@@ -1,4 +1,8 @@
-# One paper, ACM review layout
+# KDD 2027 review draft
+
+[Named PDF](main.pdf) · [Standalone source](source.zip) · [Audit and remaining checks](../review_dec25/AUDIT.md)
+
+Run `python review_dec25/build_papers.py` from the project root to build the named paper, the preview and the ACL version and verify both archives. The named paper links to the public project. The preview omits the names and project link.
 
 The canonical text, figures and tables remain in NAACL/submission. Run python3 KDD2027/build.py from the repository root with latexmk, acmart and the ACM bibliography style installed. This builds preview.pdf in a temporary environment and does not alter the source document. Run python3 -m unittest discover -s KDD2027 to verify the conversion. Use python3 KDD2027/build.py --authors path/to/approved.tex only with trusted, approved ACM author and affiliation commands. This generates main.pdf for author review.
 

@@ -1,7 +1,13 @@
 # What Should an Agent Remember? Disentangling Retention from Retrieval in Bounded-Memory Evaluation
 
-Juli Huang (Stanford University). **Paper:** [arXiv:2610.00366](https://arxiv.org/abs/2610.00366). The LaTeX source is in
-[`NAACL/submission/`](NAACL/submission/).
+## Current manuscripts
+
+| Review layout | Paper | Standalone LaTeX |
+|---|---|---|
+| KDD 2027 Datasets and Benchmarks | [Named PDF](KDD2027/main.pdf) | [Source ZIP](KDD2027/source.zip) |
+| ACL | [Anonymous PDF](ACL2027/main.pdf) | [Source ZIP](ACL2027/source.zip) |
+
+Both drafts use the [shared manuscript](NAACL/submission/main.tex). The [earlier preprint](https://arxiv.org/abs/2610.00366) predates these revisions. The [audit](review_dec25/AUDIT.md) explains the changes, public checks and remaining validation. See the [claim-to-source map](review_dec25/CITATIONS.md) for all 45 references.
 
 **How much does retrieval help when two agents remember the same history?** On 470 LongMemEval-S questions, the full-history retriever beat recency by 33.2 percentage points in evidence recall. When both methods read the same 50 most recent turns, the gap fell to 4.0 points. These [December 2026 experiments](#recent-updates-dec-2026) measure evidence recall separately from answer accuracy.
 

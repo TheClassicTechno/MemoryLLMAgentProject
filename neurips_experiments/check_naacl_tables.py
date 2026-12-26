@@ -1,6 +1,6 @@
 """Check the nine hand-laid NAACL tables against the result JSONs.
 
-The tables in NAACL/submission/tables/ other than tab_llm.tex were reformatted by hand for the
+The nine tables listed below were reformatted by hand for the
 two-column ACL layout, so no script regenerates them. This script closes that gap: it parses
 every number in each table body (and the numbers quoted in each caption), looks up the value
 that number is supposed to be, and checks it AT THE PRINTED PRECISION.
@@ -140,6 +140,13 @@ def main() -> int:
     verbose = "-v" in sys.argv
     study = json.loads((RES / "study_results.json").read_text())
     squad = json.loads((RES / "squad_stream_results.json").read_text())
+    # Preserve offline checks without SQuAD source text. The separate replay
+    # in review_dec25/verify_paper.py also checks these against raw inputs.
+    corrected = json.loads((ROOT / "review_dec25/random_control.json").read_text())
+    for source in ("synthetic", "squad"):
+        row = corrected[source]["primary"]
+        if row["hits"] / row["n"] != row["recall"] or row != corrected[source]["runs"][0]:
+            raise ValueError(f"Inconsistent random control for {source}")
     M = study["retention_selection_matrix"]
     cfg = study["config"]
     rep = Report()
@@ -153,6 +160,8 @@ def main() -> int:
     # ---- tab_matrix / tab_uninformative
     for name, cond in (("tab_matrix", "informative"), ("tab_uninformative", "uninformative")):
         def look(r, c, cond=cond):
+            if r == c == "random":
+                return corrected["synthetic"]["primary"]["recall"]
             cell = M[cond][r]
             return cell["oracle"]["retention_rate"] if c == "retention" else cell[c]["recall"]
         cap = grid(rep, name, ret_key, sel_col, look, rets,
@@ -212,7 +221,7 @@ def main() -> int:
 
     # ---- tab_squad
     sc = squad["config"]
-    sq_look = lambda r, c: (squad["matrix"][r]["oracle"]["retention_rate"] if c == "retention"
+    sq_look = lambda r, c: (corrected["squad"]["primary"]["recall"] if r == c == "random" else squad["matrix"][r]["oracle"]["retention_rate"] if c == "retention"
                             else squad["matrix"][r][c]["recall"])
     cap = grid(rep, "tab_squad", ret_key, sel_col, sq_look, rets, list(SEL_COLS.values()) + ["retention"])
     compare_int(rep, "tab_squad", "caption K", first_int(r"K\{=\}(\d+)", cap), sc["k_memory"])

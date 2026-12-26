@@ -62,3 +62,12 @@ results/*.png
 *.synctex.gz
 
 /KDD2027/private-sensitivity.zip
+
+# Local answer text, API verdict caches and private pilot materials
+/results/learned/answer_accuracy_records.jsonl
+/results/naacl/locomo_reader_*.jsonl
+/review_dec25/dates_local.patch
+/review_dec25/retry_two.py
+
+# Earlier local export path. The public archive is ACL2027/source.zip.
+/review_dec25/ACL-source.zip

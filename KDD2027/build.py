@@ -10,6 +10,7 @@ SOURCE = HERE.parent / "NAACL" / "submission"
 
 
 def render(tex, authors=None):
+    named = bool(authors)
     if not authors:
         authors = r"\author{Review draft}\affiliation{\institution{Author details pending}\country{}}"
     elif not all(m in authors for m in (r"\author{", r"\affiliation{", r"\institution{")):
@@ -29,6 +30,8 @@ def render(tex, authors=None):
 \citestyle{acmauthoryear}
 \emergencystretch=1.5em
 """
+    if named:
+        preamble += r"\def\studyrepo{https://github.com/TheClassicTechno/MemoryLLMAgentProject}" + "\n"
     prefix = tex[start:title]
     name = tex[title:tex.index(r"\author{")].replace(r"\\ ", " ")
     text = tex[body:].replace(r'\maketitle','').replace(
