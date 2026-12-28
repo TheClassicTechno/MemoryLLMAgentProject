@@ -7,9 +7,9 @@
 | KDD 2027 Datasets and Benchmarks | [Named PDF](KDD2027/main.pdf) | [Source ZIP](KDD2027/source.zip) |
 | ACL | [Anonymous PDF](ACL2027/main.pdf) | [Source ZIP](ACL2027/source.zip) |
 
-Both drafts use the [shared manuscript](NAACL/submission/main.tex). The [earlier preprint](https://arxiv.org/abs/2610.00366) predates these revisions. The [audit](review_dec25/AUDIT.md) explains the changes, public checks and remaining validation. See the [claim-to-source map](review_dec25/CITATIONS.md) for all 45 references.
+The [December 28 KDD draft](KDD2027/main.pdf) includes the timestamp analysis and chronological reader experiment. Start with page 1, then pages 5–6 for results and limitations. Page 14 gives the reader comparison. Use the [standalone KDD source](KDD2027/source.zip) to rebuild this revision. The ACL layout, shared TeX, [earlier audit](review_dec25/AUDIT.md) and [citation map](review_dec25/CITATIONS.md) cover the previous revision.
 
-**How much does retrieval help when two agents remember the same history?** On 470 LongMemEval-S questions, the full-history retriever beat recency by 33.2 percentage points in evidence recall. When both methods read the same 50 most recent turns, the gap fell to 4.0 points. These [December 2026 experiments](#recent-updates-dec-2026) measure evidence recall separately from answer accuracy.
+**How much does retrieval help when two agents remember the same history?** After excluding sessions dated after each question, dense retrieval beat recency by 31.9 percentage points in complete evidence recall across 470 LongMemEval-S questions with full access. With both methods limited to the latest 50 turns, the gap fell to 4.0 points. The earlier 33.2-point comparison used the supplied histories before filtering.
 
 [Stored LongMemEval results](results/extensions/longmemeval_stream_results.json) · [Run the studies](#running-each-study) · [Rebuild tables](#tables)
 
