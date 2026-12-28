@@ -1,7 +1,7 @@
 \section{Does finding the evidence improve the answer?}
 \label{app:convomem}
 % Source: extensions_dec20/transfer.json and memory_summary.json
-In a separate pilot using ConvoMem \citep{pakhomov2025convomem}, searching the full history instead of the last 50 messages produced 39 more retrieval hits but only seven more exact answers. The comparison holds the questions and the reader fixed.
+In a separate pilot using ConvoMem \citep{pakhomov2025convomem}, searching the full history instead of the last 50 messages produced 39 more retrieval hits but only seven more exact answers. We held the questions and reader fixed to see how often a retrieval gain carried through to an exact answer.
 
 % Source: extensions_dec20/transfer.py, fetch.py and memory_checked.json
 \paragraph{Constructing the histories.}
@@ -9,7 +9,7 @@ We took one question from each of 86 distinct persona IDs in the single-evidence
 
 % Source: extensions_dec20/transfer.py and transfer.json
 \paragraph{Retrieval and reading.}
-Each method returned five messages. Dense retrieval ranked normalized MPNet embeddings by cosine similarity. The lexical baseline used Jaccard similarity between sets of lowercase word tokens. Ties favored earlier messages. We counted a hit when the marked message appeared in the five. For the two dense conditions with reader scores, we gave FLAN-T5-large \citep{chung2024scaling} the question and the ranked messages. We decoded greedily for up to 32 new tokens and compared lowercase word sequences with the reference. This strict measure can reject valid paraphrases.
+We asked each method for five messages. The dense retriever ranked normalized MPNet embeddings by cosine similarity. The lexical baseline used Jaccard similarity between sets of lowercase word tokens. Ties favored earlier messages. A hit required the marked message to appear among those five. For the two dense conditions with reader scores, we gave FLAN-T5-large \citep{chung2024scaling} the question and the ranked messages. We decoded greedily for up to 32 new tokens and compared lowercase word sequences with the reference. This strict measure can reject valid paraphrases.
 
 % Source: extensions_dec20/transfer.json and memory_checked.json
 \begin{table}[ht]
@@ -33,7 +33,7 @@ The marked message lay outside the last 50 messages in 41 cases. Full retrieval 
 
 % Source: chronology_dec21/persona.py and persona.json
 \paragraph{Do the histories share messages?}
-In a separate check, we processed personas in filename order and kept a history only if its question and messages had nonempty token sequences and shared no complete sequence with an earlier retained history. We lowercased the text and compared alphanumeric tokens. Of 56 retained histories, dense retrieval found the marked message in 56 with full access and 30 with the latest 50 messages. BM25 found 53 and 30, respectively, compared with 80 and 44 on all 86 histories. Each search returned five messages. This selection removes exact text overlap across histories but may favor distinctive language. Shared templates can still induce dependence.
+To check for repeated text, we lowercased questions and messages and compared their alphanumeric tokens. We processed personas in filename order. We excluded a history if any sequence was empty or if a whole question or message matched one we had already kept. Of 56 retained histories, dense retrieval found the marked message in 56 with full access and 30 with the latest 50 messages. BM25 found 53 and 30, respectively, compared with 80 and 44 on all 86 histories. Each search returned five messages. This selection removes exact text overlap across histories but may favor distinctive language. Shared templates can still induce dependence.
 
 % Source: api_review/outcomes.json and verify.py
 \paragraph{A second reader.}
@@ -82,7 +82,7 @@ For the 100 updated facts, bounded dense search retrieved every update, but the 
 
 % Source: benchmark_review/natural.py and natural_counts.json
 \paragraph{What changes in human task dialogues?}
-We screened all 1,000 MultiWOZ 2.2 test dialogues \citep{zang-etal-2020-multiwoz}. We kept 763 with at least six user turns and a single final area or weekday value in an eligible field that appeared literally in a user message with a matching annotated state. When several fields qualified, we chose one by hashing the dialogue ID and field name. We asked for the field in its domain without giving its value. A hit required one of two retrieved user messages to meet the literal and state criteria. We excluded system turns. The histories were distinct after text normalization, but speaker independence is unknown.
+We screened all 1,000 MultiWOZ 2.2 test dialogues \citep{zang-etal-2020-multiwoz}. We required at least six user turns and a single final value for an eligible area or weekday field. The value had to appear verbatim in a user message whose annotated state agreed with it. These criteria left 763 dialogues. When several fields qualified, we chose one by hashing the dialogue ID and field name. We asked for the field in its domain without giving its value. A hit required one of two retrieved user messages to meet the literal and state criteria. We excluded system turns. The histories were distinct after text normalization, but speaker independence is unknown.
 
 % Source: benchmark_review/natural_counts.json
 Dense search found a hit in 515 dialogues with full history and 276 with only the last four user turns. In 442 dialogues, the short window contained no qualifying message. Full search found 282 of these. Among the other 321 dialogues, dense search found 233 hits with full history and 276 with the short window. Expanding the candidate set can displace a recent match from the top two even when its score stays fixed. This exploratory subset favors recent evidence by construction. Literal overlap can miss paraphrases or count incidental mentions. We measured retrieval only.

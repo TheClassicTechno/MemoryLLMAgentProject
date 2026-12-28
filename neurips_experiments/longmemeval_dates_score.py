@@ -59,9 +59,13 @@ QUANTITY = re.compile(r"(\d+(?:\.\d+)?)(?:[\s-]*(day|week|month|year|hour|minute
 HEDGE = re.compile(r"\b(?:not|no|never|more|less|over|under|least|most|between|nearly|almost|half|quarter|unknown|unclear)\b|n't\b")
 
 
+# A reply that may be saying it doesn't know (Amendment 4, point 1).
+UNSURE = re.compile(r"\b(?:unknown|unclear|unsure|uncertain|unable|cannot|can ?not|insufficient|without|no|none|nothing)\b|n[’']t\b")
+
+
 def digits(text):
     """Lower-case the text and turn number words into digits, including 'a week' into '1 week'."""
-    text = str(text).lower()
+    text = re.sub(r"\b(\d+)[ -]1/2\b(?!/)", r"\1.5", str(text).lower())  # not a date (Amendment 4, point 2)
     for i, ten in enumerate(TENS):
         for j, one in enumerate(ONES[1:10], 1):
             text = re.sub(rf"\b{ten}[ -]{one}\b", str(20 + 10 * i + j), text)
@@ -121,7 +125,7 @@ def decide_pick(answer, entry):
         return False
     # A longer reply that names only a wrong option may give the right one in other words (Amendment 2, point 1).
     named = set(find_names(answer, {"right": entry["correct"], "wrong": entry["others"]}))
-    if named != {"right"} or re.search(r"\b(?:not|neither|never)\b|n't\b", str(answer).lower()):
+    if named != {"right"} or UNSURE.search(str(answer).lower()) or re.search(r"\b(?:not|neither|never)\b", str(answer).lower()):
         return None
     return True
 
@@ -129,7 +133,7 @@ def decide_pick(answer, entry):
 def decide_list(answer, entry):
     named = find_names(answer, dict(enumerate(entry["items"])))
     turned = re.search(r"\b(?:after|preceded|before|not|earlier|later)\b|n't\b", str(answer).lower())
-    if turned or sorted(named) != list(range(len(entry["items"]))):
+    if turned or UNSURE.search(str(answer).lower()) or sorted(named) != list(range(len(entry["items"]))):
         return None
     return named == sorted(named)
 

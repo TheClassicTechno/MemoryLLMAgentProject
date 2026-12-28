@@ -1,0 +1,56 @@
+diff --git a/neurips_experiments/longmemeval_dates_score.py b/neurips_experiments/longmemeval_dates_score.py
+index 8ecd258..7d0d783 100644
+--- a/neurips_experiments/longmemeval_dates_score.py
++++ b/neurips_experiments/longmemeval_dates_score.py
+@@ -60,7 +60,7 @@ HEDGE = re.compile(r"\b(?:not|no|never|more|less|over|under|least|most|between|n
+
+
+ # A reply that may be saying it doesn't know (Amendment 4, point 1).
+-UNSURE = re.compile(r"\b(?:unknown|unclear|unsure|uncertain|unable|cannot|can ?not|insufficient|without|no|none|nothing)\b|n[’']t\b")
++UNSURE = re.compile(r"\b(?:unknown|unclear|unsure|uncertain|unable|cannot|can ?not|insufficient|without|no|none|nothing|ambiguous|lack(?:s|ing)?|hard to tell|impossible to tell|undetermined|indeterminate|inconclusive|unavailable|missing|undecidable|perhaps|maybe)\b|n[’']t\b")
+
+
+ def digits(text):
+@@ -86,6 +86,9 @@ def is_unknown(answer):
+
+ def decide(answer, entry):
+     """True, False, or None when a person has to decide."""
++    # An approved positive number must not match a signed value after normalization.
++    if entry["kind"] == "count" and re.search(r"(?<!\w)[−-]\s*\d|[¼½¾⅐-⅞]", str(answer)):
++        return None
+     if norm(answer) in {norm(v) for v in entry.get("variants", [])}:
+         return True
+     if is_unknown(answer):
+@@ -96,7 +99,11 @@ def decide(answer, entry):
+
+
+ def decide_count(answer, entry):
+-    text = DATES.sub(" ", digits(answer))
++    text = digits(answer)
++    # Other fractions can disappear as dates, leaving a false integer match.
++    if re.search(r"\d[\s-]+(?:and\s+)?\d+\s*/\s*\d+", text):
++        return None
++    text = DATES.sub(" ", text)
+     found = {(float(n), unit or None) for n, unit in QUANTITY.findall(text)}
+     if HEDGE.search(text) or len({amount(*f) for f in found}) != 1:
+         return None
+diff --git a/tests/test_longmemeval_dates.py b/tests/test_longmemeval_dates.py
+index 913418d..b3568df 100644
+--- a/tests/test_longmemeval_dates.py
++++ b/tests/test_longmemeval_dates.py
+@@ -559,6 +559,15 @@ class ScoringAnswers(unittest.TestCase):
+             ("Unknown for kiln, glaze and fig", None), ("Unknown. The notes mention kiln, glaze and fig without dates.", None),
+             ("Unclear: glaze, kiln, fig", None), ("unknown", False), ("kiln, glaze, fig", True), ("glaze, kiln, fig", False)])
+
++    def test_ambiguous_replies(self):
++        self.check_all(dict(kind="pick", correct=["zither"], others=["lathe"], variants=[]), [
++            ("Hard to tell. Zither", None), ("Zither? I lack dates.", None),
++            ("Zither was mentioned, but the order is ambiguous.", None), ("Zither", True)])
++        self.check_all(dict(kind="count", accepts=[[5,"week"]], variants=["5 weeks"]), [
++            ("5 1/4 weeks", None), ("5 3/4 weeks", None), ("5½ weeks", None),
++            ("-5 weeks", None), ("−5 weeks", None), ("5 weeks", True),
++            ("5 1/2 weeks", False), ("5 weeks from 1/2/2030", True)])
++
+     def test_one_half_is_not_a_date(self):
+         self.check_all(dict(kind="count", accepts=[[5.5, "week"]], variants=[]), [
+             ("5 1/2 weeks", True), ("About 5 1/2 weeks", True), ("5-1/2 weeks", True), ("4 1/2 weeks", False), ("5 weeks", False),

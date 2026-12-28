@@ -2,6 +2,8 @@
 
 The Stanford Agentic Reviewer PDF is dated December 22 and evaluates the KDD version. I edited the later shared manuscript on review/dec25, starting at dad2d8c. The review is AI-generated. Its suggestions were checked against code, results and sources. The two PDFs are alternative layouts of one paper. Each source archive contains no responses, raw data or reviewer key.
 
+The [December 27 follow-up](../review_dec27/README.md) supersedes the counts below for the current build. The new ACL draft has 23 pages, KDD has 18 and the bibliography includes EMBER as a 46th source. The checksum file tracks the current build.
+
 ## What changed
 
 | Reviewer issue | Evidence and decision |

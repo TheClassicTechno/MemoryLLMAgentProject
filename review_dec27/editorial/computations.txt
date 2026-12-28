@@ -1,0 +1,10 @@
+Run from the review worktree with the project Python environment.
+python chronology_dec21/matched.py | cmp - chronology_dec21/matched.json
+python review_dec27/finish_reader.py
+python review_dec27/check.py
+python review_dec27/verify_reader.py
+python review_dec25/verify_paper.py --public
+make check-tables
+shasum -a 256 -c review_dec25/AUDIT.sha256
+
+squad_ceiling.csv records the unrounded SQuAD cells used to audit the caption. The input is results/neurips/squad_stream_results_task3.json, matrix[retention]['dense']. A tie requires exact equality in that stored cell.

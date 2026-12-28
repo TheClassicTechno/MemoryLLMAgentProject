@@ -9,6 +9,9 @@ class Layout(unittest.TestCase):
     def test_unchanged_content(self):
         preview = render(self.original)
         self.assertNotIn("Anonymous ACL submission", preview)
+        self.assertEqual(preview.count(r"\Description{"), 3)
+        self.assertIn(r"\keywords{", preview)
+        self.assertIn(r"\ccsdesc", preview)
         self.assertIn("Author details pending", preview)
         self.assertEqual(self.original.split(r"\end{abstract}")[0].split(r"\begin{abstract}")[1],
                          preview.split(r"\end{abstract}")[0].split(r"\begin{abstract}")[1])

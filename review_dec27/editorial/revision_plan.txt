@@ -1,0 +1,11 @@
+Editorial plan | December 27
+
+1. Abstract and introduction (S1, S2, W1, W2). Retain the title and opening example. Introduce the difference between access and ranking through the 470 timestamp-filtered questions. Distinguish the latest token F1 comparison from the earlier judge result.
+2. Related work (W2, C2). Organize by the quantity each study measures. Preserve the citations and the third-person reference to Huang. Explain the differences from EMBER and LRE without claiming a new retention algorithm.
+3. Method and design (S2, W3). Explain the annotated target and two budgets before the equations. Tie the choice of controls and readers to the questions they can answer. Keep the existing schematic and quantitative figures.
+4. Main findings and captions (S3, W4, W5). Shorten the research questions, scope the SQuAD ceiling to recency retention and clarify all control conditions. Separate retention, retrieval, reader correctness and support for rewritten memories. Keep all measured values and uncertainty estimates.
+5. Discussion, limitations and ethics (W7, C1). Return to the opening case. State which decisions follow from the evidence. Keep restrictions on interpretation, human work and disclosure visible.
+6. Appendices (W5, W6). Edit the synthetic, dialogue, reader, timing and sensitivity sections including chronology.tex, roundtwo.tex and convomem.tex. Preserve exact prompt text, outcome definitions, failed predictions, and the distinction between the pilot and planned study.
+7. Final checks (C1–C3). Apply the Humanizer checklist to the full text. Compare source numbers and citations, rebuild both layouts and their standalone archives, inspect pagination, fonts, anonymity and references, and refresh traceability files as needed.
+
+All seven stages were completed locally on December 28 before publication of the revised drafts. The editorial pass involved no new study, venue change, author change or conference submission.

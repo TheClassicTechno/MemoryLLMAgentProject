@@ -548,6 +548,23 @@ class ScoringAnswers(unittest.TestCase):
             ("The lathe demonstration came first", None), ("The lathe demonstration.", False), ("lathe demonstration", False),
             ("The evening pottery class", True), ("The evening pottery class came first", True)])
 
+    def test_replies_that_may_say_unknown_go_to_a_person(self):
+        pick = dict(kind="pick", correct=["zither"], others=["lathe"], variants=[])
+        self.check_all(pick, [
+            ("Unknown. The notes only mention the zither.", None), ("Unknown, only the zither is mentioned", None),
+            ("The notes cannot confirm when the zither was bought", None), ("I can’t tell, but the zither is mentioned", None),
+            ("There is no date for the zither", None), ("unknown", False), ("The zither", True), ("The zither came first", True)])
+        order = dict(kind="list", items=[["kiln"], ["glaze"], ["fig"]], variants=[])
+        self.check_all(order, [
+            ("Unknown for kiln, glaze and fig", None), ("Unknown. The notes mention kiln, glaze and fig without dates.", None),
+            ("Unclear: glaze, kiln, fig", None), ("unknown", False), ("kiln, glaze, fig", True), ("glaze, kiln, fig", False)])
+
+    def test_one_half_is_not_a_date(self):
+        self.check_all(dict(kind="count", accepts=[[5.5, "week"]], variants=[]), [
+            ("5 1/2 weeks", True), ("About 5 1/2 weeks", True), ("5-1/2 weeks", True), ("4 1/2 weeks", False), ("5 weeks", False),
+            ("five and a half weeks", None)])
+        self.check_all(dict(kind="count", accepts=[[21, "day"]], variants=[]), [("21 days (3/4 to 3/25)", True), ("21 days, from 1/2/2030", True)])
+
     def test_full_list(self):
         self.check_all(dict(kind="list", items=[["kiln", "oven"], ["glaze"], ["fig"]], variants=[]), [
             ("Kiln, glaze, fig", True), ("1. oven 2. glaze 3. fig", True), ("glaze, kiln, fig", False),

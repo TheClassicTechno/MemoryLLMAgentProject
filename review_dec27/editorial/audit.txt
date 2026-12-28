@@ -1,0 +1,23 @@
+Manuscript audit | December 27 | review/dec27
+
+S1. The latest local ACL and named KDD drafts both contain today's five-condition LoCoMo replay, including the Table 19 scores, and the revised LongMemEval timestamp analysis. The draft on origin/main at f1a550c predates both.
+S2. The opening address example and Figure 1 identify the two decisions. The paper measures the effect of switching selectors on a fixed store. The synthetic generator isolates eviction by making the designated target easy to recognize.
+S3. The paper already acknowledges sensitivity to overlapping histories, uses appropriate conversation resampling for LoCoMo, and separates automatic coverage from the earlier human assessment of unbounded observations.
+
+W1. The summary mentions the earlier 4.9-point change in automatic judgments. It omits the chronology-controlled follow-up, which uses a different outcome. Readers may mistake one result for a validation of the other. The abstract should lead with the matched comparison and make the endpoint explicit.
+W2. The introduction repeats the distinction without promptly showing its size on natural dialogue. Several related-work paragraphs read as lists. Group prior work by what can be observed before a reader answers, what the reader receives, and what it uses. Keep the specific overlap with EMBER, LRE and the previous benchmark explicit.
+W3. The definitions jump into notation. Distinguish a labeled turn from all information sufficient for an answer. Reconnect storage capacity K and display capacity k to Figure 1. The identity is path dependent.
+W4. The SQuAD caption overgeneralizes. Only the recency store among the tested bounded stores lets dense retrieval reach the exact retention ceiling. The generator-specific argument also needs its informative-query condition. Uninformative queries do not saturate the ceiling.
+W5. Several result paragraphs stack percentages for different denominators. The LoCoMo account mixes estimates of coverage, lexical containment and semantic support. The word budget and the separate hard tokenizer cap need distinct names. The reader run enforced a ceiling, not equal prompt lengths.
+W6. The chronology appendix carries many estimates in a single paragraph. Explain the original 470, the 430 with available labels, and the smaller overlap-filtered cohorts separately. Distinguish the 283 multi-session subset and the prospective 118-question date analysis. ConvoMem and MultiWOZ test different aspects of evidence access.
+W7. The discussion would benefit from returning to the relocation example. Explain why a retained turn can still fail to answer the question and why a stale value can confuse the reader. Keep human verification and the full date experiment pending.
+
+C1. Preserve venue templates, author metadata, anonymous treatment of prior work, original prompts, citations, equation labels, and AI-use disclosure. Healthcare examples in the general format checklist are unrelated to this benchmark. Apply the writing and organization guidance without introducing clinical claims.
+C2. The bibliography and manuscript each have the same 46 citation keys. This is a resolution check. A complete independent check of the original 1966 scan remains unverified as recorded in the citation map.
+C3. Style review found repeated uses of “matters”, crowded parentheticals, and formulaic transitions. Keep mathematical align environments and table dashes denoting unavailable values. No doubled words or prose placeholders surfaced in the automated screen.
+
+Verification performed before editing
+- Timestamp-filtered retrieval regenerated from the local source and MPNet vectors and matched chronology_dec21/matched.json byte for byte.
+- Rescoring saved reader replies reproduced the stored follow-up results. No new model calls. The 20 table entries and six dense-versus-recency estimates and endpoints passed review_dec27/verify_reader.py.
+- review_dec27/check.py passed. make check-tables verified 253 values. review_dec25/verify_paper.py --public checked 246 additional entries. The existing checksum manifest passed.
+- In the existing PDFs the ACL conclusion appears on page 8 and the KDD conclusion on page 6. Font inspection found no unembedded or Type 3 fonts. Any new layout will require fresh checks.

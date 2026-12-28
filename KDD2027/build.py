@@ -20,12 +20,12 @@ def render(tex, authors=None):
     body = tex.index(r"\begin{document}")
     if tex.count(r"\maketitle") != 1 or tex.count(r"\end{abstract}") != 1:
         raise ValueError("Unexpected source layout")
-    preamble = r"""\documentclass[sigconf,review]{acmart}
+    preamble = r"""\documentclass[sigconf,review,balance=false]{acmart}
 \acmConference[KDD 2027]{KDD 2027 Datasets and Benchmarks Track}{2027}{Review draft}
 \setcopyright{none}
 \acmDOI{}
 \acmISBN{}
-\settopmatter{printacmref=false}
+\settopmatter{printacmref=true}
 \acmYear{2027}
 \citestyle{acmauthoryear}
 \emergencystretch=1.5em
@@ -38,6 +38,21 @@ def render(tex, authors=None):
         r'\end{abstract}',r'\end{abstract}'+'\n'+r'\maketitle')
     text = text.replace(r'\bibliography{custom}',r'\bibliographystyle{ACM-Reference-Format}'+'\n'+r'\bibliography{custom}')
     text = text.replace(r"}+\textsc{", r"}+\allowbreak\textsc{")
+    metadata = r"""\ccsdesc[500]{Information systems~Retrieval effectiveness}
+\ccsdesc[300]{Computing methodologies~Natural language processing}
+\keywords{agent memory, evidence retrieval, evaluation, conversational question answering}
+"""
+    text = text.replace(r'\maketitle', metadata + r'\maketitle')
+    descriptions = [
+        'The stream feeds a bounded store before the query arrives. The selector then passes a subset to the reader. A separate path allows full history search.',
+        'Three panels show recall by memory budget and delay, then separate a 15.5 point selector gain from 53.2 additional points due to access. Old targets disappear from a recency buffer.',
+        'For LoCoMo and LongMemEval, the plots compare selection gains at fixed access with gains from full access as the store grows. At 50 turns, full access contributes more along the bounded-first path.'
+    ]
+    for start, desc in zip(['The agent decides', 'Required-fact recall under', 'Gain from dense over'], descriptions):
+        anchor = r'\caption{' + start
+        if text.count(anchor) != 1:
+            raise ValueError('Check the figure description for ' + start)
+        text = text.replace(anchor, r'\Description{' + desc + '}\n' + anchor)
     return preamble+prefix+name+authors+'\n'+text
 
 

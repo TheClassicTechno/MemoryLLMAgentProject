@@ -2,12 +2,16 @@
 
 ## Current manuscripts
 
+See the [December 27 review](review_dec27/README.md) for the updated timestamp analysis, overlap diagnostics and open checks. The [chronological reader study](review_dec27/paired_protocol.md) has [automatic results](review_dec27/reader_results.json) and a [selected-results reproduction archive](review_dec27/anonymous-reproduction.zip).
+
 | Review layout | Paper | Standalone LaTeX |
 |---|---|---|
 | KDD 2027 Datasets and Benchmarks | [Named PDF](KDD2027/main.pdf) | [Source ZIP](KDD2027/source.zip) |
 | ACL | [Anonymous PDF](ACL2027/main.pdf) | [Source ZIP](ACL2027/source.zip) |
 
-The [December 28 KDD draft](KDD2027/main.pdf) includes the timestamp analysis and chronological reader experiment. Start with page 1, then pages 5–6 for results and limitations. Page 14 gives the reader comparison. Use the [standalone KDD source](KDD2027/source.zip) to rebuild this revision. The ACL layout, shared TeX, [earlier audit](review_dec25/AUDIT.md) and [citation map](review_dec25/CITATIONS.md) cover the previous revision.
+For a quick read, start with page 1 of the KDD draft, then pages 5–6 for results and limitations. Page 14 gives the reader comparison. See the [December 28 verification report](review_dec27/editorial/final_checks.md) for checks and outstanding work.
+
+Both drafts use the [shared manuscript](NAACL/submission/main.tex). The [earlier preprint](https://arxiv.org/abs/2610.00366) predates these revisions. The [audit](review_dec25/AUDIT.md) explains the changes, public checks and remaining validation. See the [claim-to-source map](review_dec25/CITATIONS.md) for all 46 references.
 
 **How much does retrieval help when two agents remember the same history?** After excluding sessions dated after each question, dense retrieval beat recency by 31.9 percentage points in complete evidence recall across 470 LongMemEval-S questions with full access. With both methods limited to the latest 50 turns, the gap fell to 4.0 points. The earlier 33.2-point comparison used the supplied histories before filtering.
 

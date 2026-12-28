@@ -14,6 +14,6 @@ Retention & \textsc{rand} & \textsc{rec} & \textsc{qry} & \textsc{dns} & \textsc
 \textsc{type-oracle}$^{\dagger}$ & 43.7 & 41.2 & 70.3 & 70.3 & 70.3 & 70.3 \\
 \bottomrule
 \end{tabular}
-\caption{Required-fact recall (\%) under \emph{informative} queries, $K{=}5$, $k{=}3$, 600 queries per cell on the same 300 episodes. Random admission and random selection use separate seeds (Appendix~\ref{app:generator}). Columns are selection rules (\textsc{rand}: \textsc{random}, \textsc{rec}: \textsc{recency}, \textsc{qry}: \textsc{query}, \textsc{dns}: \textsc{dense}, \textsc{orc}: \textsc{oracle}); Ret.\ is the retention rate, the fraction of queries whose target survived retention and upper-bounds every entry in its row. $^{\dagger}$\textsc{type-oracle} reads the generator's labels and is privileged, not implementable by an agent. The 100\% entries are a construction ceiling, not a performance result: an informative query token-matches exactly one fact, so selection is exactly solvable when nothing was discarded.}
+\caption{Recall (\%) for informative queries ($K{=}5$, $k{=}3$). We use 600 queries per cell from the same 300 episodes. Columns show random selection, recency, Jaccard, dense retrieval and oracle selection. Ret.\ gives the fraction of targets retained and bounds recall in that row. The type oracle ($\dagger$) uses privileged labels. A unique slot identifies each target, so perfect recall with full access follows from the construction. Random admission and selection use separate seeds (Appendix~\ref{app:generator}).}
 \label{tab:matrix}
 \end{table}

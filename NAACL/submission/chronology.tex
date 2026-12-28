@@ -5,7 +5,7 @@
 We revisited all 470 answerable LongMemEval-S questions \citep{wu2025longmemeval} after inspecting their timestamps. We first reproduced every original dense and recency hit indicator at $K{=}50$. We then removed sessions dated later than each question before rebuilding the stores and ranking the turns. We kept the three sessions tied with their question's timestamp. We used the original session order to resolve ties.
 
 % Source: chronology_dec21/results.json, losses
-In 69 histories the last session postdated the question. Removing these sessions dropped 64 marked turns. Of the affected questions, 22 lost some required turns and 18 lost all of them. For the main sensitivity check we counted each of these 40 questions as a miss, since no retriever could recover every original label. Among the remaining 430 questions the dense selector's gain over recency in the same 50-turn store was 4.42 pp. A timestamp conflict need not mean that an answer leaked to a reader.
+In 69 histories the last session postdated the question. Removing these sessions dropped 64 marked turns. Of the affected questions, 22 lost some required turns and 18 lost all of them. For complete recall we counted each of these 40 questions as a miss, since no retriever could recover every original label. Among the remaining 430 questions the dense selector's gain over recency in the same 50-turn store was 4.42 pp. A timestamp conflict need not mean that an answer leaked to a reader.
 
 % Source: chronology_dec21/results.json, truncated
 \begin{table}[ht]
@@ -39,7 +39,60 @@ These comparisons are exploratory. We make no significance claim across the grid
 
 % Source: review_dec25/chronology.json
 \paragraph{Paired uncertainty after overlap removal.}
-Sorting by the unprefixed hash retained 65 of 430 histories. These included 18 multi-session, 12 temporal, 11 update and 24 single-session questions. Of the 65, 28 required one turn, 29 required two, three each required three and five, and two required six. The 50-turn store retained complete evidence in five cases. Dense retrieval found all five and recency found none. Against bounded recency, dense retrieval gained $40.0$ pp $[29.2,52.3]$ with full history and $7.7$ pp $[1.5,15.4]$ with matched access on complete recall. Averaging the fraction of required turns exposed within each question gave gains of $52.4$ pp $[41.9,62.9]$ and $12.6$ pp $[6.2,20.3]$. Excluding the two six-turn questions left 63 histories. Complete-recall gains were $41.3$ pp $[30.2,54.0]$ and $7.9$ pp $[1.6,15.9]$. Mean turn-recall gains were $53.5$ pp $[42.6,64.3]$ and $13.0$ pp $[6.2,20.6]$, respectively. We used 10,000 paired bootstrap samples of selected histories (seed 42). These exploratory intervals condition on a single order and assume independent retained histories. The order ranges above show how much the cohort choice matters.
+Sorting by the unprefixed hash left 65 of 430 histories. They covered 18 multi-session questions, 12 temporal questions, 11 updates and 24 single-session questions. The support sets contained one turn for 28 questions, two for 29, three for three, five for three and six for two. Only five complete sets survived in the latest 50 turns. Dense retrieval found all five. Recency found none.
+
+% Source: review_dec25/chronology.json
+We compared dense retrieval with bounded recency, first using full history and then the same 50 turns. The gains in complete recall were $40.0$ pp $[29.2,52.3]$ and $7.7$ pp $[1.5,15.4]$, respectively. For mean turn recall they were $52.4$ pp $[41.9,62.9]$ and $12.6$ pp $[6.2,20.3]$.
+
+% Source: review_dec25/chronology.json
+The two six-turn sets cannot fit on a five-turn display. Excluding them left 63 histories. In the same order, gains in complete recall were $41.3$ pp $[30.2,54.0]$ and $7.9$ pp $[1.6,15.9]$. Gains in mean turn recall were $53.5$ pp $[42.6,64.3]$ and $13.0$ pp $[6.2,20.6]$. We drew 10,000 paired bootstrap samples of histories (seed 42). These exploratory intervals assume independent retained histories and condition on one exclusion order. Varying the order changes the sample itself.
 
 \paragraph{Reproduction and availability.}
 \ifdefined\studyrepo The \href{\studyrepo}{project repository}\else The replication package\fi{} includes scripts and aggregate results. Conversation counts reproduce the paired reader differences, intervals and missing-verdict bounds. Checking individual answers requires separate predictions and judgments. The synthetic grid uses fixed embeddings and reranker scores. Rebuilding the dialogue grids requires upstream histories and model files. The chronology replay checks the source digest and original hits before truncation. We omit private annotations and restricted conversation text.
+
+\paragraph{Matched comparisons.}
+Table~\ref{tab:matchedtime} keeps the original labels in each denominator. Mean turn recall averages the fraction of marked turns displayed for each question, including partial hits when some labels postdate the question. We computed these descriptive results after the original evaluation.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Sample & $n$ & Fit & Recent & Dense \\
+\midrule
+Original & 470 & 30 & 1 & 20 \\
+Time-valid & 470 & 30 & 1 & 20 \\
+All labels available & 430 & 30 & 1 & 20 \\
+Fixed exclusion order & 65 & 5 & 0 & 5 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Full history} & \multicolumn{2}{c}{Latest 50}\\
+Selector & All & Mean & All & Mean \\
+\midrule
+Recency & 1 & 0.21 & 1 & 0.21 \\
+BM25 & 242 & 62.50 & 23 & 10.93 \\
+Dense & 151 & 46.07 & 20 & 9.15 \\
+Fusion & 208 & 59.12 & 24 & 11.18 \\
+\bottomrule
+\end{tabular}
+\caption{Above, complete hits on the latest 50 turns. Fit counts retained sets of at most five turns. Below, complete hits (All) and mean turn recall (Mean, \%) on the same 470 timestamp-filtered histories.}
+\label{tab:matchedtime}
+\end{table}
+
+\paragraph{Which histories survive?}
+% Source: chronology_dec21/matched.json
+Among 430 histories with available labels, the median age of the oldest labeled session was 7.96 days at question time. Across 100 exclusion orders this median ranged from 4.64 to 10.41 days. The number of single-turn sets ranged from 17 to 33. Multi-session questions numbered 10--25, temporal questions 8--21 and updates 4--18. The accompanying records give all type and support-size counts by order.
+
+\paragraph{Shared sessions and transfer.}
+% Source: chronology_dec21/matched.json
+We connected histories sharing an identical ordered sequence of roles and messages in any session. All 470 supplied histories belong to one connected component. After timestamp filtering, 468 remain connected and two stand alone. The 430 histories with available labels remain connected. A split of the supplied histories keeping all shared sessions together would leave no test set. A shared session may contain no answer. Still, excluding duplicate answer text leaves other shared sessions in the split.
+
+% Source: review_dec25/refit.json, review_dec25/retention.json
+The logistic rule scores each turn from its embedding, speaker role and the logarithm of one plus word count. Keeping the highest 50 scores with ties favoring recent turns is equivalent to dropping the lowest score after each overflow. This uses no future turns at admission. Learned Relevance Eviction \citep{lia2026lre} uses domain-specific training signals and token budgets. Its published scores cannot establish a comparison at 50 turns on this split. Our transfer result tests a frozen rule on another corpus. A matched reimplementation remains open.
+
+\paragraph{Evidence accounting.}
+% Source: chronology_dec21/matched.json, review_dec27/reader_results.json
+Of 470 questions, 40 lost annotated turns at the timestamp cutoff. The bounded store lost support for another 400. All 30 surviving sets fit on the display. Dense retrieval missed ten and displayed 20. With full history there were no storage losses, but five sets exceeded the display budget. Dense retrieval missed 274 feasible sets and displayed 151. On LoCoMo, all 1,122 single labels were available. The raw buffer kept 101, all feasible, and dense search displayed 80. The 21 misses after retention and 1,021 losses before selection concern identities. Equivalent information may occur elsewhere, and an exposed turn may be insufficient. Answer correctness requires a separate assessment.

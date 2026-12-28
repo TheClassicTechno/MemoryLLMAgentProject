@@ -14,6 +14,6 @@ Retention & \textsc{rand} & \textsc{rec} & \textsc{qry} & \textsc{dns} & \textsc
 \textsc{type-oracle}$^{\dagger}$ & 64.0 & 69.3 & 86.3 & 87.7 & 89.3 & 89.3 \\
 \bottomrule
 \end{tabular}
-\caption{Column abbreviations as in Table~\ref{tab:matrix}. The same grid on \emph{real SQuAD text}: recall (\%) of the answer-bearing sentence, 300 questions from SQuAD v1.1 dev, $K{=}5$, $k{=}3$. Each stream mixes the target paragraph's sentences with sentences from unrelated paragraphs, so nothing marks the distractors. The retention ceiling holds in all 25 cells. Unlike the synthetic benchmark \textsc{dense} now beats \textsc{query}, yet under a bounded buffer it still only reaches the ceiling, never past it.}
+\caption{Recall (\%) of the answer-bearing sentence for 300 questions from SQuAD v1.1 development data ($K{=}5$, $k{=}3$). Each stream mixes sentences from the target paragraph with unmarked distractors from unrelated paragraphs. Dense retrieval finds every surviving target in the recency store. It falls short of the ceiling in the other stores. The retention bound holds in all 25 cells. Abbreviations follow Table~\ref{tab:matrix}.}
 \label{tab:squad}
 \end{table}
