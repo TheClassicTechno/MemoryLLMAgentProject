@@ -2,6 +2,10 @@
 
 ## Current manuscripts
 
+[Storage and display sweep](chronology_dec21/BUDGET.md) · [Figure 4](NAACL/submission/fig_budget.pdf) · [Aggregate results](chronology_dec21/budget.json)
+
+At a 50-turn storage cap, doubling the display from five to ten turns gave dense retrieval six more complete evidence sets. At 400 turns it added 42. The relative benefit of expanding storage or display depended on the selector and which histories we kept. See the KDD draft on pages 6 and 17–18 or the ACL draft on pages 7 and 23.
+
 See the [December 27 review](review_dec27/README.md) for the updated timestamp analysis, overlap diagnostics and open checks. The [chronological reader study](review_dec27/paired_protocol.md) has [automatic results](review_dec27/reader_results.json) and a [selected-results reproduction archive](review_dec27/anonymous-reproduction.zip).
 
 | Review layout | Paper | Standalone LaTeX |

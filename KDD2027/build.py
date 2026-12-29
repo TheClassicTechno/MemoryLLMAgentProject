@@ -53,6 +53,9 @@ def render(tex, authors=None):
         if text.count(anchor) != 1:
             raise ValueError('Check the figure description for ' + start)
         text = text.replace(anchor, r'\Description{' + desc + '}\n' + anchor)
+    text = text.replace(r'\caption{Storage and display limits',
+                        r'\Description{Complete recall rises with storage for both selectors. The gap between five and ten displayed turns grows as more evidence survives.}' + '\n' +
+                        r'\caption{Storage and display limits')
     return preamble+prefix+name+authors+'\n'+text
 
 

@@ -44,7 +44,7 @@ Suppose a user asks which city they lived in before moving. An agent that kept o
 
 We call the choice of what to keep \emph{retention} and the choice of what to show the reader \emph{selection}. Agent memory systems combine these decisions in different ways \citep{park2023generative,packer2023memgpt,zhong2024memorybank}. Published LoCoMo comparisons also vary how much context the reader receives \citep{chhikara2025mem0,xu2025amem}. A developer choosing a retriever for a fixed memory needs to know how much it helps when both methods can search the same messages.
 
-On LongMemEval-S, dense retrieval beat recency by 31.9 percentage points (pp) in complete evidence recall when only dense retrieval could search the full history available at question time. When both searched the latest 50 turns, the gap fell to 4.0 pp.
+On LongMemEval-S, dense retrieval beat recency by 31.9 percentage points (pp) in complete evidence recall when only dense retrieval could search the full history available at question time. When both searched the latest 50 turns, the gap fell to 4.0 pp. We also vary how many turns the agent stores and how many it shows. The two limits affect different failures.
 
 WhenLoss and ContextFact use reader performance to diagnose memory failures \citep{yu2026whenloss,huang2026contextfact}. For verbatim messages, we can first check which annotated turns survived. We cross five retention rules with five selectors on identical synthetic streams (Figure~\ref{fig:schematic}). We vary the delay between a fact and its query and remove identifying words from the query to test for shortcuts. We then ask when two language models can use the evidence they receive.
 
@@ -323,6 +323,9 @@ Dense retrieval found 20 complete sets in the bounded store and 151 with full ac
 
 % Source: chronology_dec21/results.json, truncated and ranges_available
 % Source: review_dec25/chronology.json
+% Source: chronology_dec21/budget.json
+\paragraph{Store more or show more?} With a cap of 400 stored turns and five display slots, dense retrieval found 121 complete sets. Searching the full history raised that count to 151. Keeping the 400-turn cap and showing ten turns instead raised it to 163. BM25 favored the larger store (242 versus 225). Both comparisons reversed on some subsets without shared sessions (Figure~\ref{fig:storage}). These alternatives need not cost the same.
+
 \paragraph{Dependence and comparability.} We removed histories that shared sessions, varying the order in which we considered them. Across 100 orders, 54--68 of the 430 histories remained. The matched dense gain ranged from $-1.7$ to $+15.8$ pp for complete recall and $+3.0$ to $+20.8$ pp for mean turn recall. These are ranges across different samples, not confidence intervals for the 470 questions (Appendix~\ref{app:chronology}). With the original histories, dense retrieval scored 157 with full access and 20 with bounded access, versus one for recency. The matched gain of $4.0$ pp $[2.3,6.0]$ uses a question bootstrap that ignores shared sessions (Table~\ref{tab:lme}).
 
 \subsection{What happens when more messages compete for a place?}
@@ -350,7 +353,7 @@ A uniform reservoir retains the single labeled turn with probability $\min(1,50/
 \paragraph{When can more evidence hurt?} In the synthetic update experiment (Appendix~\ref{app:update}), full history exposed both the old and current values for 99.8\% of questions. Compared with a five-fact recency store, accuracy changed by $-17.2$ pp $[-21.7,-12.5]$ on updates and by $+35.8$ pp without updates.
 
 % Source: robustness_dec19/results.json, locomo_K50 and longmemeval
-\paragraph{Conclusion.} The old address in our opening example answers a question about the past but can mislead a reader asking where the user lives now. To diagnose an error, check which turns survived, which reached the reader and what answer followed. Compare retrievers on the same stored turns first. On LoCoMo, no ranking could recover discarded messages. On LongMemEval, even the sign of the matched gain depended on which overlapping histories we kept.
+\paragraph{Conclusion.} The old address in our opening example answers a question about the past but can mislead a reader asking where the user lives now. To diagnose an error, check which turns survived, which reached the reader and what answer followed. Match both storage and display limits when comparing retrievers. On LoCoMo, no ranking could recover discarded messages. On LongMemEval, even the sign of the matched gain depended on which overlapping histories we kept.
 
 \section*{Limitations}
 % ------------------------------------------------------------------------------------------------

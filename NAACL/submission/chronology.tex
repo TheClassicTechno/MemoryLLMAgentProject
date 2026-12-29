@@ -82,6 +82,22 @@ Fusion & 208 & 59.12 & 24 & 11.18 \\
 \label{tab:matchedtime}
 \end{table}
 
+% Source: chronology_dec21/budget.py and budget.json
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{fig_budget.pdf}
+\caption{Storage and display limits on LongMemEval-S. The dotted curve counts questions with all evidence in memory. The other curves require all evidence in the top five (dashed) or ten (solid) turns. Each point uses the same 470 questions.}
+\label{fig:storage}
+\end{figure}
+
+\paragraph{Two limits on recall.}
+We kept the latest 5, 10, 25, 50, 100, 200, 300, 400 or 500 turns, or the entire history available at question time. At each cap we rebuilt BM25 on the retained turns and ranked the same turns by dense similarity. Ties favored newer turns. Figure~\ref{fig:storage} plots actual occupancy because histories can be shorter than the cap. Recency found one complete set at every cap with five display slots.
+
+At 50 turns, only 30 sets survived. Doubling the display from five to ten raised dense hits from 20 to 26. At 400, 310 sets survived and the same change added 42 hits. Larger stores also displaced evidence. With five slots, expanding from 400 to full history gained 33 dense hits but lost three. BM25 gained 61 and lost seven.
+
+\paragraph{Sensitivity to shared sessions.}
+We chose the 400-turn comparison after inspecting the curves. Relative to five slots with full access, ten slots at 400 gained 45 dense hits and lost 33. BM25 gained 40 and lost 57. Across the same 100 exclusion orders, the difference ranged from $-9.7$ to $+12.5$ pp for dense retrieval and $-19.4$ to $+11.7$ pp for BM25. The subsets overlap across orders. These ranges describe sensitivity to sample composition. Turn counts measure neither token cost nor latency, and we did not run a reader in this sweep.
+
 \paragraph{Which histories survive?}
 % Source: chronology_dec21/matched.json
 Among 430 histories with available labels, the median age of the oldest labeled session was 7.96 days at question time. Across 100 exclusion orders this median ranged from 4.64 to 10.41 days. The number of single-turn sets ranged from 17 to 33. Multi-session questions numbered 10--25, temporal questions 8--21 and updates 4--18. The accompanying records give all type and support-size counts by order.
