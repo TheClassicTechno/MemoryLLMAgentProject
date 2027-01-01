@@ -366,3 +366,23 @@ and this change was not based on the trial's answers.
    reply of just "unknown" is still wrong.
 2. **Section 4, counting questions.** "5 1/2" is read as 5.5. Before this, the code read "1/2" as a
    date and dropped it.
+
+## Amendment 5 (2026-12-27, Nick), after the nine-question trial, before the full run
+
+**How the reference sheet of events and dates is written.** An AI model (Claude) drafted the events
+and dates for all 118 questions from the lines the dataset marks as evidence and the lines that
+mention dates or times. Before seeing the drafts, Nick filled in 10 questions himself. Claude had
+walked him through the first of these. On the other nine, all 16 drafted dates matched his. Juli
+agreed to the drafts as long as every entry is checked by hand. Nick checks each of the other 108
+against the conversations before the full run. Vague dates are marked "about". A private log
+gives the conversation, message and quoted words behind each date. The log was drafted by code and
+Claude, and Nick confirms it as he checks.
+
+On January 1, 2027, before Nick's check, separate agents running another Claude model dated all 118
+questions again. They saw the questions and the conversations, but not the drafts or the reference
+answers. Their dates were the same on 105 questions. After looking at the other 13 and at the
+sources, we changed the date of one event, removed one event that wasn't needed, and pointed four
+events to a better message. These agents are also Claude, so this is not an independent human check.
+
+Nick finished checking all 118 on January 1, 2027. During the check, some exact dates were changed to
+"about" because the conversation doesn't give the day. No other rule changes.
