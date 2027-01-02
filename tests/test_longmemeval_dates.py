@@ -559,6 +559,15 @@ class ScoringAnswers(unittest.TestCase):
             ("Unknown for kiln, glaze and fig", None), ("Unknown. The notes mention kiln, glaze and fig without dates.", None),
             ("Unclear: glaze, kiln, fig", None), ("unknown", False), ("kiln, glaze, fig", True), ("glaze, kiln, fig", False)])
 
+    def test_ambiguous_replies(self):
+        self.check_all(dict(kind="pick", correct=["zither"], others=["lathe"], variants=[]), [
+            ("Hard to tell. Zither", None), ("Zither? I lack dates.", None),
+            ("Zither was mentioned, but the order is ambiguous.", None), ("Zither", True)])
+        self.check_all(dict(kind="count", accepts=[[5,"week"]], variants=["5 weeks"]), [
+            ("5 1/4 weeks", None), ("5 3/4 weeks", None), ("5½ weeks", None),
+            ("-5 weeks", None), ("−5 weeks", None), ("5 weeks", True),
+            ("5 1/2 weeks", False), ("5 weeks from 1/2/2030", True)])
+
     def test_one_half_is_not_a_date(self):
         self.check_all(dict(kind="count", accepts=[[5.5, "week"]], variants=[]), [
             ("5 1/2 weeks", True), ("About 5 1/2 weeks", True), ("5-1/2 weeks", True), ("4 1/2 weeks", False), ("5 weeks", False),

@@ -60,7 +60,7 @@ HEDGE = re.compile(r"\b(?:not|no|never|more|less|over|under|least|most|between|n
 
 
 # A reply that may be saying it doesn't know (Amendment 4, point 1).
-UNSURE = re.compile(r"\b(?:unknown|unclear|unsure|uncertain|unable|cannot|can ?not|insufficient|without|no|none|nothing)\b|n[’']t\b")
+UNSURE = re.compile(r"\b(?:unknown|unclear|unsure|uncertain|unable|cannot|can ?not|insufficient|without|no|none|nothing|ambiguous|lack(?:s|ing)?|hard to tell|impossible to tell|undetermined|indeterminate|inconclusive|unavailable|missing|undecidable|perhaps|maybe)\b|n[’']t\b")
 
 
 def digits(text):
@@ -86,6 +86,9 @@ def is_unknown(answer):
 
 def decide(answer, entry):
     """True, False, or None when a person has to decide."""
+    # An approved positive number must not match a signed value after normalization.
+    if entry["kind"] == "count" and re.search(r"(?<!\w)[−-]\s*\d|[¼½¾⅐-⅞]", str(answer)):
+        return None
     if norm(answer) in {norm(v) for v in entry.get("variants", [])}:
         return True
     if is_unknown(answer):
@@ -96,7 +99,11 @@ def decide(answer, entry):
 
 
 def decide_count(answer, entry):
-    text = DATES.sub(" ", digits(answer))
+    text = digits(answer)
+    # Other fractions can disappear as dates, leaving a false integer match.
+    if re.search(r"\d[\s-]+(?:and\s+)?\d+\s*/\s*\d+", text):
+        return None
+    text = DATES.sub(" ", text)
     found = {(float(n), unit or None) for n, unit in QUANTITY.findall(text)}
     if HEDGE.search(text) or len({amount(*f) for f in found}) != 1:
         return None
