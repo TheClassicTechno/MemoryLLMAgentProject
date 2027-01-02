@@ -1,0 +1,13 @@
+January 2, 2027 | Follow-up to fed0563 | Exploratory, written before subgroup scoring
+Question
+How much of the reported dense versus recency token F1 difference occurs when the marked LoCoMo turn was absent from the shared 50-turn store? Does the overall contrast depend on one conversation or a weak comparator?
+Known before analysis
+The December 27 replay reports 5.67 F1 points overall, 80 dense hits and two recency hits across 1,122 questions. Aggregate outcomes and retention are already known. This is a secondary analysis of saved outputs. No new model generations or human labels.
+Rationale
+LoCoMo evaluates answer overlap separately from retrieval (https://github.com/snap-research/locomo/blob/main/task_eval/evaluation.py and https://aclanthology.org/2024.acl-long.747/). MIRAGE studies which inputs contribute to a prediction (https://aclanthology.org/2024.emnlp-main.347/). Here we only observe what was displayed. We cannot infer use from overlap or a retrieved identifier.
+Analysis 1
+Reconstruct the original dataset, question IDs, prompts and all five conditions. Match dataset and protocol hashes and saved per-conversation totals. Stop on any discrepancy. Never write raw data. For each question split into absent from store, retained but neither displayed, dense only, recency only, both. Include empty cells. Report counts, within-cell differences and additive contributions to the overall question-weighted difference (100 times sum of paired differences divided by 1,122). Use token F1 as primary and normalized exact match as a cross-check. No causal mediation claim. Alternative evidence, partial overlap and guessing are possible.
+Analysis 2
+Compare dense with recency, BM25 and reciprocal rank fusion on identical questions. Compute 2,000 paired conversation bootstrap draws using seed 2, pointwise percentile 95% intervals. Report equal-conversation averages and all ten leave-one-conversation-out ranges. For cell contributions resample the full denominator together with the cell numerator. Do not extrapolate to unseen conversations or equate automatic scores with human correctness. Report all contrasts regardless of direction.
+Next prospective experiment
+If gains occur even without the marked turn, compare the same reader with the question alone and with a randomly selected same-conversation context excluding the marked turn. Freeze prompt hashes, eligibility, seed and decoding first. Compare within question and report length distributions. Budget and rerun that generation study separately. Human answer review remains a separate endpoint.

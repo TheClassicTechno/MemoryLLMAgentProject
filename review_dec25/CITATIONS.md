@@ -14,7 +14,7 @@ The line numbers point into the shared TeX. The last column locates supporting p
 | [park2023generative](https://doi.org/10.1145/3586183.3606763) | main 45, main 72 | Recency, relevance and importance in agent retrieval. | [p. 2](https://arxiv.org/pdf/2304.03442#page=2) |
 | [zhong2024memorybank](https://ojs.aaai.org/index.php/AAAI/article/view/29946) | main 45, main 72 | Forgetting schedule in MemoryBank. Checked the AAAI PDF after a metadata lookup returned no title. | [p. 1](https://arxiv.org/pdf/2305.10250#page=1) |
 | [liu2024lost](https://doi.org/10.1162/tacl_a_00638) | main 82 | Sensitivity to evidence position. Does not establish an update effect. | [p. 1](https://arxiv.org/pdf/2307.03172#page=1) |
-| [robertson2009probabilistic](https://doi.org/10.1561/1500000019) | chronology 30, main 710 | Probabilistic retrieval and BM25. Parameters come from our code. | [p. 1](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf#page=1) |
+| [robertson2009probabilistic](https://doi.org/10.1561/1500000019) | chronology 30, main 713 | Probabilistic retrieval and BM25. Parameters come from our code. | [p. 1](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf#page=1) |
 | [chung2024scaling](https://jmlr.org/papers/v25/23-0870.html) | convomem 12, main 229 | Instruction tuning behind FLAN. Reader sizes and decoding are local choices. | [p. 1](https://arxiv.org/pdf/2210.11416#page=1) |
 | [xiao2024efficient](https://arxiv.org/abs/2309.17453) | main 70 | Initial tokens plus a recent window. | [p. 1](https://arxiv.org/pdf/2309.17453#page=1) |
 | [zhang2023h2o](https://arxiv.org/abs/2306.14048) | main 70 | Attention-based token retention. | [p. 2](https://arxiv.org/pdf/2306.14048#page=2) |
@@ -32,7 +32,7 @@ The line numbers point into the shared TeX. The last column locates supporting p
 | [yu2026whenloss](https://arxiv.org/abs/2605.24579) | main 49, main 74 | Fixed-reader comparison across memory stages. | [p. 1](https://arxiv.org/pdf/2605.24579#page=1) |
 | [kang2026retain](https://arxiv.org/abs/2607.17545) | main 78, main 304 | Budget-dependent choice between consolidation and raw records. | [p. 1](https://arxiv.org/pdf/2607.17545#page=1) |
 | [huang2026contextfact](https://arxiv.org/abs/2611.29155) | main 49, main 74 | Diagnostic use of complete memory banks. | [p. 1](https://arxiv.org/pdf/2611.29155#page=1) |
-| [nogueira2019passage](https://arxiv.org/abs/1901.04085) | main 713 | Methodological precedent for reranking. Not the specific checkpoint. | [p. 1](https://arxiv.org/pdf/1901.04085#page=1) |
+| [nogueira2019passage](https://arxiv.org/abs/1901.04085) | main 716 | Methodological precedent for reranking. Not the specific checkpoint. | [p. 1](https://arxiv.org/pdf/1901.04085#page=1) |
 | [liu-etal-2026-evalmem](https://aclanthology.org/2026.findings-emnlp.1134/) | main 74, main 237 | Operation-level diagnoses, distinct from a count of surviving items. | [p. 1](https://aclanthology.org/2026.findings-emnlp.1134.pdf#page=1) |
 | [uddin-etal-2026-recall](https://aclanthology.org/2026.findings-acl.1337/) | main 78 | Forgetting as an evaluation objective. | [p. 1](https://aclanthology.org/2026.findings-acl.1337.pdf#page=1) |
 | [chao2026stale](https://arxiv.org/abs/2605.06527) | main 78 | Validity over time. | [p. 1](https://arxiv.org/pdf/2605.06527#page=1) |
@@ -48,7 +48,7 @@ The line numbers point into the shared TeX. The last column locates supporting p
 | [murshed2026stalebench](https://arxiv.org/abs/2611.19752) | main 78 | Stale retrieval under underspecified queries. | [p. 1](https://arxiv.org/pdf/2611.19752#page=1) |
 | [pardawala2026cora](https://arxiv.org/abs/2611.10238) | main 76 | Shared output-token budgets in context selection. Our main comparison holds turn identities fixed. | [p. 1](https://arxiv.org/pdf/2611.10238#page=1) |
 | [roshchupkin2026evicover](https://arxiv.org/abs/2611.10170) | main 76 | Tracks multi-turn support through retrieval and context preparation. | [p. 1](https://arxiv.org/pdf/2611.10170#page=1) |
-| [lia2026lre](https://arxiv.org/abs/2606.20954) | chronology 94, main 80 | Learned verbatim eviction. We did not reproduce LRE or compare its published scores directly. | [p. 1](https://arxiv.org/pdf/2606.20954#page=1) |
+| [lia2026lre](https://arxiv.org/abs/2606.20954) | chronology 110, main 80 | Learned verbatim eviction. We did not reproduce LRE or compare its published scores directly. | [p. 1](https://arxiv.org/pdf/2606.20954#page=1) |
 | [li2026ember](https://arxiv.org/abs/2606.05894) | main 76 | Evidence capsules, retained source tokens and separate retention and read metrics. | [Abstract, v2](https://arxiv.org/abs/2606.05894v2) |
 
 The [MPNet model card](https://huggingface.co/sentence-transformers/all-mpnet-base-v2) and cached sentence encoder configuration identify the 768 dimensions and 384-token limit. The [reranker snapshot](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2/tree/233902d25c440f23af6f7d6e94d2946bac0bee0a) is pinned in the score metadata. The [Qwen model card](https://huggingface.co/Qwen/Qwen3.5-9B) identifies the base model. The local quantization and options are separate.

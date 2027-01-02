@@ -5,7 +5,8 @@ import re,hashlib,zipfile,subprocess,sys,json
 root=Path(__file__).resolve().parents[1]
 output=root/'review_dec27/anonymous-reproduction.zip'
 files={}
-for pattern in """review_dec27/reproduce.py review_dec27/check.py review_dec27/paired.py review_dec27/paired_protocol.md review_dec27/finish_reader.py
+for pattern in """jan02/check.py jan02/results.json jan02/evidence.py
+review_dec27/reproduce.py review_dec27/check.py review_dec27/paired.py review_dec27/paired_protocol.md review_dec27/finish_reader.py
 review_dec25/paired_counts.py review_dec25/paired_counts.json review_dec25/reader.json review_dec25/refit_counts.json review_dec25/refit.json review_dec25/token_audit.json review_dec25/random_control.json
 chronology_dec21/matched.json chronology_dec21/matched.py chronology_dec21/replay.py chronology_dec21/results.json
 NAACL/submission/chronology.tex NAACL/submission/tables/*.tex
@@ -31,6 +32,8 @@ for line in p.open():
 assert len(rows)==1880
 files[p.relative_to(root).as_posix()]='\n'.join(rows)+'\n'
 files['README.md']="""# Anonymous supplementary checks
+
+Run python jan02/check.py for the exploratory F1 and exact-match comparisons and evidence groups. This verifies aggregate arithmetic. The private prompts and responses needed to reconstruct group assignments are excluded.
 
 Unpack and run python review_dec27/reproduce.py from this directory with NumPy 2.0.2 and Python 3.9 or later. No network calls, private records, model downloads or API keys are needed for this check. The script validates file hashes, nine result tables, paired reader contrasts and missing-label bounds, coverage and transfer intervals, and matched retrieval results.
 
@@ -58,5 +61,6 @@ with TemporaryDirectory() as tmp:
     with zipfile.ZipFile(candidate) as z:z.extractall(tmp)
     subprocess.run([sys.executable,'review_dec27/reproduce.py'],cwd=tmp,check=True)
     subprocess.run([sys.executable,'-c',"import sys;sys.path.insert(0,'review_dec27'); import finish_reader"],cwd=tmp,check=True)
+    subprocess.run([sys.executable,'jan02/check.py'],cwd=tmp,check=True)
     output.write_bytes(candidate.read_bytes())
     print(len(files),'archive entries verified')

@@ -2,6 +2,10 @@
 
 ## Current manuscripts
 
+**January 2 update.** Both drafts include the [paired reader analysis](jan02/README.md). Of the 5.67 token F1 points that dense retrieval gained over recency, 1.31 came from questions where the annotated turn was outside the shared store. The gain over rank fusion was 0.20 points with a paired 95% interval of −0.65 to 1.06. These exploratory comparisons measure answer overlap. Independent human adjudication and the full 118-question date study remain pending.
+
+Run `python jan02/check.py` with NumPy to verify the [aggregate comparisons](jan02/results.json). See the [analysis plan](jan02/plan.txt), [date protocol including Amendment 5](design/prespec_longmemeval_dates.md) and [selected-results archive](review_dec27/anonymous-reproduction.zip).
+
 [Storage and display sweep](chronology_dec21/BUDGET.md) · [Figure 4](NAACL/submission/fig_budget.pdf) · [Aggregate results](chronology_dec21/budget.json)
 
 At a 50-turn storage cap, doubling the display from five to ten turns gave dense retrieval six more complete evidence sets. At 400 turns it added 42. The relative benefit of expanding storage or display depended on the selector and which histories we kept. See the KDD draft on pages 6 and 17–18 or the ACL draft on pages 7 and 23.

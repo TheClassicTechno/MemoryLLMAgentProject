@@ -303,11 +303,11 @@ We kept the same rules except for the type oracle, which requires distractor lab
 % Source: results/naacl/locomo_stream_results_task3.json, results/naacl/locomo_human_audit.json, results/extensions/locomo_notes_results.json, results/extensions/locomo_released_summary_results.json
 With the word budget of the latest 50 turns, observations covered 26.1\% of targets by citation versus 9.0\% for raw turns. Whether that difference carries over to answerability remains open. On non-temporal questions we also checked for the answer string. We found it for 18.5\% of questions with released summaries and 29.6\% with our query-blind notes, versus 12.6\% for raw turns. We preregistered comparisons against raw turns. The comparison between summaries and notes was exploratory (Appendix~\ref{app:summaries}). \citet{kang2026retain} also found benefits from consolidation under tight budgets.
 
-% Source: review_dec25/reader.json, review_dec27/reader_results.json
-\paragraph{LoCoMo reader replay (preliminary).} Within the same 50 turns, dense retrieval improved judged accuracy over recency by $4.9$ pp $[3.4,6.5]$ on 1,121 paired questions. Each selector chose its own display order. When we instead showed the selected turns chronologically, dense retrieval gained 5.67 token F1 points (Table~\ref{tab:chronoreader}). Lexical overlap and judged correctness answer different questions.
+% Source: review_dec25/reader.json, review_dec27/reader_results.json, jan02/results.json
+\paragraph{LoCoMo reader replay (preliminary).} Within the same 50 turns, dense retrieval improved judged accuracy over recency by $4.9$ pp $[3.4,6.5]$ on 1,121 paired questions. Each selector chose its own display order. When we instead showed the selected turns chronologically, dense retrieval gained 5.67 token F1 points (Table~\ref{tab:chronoreader}). Of that gain, 1.31 points came from questions where the annotated turn was outside the store. Token overlap alone cannot tell us whether the reader found equivalent evidence elsewhere.
 
 % Source: review_dec25/reader.json
-Across 1,122 questions, Qwen3.5-9B scored 33.6\% with full-history dense retrieval and 6.2\% with bounded dense retrieval, a paired gain of $27.4$ pp $[23.1,31.9]$. In the bounded condition, the reader answered 50 of 80 questions correctly when it saw the annotated turn and 20 of 1,042 otherwise. These groups contain different questions. Gemini 2.5 Flash-Lite left two of 6,732 replies unjudged, one each for recency and Jaccard. Human checks are pending (Appendix~\ref{app:readerchecks}).
+Across 1,122 questions, Qwen3.5-9B scored 33.6\% with full-history dense retrieval and 6.2\% with bounded dense retrieval, a paired gain of $27.4$ pp $[23.1,31.9]$. In the bounded condition, the reader answered 50 of 80 questions correctly when it saw the annotated turn and 20 of 1,042 otherwise. These groups contain different questions. Gemini 2.5 Flash-Lite left two of 6,732 replies unjudged, one each for recency and Jaccard. Independent adjudication is pending (Appendix~\ref{app:readerchecks}).
 
 \subsection{Long chat histories: LongMemEval}
 \label{sec:lme}
@@ -888,6 +888,12 @@ We used a common ceiling of 1,952 reader input tokens. The longest prompt used 4
 % Source: review_dec27/reader_results.json, review_dec27/paired_protocol.md
 Our primary follow-up measure was LoCoMo token F1. We also compared normalized strings for exact match. Relative to recency, dense retrieval gained 5.67 F1 points $[4.68,6.56]$ and 3.48 exact-match points $[2.36,4.50]$. These descriptive intervals resample ten conversations in pairs across methods (2,000 draws, seed 2). Lexical agreement cannot establish whether the earlier judged accuracy difference persists. Dense and recency answers differed on 780 questions. We sampled eight such pairs per conversation for blinded human review (seed 2713). Ratings remain pending.
 
+% Source: jan02/results.json and jan02/check.py
+\paragraph{Which questions account for the gain?} In an exploratory analysis, we summed the paired F1 differences within each group and divided by all 1,122 questions. The 79 questions where only dense retrieval displayed the annotated turn contributed 4.35 points. The 1,021 questions where the store lacked that turn contributed 1.31 points $[0.53,2.15]$. The other 22 questions contributed 0.01 points together. These groups describe what each selector displayed. They cannot establish which words the reader used.
+
+% Source: jan02/results.json and jan02/check.py
+The choice of baseline also mattered. Dense retrieval gained 1.26 F1 points over BM25 $[0.60,1.98]$ and 0.20 over rank fusion $[-0.65,1.06]$. Omitting one conversation at a time left the gain over recency between 5.46 and 6.08 points. All intervals here use the same paired conversation bootstrap and apply to individual comparisons.
+
 % Source: review_dec25/refit.json, review_dec25/retention.json
 \paragraph{Transfer and leakage.} We trained a class-balanced logistic model on LongMemEval training labels, selected $C=0.1$ on validation data (split seed 20261213) and scored arriving turns using MPNet embeddings, a user-role indicator and the logarithm of one plus the word count. We kept the 50 highest scores, breaking ties by recency. Of 138,428 training turns, 522 were marked. We converted each LoCoMo speaker prefix to the user role for transfer. Keeping the original speaker prefixes instead gave $19.4\%$ retention $[16.3,23.0]$. We resampled the ten conversations in pairs across rules (2,000 draws, seed 1). The intervals condition on the fitted model.
 
@@ -902,8 +908,11 @@ We tested whether the date experiment runs as designed on nine LongMemEval quest
 % Source: review_dec25/trial.json, review_dec25/dates_after.json, design/prespec_longmemeval_dates.md
 The primary analysis will use all 118 eligible questions and the original predictions. In 40 questions, a support session occurred later on the same calendar day according to its timestamp. We will repeat the comparisons on the remaining 78 questions, retaining ties. Separately, we will exclude one question with inconsistent accepted counts, leaving 117. The primary scoring rule accepts both published counts.
 
-% Source: design/prespec_longmemeval_dates.md, amendments 1--4
- We accept exact conversions between days and weeks and send unrecognized units for blinded review. For the 30 order questions with one correct option, the scorer rejects a bare incorrect option and sends longer ambiguous replies to blinded review. The protocol records AI assistance with 42 draft entries and alternative wordings for 24 text entries. The scorer routes uncertainty cues in order replies to blinded review and reads mixed halves such as 5 1/2 as decimals. The full experiment has yet to run. It requires independent verification of the answer key and event references.
+% Source: design/prespec_longmemeval_dates.md, amendments 1--5
+We accept exact conversions between days and weeks and send unrecognized units for blinded review. For the 30 order questions with one correct option, the scorer rejects a bare incorrect option and sends longer ambiguous replies to blinded review. The protocol records AI assistance with 42 draft entries and alternative wordings for 24 text entries. The scorer routes uncertainty cues in order replies to blinded review and reads mixed halves such as 5 1/2 as decimals.
+
+% Source: design/prespec_longmemeval_dates.md, amendment 5
+Claude also drafted the event dates for all 118 questions. One author checked each entry against the conversations and recorded its sources. A second model pass helped identify discrepancies. A second author must independently check the answer key and the event dates before the full experiment. We report only the pilot here.
 
 % Source: review_dec25/city.jsonl
 \paragraph{Changing cities} An exploratory check reused 12 city pairs in one relocation template. Asking the writer to preserve former and current values increased the number of notes containing both names from 10 to 12. The reader recovered the former city in nine cases versus ten originally and the current city in all 12 under either prompt. The substitutions share a template, so these counts describe only those cases.
