@@ -568,6 +568,14 @@ class ScoringAnswers(unittest.TestCase):
             ("-5 weeks", None), ("−5 weeks", None), ("5 weeks", True),
             ("5 1/2 weeks", False), ("5 weeks from 1/2/2030", True)])
 
+    def test_uncertain_and_negative_counts(self):
+        self.check_all(dict(kind="count", accepts=[[5, "week"]], variants=["5 weeks"]), [
+            ("hard to tell, 5 weeks", None), ("Hard  to tell, five weeks", None),
+            ("minus 5 w eeks", None), ("minus 5 weeks", None), ("Minus five weeks", None),
+            ("negative five weeks", None), ("−five weeks", None), ("Maybe 35 days", None),
+            ("5 weeks", True), ("five weeks", True), ("35 days", True),
+            ("About 5 weeks", True), ("4 weeks", False), ("unknown", False)])
+
     def test_one_half_is_not_a_date(self):
         self.check_all(dict(kind="count", accepts=[[5.5, "week"]], variants=[]), [
             ("5 1/2 weeks", True), ("About 5 1/2 weeks", True), ("5-1/2 weeks", True), ("4 1/2 weeks", False), ("5 weeks", False),

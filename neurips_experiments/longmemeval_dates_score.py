@@ -86,9 +86,12 @@ def is_unknown(answer):
 
 def decide(answer, entry):
     """True, False, or None when a person has to decide."""
-    # An approved positive number must not match a signed value after normalization.
-    if entry["kind"] == "count" and re.search(r"(?<!\w)[−-]\s*\d|[¼½¾⅐-⅞]", str(answer)):
-        return None
+    # Check signs and uncertainty before normalization can erase them (Amendment 6).
+    if entry["kind"] == "count" and not is_unknown(answer):
+        raw = " ".join(str(answer).lower().split())
+        if (UNSURE.search(raw) or re.search(r"\b(?:minus|negative|not sure)\b", raw)
+                or re.search(r"(?<!\w)[−-]\s*\d|[¼½¾⅐-⅞]", digits(raw))):
+            return None
     if norm(answer) in {norm(v) for v in entry.get("variants", [])}:
         return True
     if is_unknown(answer):

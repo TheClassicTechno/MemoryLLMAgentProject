@@ -386,3 +386,18 @@ events to a better message. These agents are also Claude, so this is not an inde
 
 Nick finished checking all 118 on January 1, 2027. During the check, some exact dates were changed to
 "about" because the conversation doesn't give the day. No other rule changes.
+
+## Amendment 6 (2027-01-02, before the full run)
+
+The scorer now sends ambiguous replies to blinded review in additional cases.
+For counts, check for uncertainty phrases such as “hard to tell”, written negatives
+such as “minus five weeks”, signed counts and Unicode fractions before matching
+normalized variants. Route mixed fractions with an unsupported slash fraction to
+review. Continue reading “5 1/2” as 5.5 and accepting exact day/week conversions.
+A bare “unknown” remains incorrect. For order answers, additional uncertainty
+expressions such as “indeterminate” trigger review when parsing option names.
+
+These rules address observed parser errors on constructed examples. They cannot
+recognize every paraphrase. They do not change the answer key, reference dates,
+cohorts or prompts. No full-run generations informed these changes. The pre-run
+independent human check in Amendments 2 and 3 still applies.
