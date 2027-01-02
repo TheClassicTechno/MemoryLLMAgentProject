@@ -2,9 +2,11 @@
 
 ## Current manuscripts
 
+[Scorer and event-log checks](jan02/preflight_counts.json) cover the private reference files. The full date study awaits independent author verification. These counts describe input validation only.
+
 **January 2 update.** Both drafts include the [paired reader analysis](jan02/README.md). Of the 5.67 token F1 points that dense retrieval gained over recency, 1.31 came from questions where the annotated turn was outside the shared store. The gain over rank fusion was 0.20 points with a paired 95% interval of −0.65 to 1.06. These exploratory comparisons measure answer overlap. Independent human adjudication and the full 118-question date study remain pending.
 
-Run `python jan02/check.py` with NumPy to verify the [aggregate comparisons](jan02/results.json). See the [analysis plan](jan02/plan.txt), [date protocol including Amendment 5](design/prespec_longmemeval_dates.md) and [selected-results archive](review_dec27/anonymous-reproduction.zip).
+Run `python jan02/check.py` with NumPy to verify the [aggregate comparisons](jan02/results.json). See the [analysis plan](jan02/plan.txt), [date protocol through Amendment 6](design/prespec_longmemeval_dates.md) and [selected-results archive](review_dec27/anonymous-reproduction.zip).
 
 [Storage and display sweep](chronology_dec21/BUDGET.md) · [Figure 4](NAACL/submission/fig_budget.pdf) · [Aggregate results](chronology_dec21/budget.json)
 

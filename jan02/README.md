@@ -31,3 +31,9 @@ On questions without the marked turn in storage, the within-group difference is 
 Run `python jan02/check.py` from the repository root with NumPy to check the reported contrasts, intervals, counts and contributions against the conversation totals. These aggregates cannot independently reconstruct which questions belong to each group.
 
 To reassign questions and rescore the frozen replies, use the research environment and run `python jan02/evidence.py /path/to/data > /tmp/reader-recheck.json` then `cmp /tmp/reader-recheck.json jan02/results.json` with the same Python and NumPy versions. The data directory must contain locomo/locomo10.json and paired27/{settings.json,design.json,responses.jsonl}. Keep those inputs private. The script verifies the dataset and protocol hashes, rebuilds each prompt and checks all saved per-conversation score totals.
+
+## Date study preparation
+
+The [preflight counts](preflight_counts.json) concern the answer key and 231 source links. The key covers 52 count, 30 single-option, 9 ordered-list and 27 text entries. The scorer accepted all 82 individual quantities and all 111 listed variants. Variants are accepted by design. This tests routing, not whether a variant preserves the meaning of the reference. The 27 full reference strings sent to manual review were all count questions. No model-generated answer entered these checks.
+
+With authorized access to the upstream dataset and the private answer key, reference sheet and source log in the study directories, run `python jan02/preflight_audit.py`. The script checks IDs, option handling and the message links. It cannot establish the correctness of event dates or replace independent review. The anonymized aggregate package excludes these private inputs.

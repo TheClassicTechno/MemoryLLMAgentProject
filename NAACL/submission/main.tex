@@ -840,7 +840,8 @@ Median prompt lengths including the question and instructions were 281 tokens fo
 We reused judgments for identical question, reference and prediction triples. The judge accepted equivalent wording and dates, required at least half of a reference list and rejected unresolved relative dates for absolute references. Gemini returned valid judgments for 5,119 of 5,121 distinct triples, including 138 from a capped retry. For the remaining two, the capped retry returned \texttt{RECITATION} with no verdict. We keep both labels missing. We use all available pairs for each contrast and resample the ten conversations together across conditions (2,000 draws, seed 2).
 
 % Source: review_dec25/reader.json, review_dec25/verify_paper.py
-With full-history dense retrieval, the judge credited 330 of 574 answers when the annotated turn appeared and 47 of 548 when it did not. The questions differ between groups. Table~\ref{tab:missingjudge} shows how the estimates change if either missing reply receives either binary label. Both replies are included in a blinded human review packet. Human review is pending and will be reported separately.
+% Source: private Task 4 sheet matched by ID and question, reference and response against the two unresolved triples.
+With full-history dense retrieval, the judge credited 330 of 574 answers when the annotated turn appeared and 47 of 548 when it did not. The questions differ between groups. Table~\ref{tab:missingjudge} shows how the estimates change if either missing reply receives either binary label. One author rated both replies in a blinded batch of 224 answers. Independent adjudication is pending. We keep both judge labels missing in the primary analysis and report no human accuracy estimate.
 
 \begin{table}[ht]
 \centering\small
@@ -908,11 +909,14 @@ We tested whether the date experiment runs as designed on nine LongMemEval quest
 % Source: review_dec25/trial.json, review_dec25/dates_after.json, design/prespec_longmemeval_dates.md
 The primary analysis will use all 118 eligible questions and the original predictions. In 40 questions, a support session occurred later on the same calendar day according to its timestamp. We will repeat the comparisons on the remaining 78 questions, retaining ties. Separately, we will exclude one question with inconsistent accepted counts, leaving 117. The primary scoring rule accepts both published counts.
 
-% Source: design/prespec_longmemeval_dates.md, amendments 1--5
-We accept exact conversions between days and weeks and send unrecognized units for blinded review. For the 30 order questions with one correct option, the scorer rejects a bare incorrect option and sends longer ambiguous replies to blinded review. The protocol records AI assistance with 42 draft entries and alternative wordings for 24 text entries. The scorer routes uncertainty cues in order replies to blinded review and reads mixed halves such as 5 1/2 as decimals.
+% Source: design/prespec_longmemeval_dates.md, amendments 1--6
+We accept exact conversions between days and weeks and send unrecognized units for blinded review. For the 30 order questions with one correct option, the scorer rejects a bare incorrect option and sends longer ambiguous replies to blinded review. The protocol records AI assistance with 42 draft entries and alternative wordings for 24 text entries. The scorer sends uncertain order replies, signed counts, written negatives and phrases such as \emph{hard to tell, 5 weeks} to a blinded reviewer. It reads mixed halves such as 5 1/2 as decimals.
 
-% Source: design/prespec_longmemeval_dates.md, amendment 5
-Claude also drafted the event dates for all 118 questions. One author checked each entry against the conversations and recorded its sources. A second model pass helped identify discrepancies. A second author must independently check the answer key and the event dates before the full experiment. We report only the pilot here.
+% Source: jan02/preflight_audit.py, jan02/preflight_counts.json
+Before generation, we tested the scorer on the answer key. It accepted all 82 listed quantities when supplied individually. It deferred 27 of the 118 full benchmark references to a reviewer. For example, a reference can give both elapsed and inclusive counts. These checks describe the scoring rules and provide no estimate of model accuracy.
+
+% Source: design/prespec_longmemeval_dates.md, amendment 5, jan02/preflight_counts.json
+Claude also drafted the event dates for all 118 questions. One author checked each entry against the conversations. We matched all 231 rows in the event log to source messages. A message timestamp alone need not establish when the event took place. A second model pass helped identify discrepancies. A second author must independently check the answer key and the event dates before the full experiment. We report only the pilot here.
 
 % Source: review_dec25/city.jsonl
 \paragraph{Changing cities} An exploratory check reused 12 city pairs in one relocation template. Asking the writer to preserve former and current values increased the number of notes containing both names from 10 to 12. The reader recovered the former city in nine cases versus ten originally and the current city in all 12 under either prompt. The substitutions share a template, so these counts describe only those cases.
