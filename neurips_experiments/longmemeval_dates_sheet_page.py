@@ -3,11 +3,13 @@
     .venv/bin/python neurips_experiments/longmemeval_dates_sheet_page.py
 
 For each question it shows the support sessions from the dataset, and you type the events the question
-needs and their dates. Nothing is filled in or suggested. The page opens in the browser and is only
+needs and their dates. The page itself suggests nothing, but it shows any drafts already saved in the
+progress file (see Amendment 5). The page opens in the browser and is only
 reachable from this computer. Every change is saved as you type; stop with Ctrl-C and run it again to
-carry on. Two files are kept in data/, which git ignores:
+carry on. Three files are kept in data/, which git ignores:
     reference_sheet_progress.json  your events, notes and which questions are checked
     reference_sheet.csv            written by "Export the sheet" once every question is checked
+    reference_sheet_sources.csv    written with it: the chat and message behind each date, and how it was worked out
 Once a full run has started, the sheet's hash is frozen in its protocol and this page stops saving.
 """
 import argparse
@@ -23,6 +25,7 @@ from pathlib import Path
 import longmemeval_dates_run as R
 from longmemeval_dates_score import SHEET_FIELDS, as_csv
 
+LOG_FIELDS = ["question_id", "event", "correct_date", "session_id", "session_date", "message", "role", "how", "note"]
 DAY = r"\d{4}(?:-\d\d(?:-\d\d)?)?"
 
 
@@ -51,6 +54,10 @@ def rows_problem(rows):
             return "an event has no date"
         if date_problem(r["date"]):
             return date_problem(r["date"])
+        if not r.get("source"):
+            return "choose the message each event comes from"
+        if not r.get("how", "").strip():
+            return "say how you got each date"
     return None
 
 
@@ -62,7 +69,7 @@ def load_questions(data, cfg):
         for sid in x["answer_session_ids"]:
             i = x["haystack_session_ids"].index(sid)
             stamp = x["haystack_dates"][i]
-            sessions.append(dict(stamp=stamp, day=f"{R.day_of(stamp)}", later=R.timestamp(stamp) > R.timestamp(x["question_date"]),
+            sessions.append(dict(sid=sid, stamp=stamp, day=f"{R.day_of(stamp)}", later=R.timestamp(stamp) > R.timestamp(x["question_date"]),
                                  turns=[dict(role=t["role"], text=t["content"], marked=bool(t.get("has_answer")))
                                         for t in x["haystack_sessions"][i]]))
         out.append(dict(id=c["id"], type=c["type"], question=c["question"], reference=c["reference"],
@@ -74,7 +81,11 @@ class Sheet:
     def __init__(self, questions, private, public):
         self.questions, self.public, self.lock = questions, public, threading.Lock()
         self.ids = {q["id"] for q in questions}
+        # Every message a date can come from, as "session id:message number", counting from 1.
+        self.sources = {q["id"]: {f"{s['sid']}:{n}": dict(session_id=s["sid"], session_date=s["stamp"], message=n, role=t["role"])
+                                  for s in q["sessions"] for n, t in enumerate(s["turns"], 1)} for q in questions}
         self.progress_path, self.csv_path = private / "reference_sheet_progress.json", private / "reference_sheet.csv"
+        self.log_path = private / "reference_sheet_sources.csv"
 
     def read(self):
         return json.loads(self.progress_path.read_text()) if self.progress_path.exists() else {}
@@ -107,7 +118,9 @@ class Sheet:
     def save(self, q, rows, note="", checked=None):
         if q not in self.ids:
             raise ValueError("unknown question")
-        rows = [dict(event=str(r["event"]), date=str(r["date"])) for r in rows]
+        rows = [dict(event=str(r["event"]), date=str(r["date"]), source=str(r.get("source", "")), how=str(r.get("how", ""))) for r in rows]
+        if any(r["source"] and r["source"] not in self.sources[q] for r in rows):
+            raise ValueError("unknown message")
         rows = [r for r in rows if r["event"].strip() or r["date"].strip()]
         with self.lock:
             if self.frozen():
@@ -137,6 +150,10 @@ class Sheet:
             rows = [dict(question_id=q["id"], question=q["question"], reference_answer=q["reference"],
                          event=r["event"].strip(), correct_date=r["date"].strip())
                     for q in self.questions for r in saved[q["id"]]["rows"]]
+            log = [dict(question_id=q["id"], event=r["event"].strip(), correct_date=r["date"].strip(), how=r["how"].strip(),
+                        note=saved[q["id"]].get("note", "").strip(), **self.sources[q["id"]][r["source"]])
+                   for q in self.questions for r in saved[q["id"]]["rows"]]
+            self.write(self.log_path, as_csv(LOG_FIELDS, log))
             self.write(self.csv_path, as_csv(SHEET_FIELDS, rows))
             return dict(rows=len(rows), path=str(self.csv_path))
 
@@ -224,7 +241,8 @@ h2{font-size:1rem;margin:1.75rem 0 .3rem}
 summary{cursor:pointer;color:var(--accent);font-size:.875rem;margin-top:.5rem}
 .calc{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-size:.875rem;margin-top:.6rem}
 .calc input{width:4.5rem;padding:.25rem .4rem}.calc select{padding:.25rem .4rem}
-.event{display:grid;grid-template-columns:minmax(0,1fr) 13rem auto auto;gap:.5rem;margin:.5rem 0}
+.event{display:grid;grid-template-columns:minmax(0,1fr) 13rem auto auto;gap:.5rem;margin:.8rem 0;padding-bottom:.8rem;border-bottom:1px solid var(--line)}
+.event .src{min-width:0}.event .how{grid-column:2/-1}
 textarea,input,select,button{font:inherit;color:inherit}
 textarea,input,select{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:.5rem .65rem}
 .event input{width:100%}
@@ -238,7 +256,7 @@ button:disabled{opacity:.5;cursor:default}
 #status.bad{color:var(--bad)}
 label{font-size:.875rem;font-weight:600}
 #frozen{color:var(--bad);font-weight:600}
-@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:14rem minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line)}main{padding:1.25rem 1rem 5rem}.event{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:14rem minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--line)}main{padding:1.25rem 1rem 5rem}.event{grid-template-columns:1fr 1fr}.event .src,.event .how{grid-column:1/-1}}
 </style></head><body>
 <nav aria-label="Questions"><div class="top"><strong id="count"></strong>
 <button type="button" id="export">Export the sheet</button><p id="exported" role="status"></p></div><div id="list"></div></nav>
@@ -250,7 +268,7 @@ let qs=[],at=0,timer=null,dirty=false,frozen=false,chain=Promise.resolve(true)
 const post=async(path,body)=>{let r;try{r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch{throw Error('the page can’t reach the program. Is it still running in the terminal?')}
  const d=await r.json();if(!r.ok)throw Error(d.error);return d}
 const status=(text,bad)=>{const s=byId('status');if(s){s.textContent=text;s.className=bad?'bad':''}}
-const typed=()=>[...document.querySelectorAll('.event')].map(r=>({event:r.querySelector('.what').value,date:r.querySelector('.when').value}))
+const typed=()=>[...document.querySelectorAll('.event')].map(r=>({event:r.querySelector('.what').value,date:r.querySelector('.when').value,source:r.querySelector('.src').value,how:r.querySelector('.how').value}))
 function edited(){dirty=true;status('Saving');clearTimeout(timer);timer=setTimeout(()=>save(),500)}
 // Saves run one after another, so an older one can't land on top of a newer one.
 function save(extra){clearTimeout(timer);const i=at,body={id:qs[i].id,rows:typed(),note:byId('note').value,...extra};dirty=false
@@ -262,9 +280,13 @@ function list(){const box=byId('list'),y=box.scrollTop;box.replaceChildren();qs.
 async function go(i){if(i<0||i>=qs.length)return;if(dirty&&!frozen&&!await save())return;at=i;card();list();const c=document.querySelector('#list [aria-current=true]');if(c)c.scrollIntoView({block:'nearest'});document.querySelector('main').scrollTop=0}
 async function done(){if(frozen||!await save({checked:true}))return;let n=qs.findIndex((e,j)=>j>at&&!e.checked);if(n<0)n=qs.findIndex(e=>!e.checked);if(n<0)status('Saved. Every question is checked, so you can export the sheet.');else go(n)}
 function row(r={event:'',date:''}){const what=$('input',{className:'what',value:r.event,placeholder:'Event',oninput:edited,disabled:frozen}),when=$('input',{className:'when',value:r.date,placeholder:'YYYY-MM-DD',oninput:edited,disabled:frozen})
+ const src=$('select',{className:'src',onchange:edited,disabled:frozen},$('option',{value:'',textContent:'Which message is it from?'}),...qs[at].sessions.map((s,i)=>$('optgroup',{label:`Chat ${i+1}, ${s.stamp}`},...s.turns.map((t,n)=>$('option',{value:`${s.sid}:${n+1}`,textContent:`Chat ${i+1}, message ${n+1} (${t.role==='user'?'user':'assistant'}${t.marked?', shown above':''})`})))))
+ src.value=r.source||'';const how=$('input',{className:'how',value:r.how||'',title:r.how||'',placeholder:'How you got the date, such as: said "today"',oninput:edited,disabled:frozen})
+ src.setAttribute('aria-label','Message it comes from');how.setAttribute('aria-label','How you got the date')
  what.setAttribute('aria-label','Event');when.setAttribute('aria-label','Date it happened')
- const e=$('div',{className:'event'},what,when,$('button',{type:'button',textContent:'No date',title:'The question needs no date for this event',disabled:frozen,onclick:()=>{when.value='none';edited()}}),$('button',{type:'button',textContent:'Remove',disabled:frozen,onclick:()=>{e.remove();edited()}}));return e}
-const turn=t=>$('div',{className:'turn'+(t.marked?' marked':'')},$('b',{textContent:t.role==='user'?'User':'Assistant'}),t.text)
+ const e=$('div',{className:'event'},what,when,$('button',{type:'button',textContent:'No date',title:'The question needs no date for this event',disabled:frozen,onclick:()=>{when.value='none';edited()}}),$('button',{type:'button',textContent:'Remove',disabled:frozen,onclick:()=>{e.remove();edited()}}),src,how);return e}
+const who=(t,s)=>`${t.role==='user'?'User':'Assistant'}, message ${s.turns.indexOf(t)+1}`
+const turn=(t,s)=>$('div',{className:'turn'+(t.marked?' marked':'')},$('b',{textContent:who(t,s)}),t.text)
 function calc(s){const n=$('input',{type:'number',min:0,value:'',oninput:show}),u=$('select',{onchange:show},...['days','weeks','months','years'].map(x=>$('option',{textContent:x}))),dir=$('select',{onchange:show},...['before','after'].map(x=>$('option',{textContent:x}))),out=$('strong')
  n.setAttribute('aria-label','How many');u.setAttribute('aria-label','Unit');dir.setAttribute('aria-label','Before or after')
  function show(){if(n.value===''){out.textContent='';return}const k=Math.floor(Number(n.value))*(dir.value==='before'?-1:1),[y,m,d]=s.day.split('-').map(Number),t=new Date(Date.UTC(y,m-1,d))
@@ -273,13 +295,13 @@ function calc(s){const n=$('input',{type:'number',min:0,value:'',oninput:show}),
  return $('div',{className:'calc'},'Date calculator:',n,u,dir,'this chat',out)}
 function session(s,i,all){const m=s.turns.filter(t=>t.marked),box=$('section',{className:'session'},$('h3',{textContent:`Chat ${i+1} of ${all.length}: ${s.stamp}`}))
  if(s.later)box.append($('div',{className:'later',textContent:'This chat is timestamped later than the question, on the same day.'}))
- box.append(...(m.length?m.map(t=>$('div',{className:'turn'},$('b',{textContent:t.role==='user'?'User':'Assistant'}),t.text)):[$('p',{className:'help',textContent:'The dataset marks no lines in this chat. Open the whole chat to find the event.'})]))
- box.append(calc(s),$('details',{className:'full'},$('summary',{textContent:`Show the whole chat (${s.turns.length} messages)`}),...s.turns.map(turn)));return box}
+ box.append(...(m.length?m.map(t=>$('div',{className:'turn'},$('b',{textContent:who(t,s)}),t.text)):[$('p',{className:'help',textContent:'The dataset marks no lines in this chat. Open the whole chat to find the event.'})]))
+ box.append(calc(s),$('details',{className:'full'},$('summary',{textContent:`Show the whole chat (${s.turns.length} messages)`}),...s.turns.map(t=>turn(t,s))));return box}
 function card(){dirty=false;clearTimeout(timer);const e=qs[at],rows=$('div',{id:'rows'},...(e.rows.length?e.rows:[undefined]).map(r=>row(r))),nl=$('label',{textContent:'Your own note (not exported)',htmlFor:'note'})
  byId('card').replaceChildren($('div',{className:'meta',textContent:`${at+1} of ${qs.length} · ${e.id}`}),$('h1',{textContent:e.question}),
   $('div',{className:'ref'},$('b',{textContent:'Asked on'}),e.asked,$('b',{textContent:'Reference answer'}),e.reference),
   $('h2',{textContent:'Chats with the evidence'}),...e.sessions.map(session),
-  $('h2',{textContent:'Events the question needs'}),$('p',{className:'help',textContent:'One row per event, with the date it really happened. If you can’t tell the exact day, use 2023-05 or about 2023-05. For a span, use 2023-05-01 to 2023-05-04.'}),rows,
+  $('h2',{textContent:'Events the question needs'}),$('p',{className:'help',textContent:'One row per event, with the date it really happened. If you can’t tell the exact day, use 2023-05 or about 2023-05. For a span, use 2023-05-01 to 2023-05-04. Then pick the message it comes from and say how you got the date.'}),rows,
   $('button',{type:'button',textContent:'Add another event',disabled:frozen,onclick:()=>{const r=row();byId('rows').append(r);r.querySelector('.what').focus()}}),
   $('div',{className:'row'},$('button',{id:'done',className:'main',type:'button',onclick:done,disabled:frozen}),$('button',{type:'button',textContent:'Previous',onclick:()=>go(at-1)}),$('button',{type:'button',textContent:'Skip for now',onclick:()=>go(at+1)})),
   $('div',{id:'status',role:'status'}),nl,$('textarea',{id:'note',rows:2,value:e.note,oninput:edited,disabled:frozen}))
